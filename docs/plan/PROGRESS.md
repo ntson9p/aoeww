@@ -97,11 +97,11 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 - [x] M8-T9 — Anti-cheat measures as specced (stamping/validation/dumps) — (2026-08-24, Opus 5, host stamping + in-sim validation + desync + replays)
 
 ## M9 — Editor & modding
-- [x] M9-T1 — ScenarioDoc + file format + TagMap — (2026-08-24, Opus 5, worked example: the Mons tutorial mission)
-- [ ] M9-T2 — Editor shell (paint/place/inspect/undo/playtest)
-- [~] M9-T3 — Trigger runtime + schema-generated UI — (2026-08-24, Opus 5, runtime done: 24 conditions, 32 effects; the editor UI is M9-T2)
+- [x] M9-T1 — ScenarioDoc + file format + TagMap — (2026-08-24, Opus 5, + painted tile layers, RLE codec and a writer; round-trip is idempotent)
+- [~] M9-T2 — Editor shell (paint/place/inspect/undo/playtest) — (2026-08-24, Opus 5, full shell written; NEVER OPENED — no Godot run this session)
+- [x] M9-T3 — Trigger runtime + schema-generated UI — (2026-08-24, Opus 5, runtime + TriggerSchema table + generated forms; a test demands a schema row per enum member)
 - [x] M9-T4 — Mod overlays + validate --mods — (2026-08-24, Opus 5, per-id merge; a mod changes the checksum, which is what the handshake needs)
-- [ ] M9-T5 — .ewscn sharing + lobby transfer
+- [~] M9-T5 — .ewscn sharing + lobby transfer — (2026-08-24, Opus 5, export/import + generated preview done; LOBBY TRANSFER still needs the LiteNetLib transport)
 
 ## M10 — Campaigns
 - [~] M10-T1 — Campaign framework + slides + profile saves — (2026-08-24, Opus 5, campaign/mission/locale FORMAT exists with one mission; scenes not built)

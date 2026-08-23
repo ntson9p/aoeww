@@ -245,15 +245,20 @@ public sealed class EditorDoc
 
     public int AddArea(int minX, int minY, int maxX, int maxY)
     {
+        // A drag can start or end off the map; an area outside it would silently never contain
+        // anything, which is the hardest kind of broken trigger to spot.
+        int w = Doc.Config.MapWidth - 1, h = Doc.Config.MapHeight - 1;
         ScenarioArea area = default;
         area.Id = NextAreaId();
-        area.MinX = System.Math.Min(minX, maxX);
-        area.MinY = System.Math.Min(minY, maxY);
-        area.MaxX = System.Math.Max(minX, maxX);
-        area.MaxY = System.Math.Max(minY, maxY);
+        area.MinX = Clamp(System.Math.Min(minX, maxX), 0, w);
+        area.MinY = Clamp(System.Math.Min(minY, maxY), 0, h);
+        area.MaxX = Clamp(System.Math.Max(minX, maxX), 0, w);
+        area.MaxY = Clamp(System.Math.Max(minY, maxY), 0, h);
         Doc.Scenario.Areas.Add(area);
         return area.Id;
     }
+
+    private static int Clamp(int value, int min, int max) => value < min ? min : (value > max ? max : value);
 
     public void RemoveArea(int index)
     {

@@ -46,6 +46,7 @@ public partial class EditorScene : Node2D
     private SpinBox _brushPicker = null!;
     private SpinBox _tagBox = null!;
     private SpinBox _hpBox = null!;
+    private SpinBox _inspectorFacing = null!;
     private SpinBox _facingBox = null!;
 
     private EditorTool _tool = EditorTool.Terrain;
@@ -91,6 +92,7 @@ public partial class EditorScene : Node2D
         RefreshAreas();
         RefreshFileList();
         RefreshStatus();
+        RefreshValidation();
     }
 
     // ---------------------------------------------------------------------- ui ---
@@ -182,7 +184,7 @@ public partial class EditorScene : Node2D
         tabs.AddChild(BuildAreasTab());
 
         _triggers = new TriggerPanel { Name = "Triggers", Document = _document };
-        _triggers.Changed += RefreshStatus;
+        _triggers.Changed += () => { RefreshStatus(); RefreshValidation(); };
         ScrollContainer triggerScroll = new ScrollContainer { Name = "Triggers" };
         triggerScroll.AddChild(_triggers);
         tabs.AddChild(triggerScroll);
@@ -214,9 +216,9 @@ public partial class EditorScene : Node2D
         _hpBox.ValueChanged += value => EditSelected(e => { e.HpPercent = (int)value; return e; }, "hp");
         _inspector.AddChild(Row("HP %", _hpBox));
 
-        SpinBox facing = new SpinBox { MinValue = 0, MaxValue = 3, Step = 1 };
-        facing.ValueChanged += value => EditSelected(e => { e.Facing4 = (byte)value; return e; }, "facing");
-        _inspector.AddChild(Row("Facing", facing));
+        _inspectorFacing = new SpinBox { MinValue = 0, MaxValue = 3, Step = 1 };
+        _inspectorFacing.ValueChanged += value => EditSelected(e => { e.Facing4 = (byte)value; return e; }, "facing");
+        _inspector.AddChild(Row("Facing", _inspectorFacing));
 
         _inspector.AddChild(NewButton("Delete selected", () =>
         {
@@ -487,8 +489,9 @@ public partial class EditorScene : Node2D
 
         if (button.Pressed)
         {
-            if (_tool == EditorTool.Area && left)
+            if (_tool == EditorTool.Area)
             {
+                if (!left) return;      // no inverse for this tool, and no empty undo step either
                 _areaStart = tile;
                 _draggingArea = true;
                 _renderer.PendingArea = RectFrom(tile, tile);
@@ -510,12 +513,14 @@ public partial class EditorScene : Node2D
             _document.BeginEdit();
             int id = _document.AddArea(_areaStart.X, _areaStart.Y, tile.X, tile.Y);
             RefreshAreas();
+            RefreshValidation();
             Message("Area " + id + " added");
             return;
         }
 
         _painting = false;
         RefreshStatus();
+        RefreshValidation();
     }
 
     private static Rect2I RectFrom(Vector2I a, Vector2I b)
@@ -598,7 +603,7 @@ public partial class EditorScene : Node2D
         PlacedEntity e = _document.Doc.Entities[index];
         _tagBox.Value = e.Tag;
         _hpBox.Value = e.HpPercent;
-        _facingBox.Value = e.Facing4;
+        _inspectorFacing.Value = e.Facing4;
     }
 
     // --------------------------------------------------------------- playtest ---
@@ -637,6 +642,7 @@ public partial class EditorScene : Node2D
         _triggers.Refresh();
         RefreshAreas();
         RefreshStatus();
+        RefreshValidation();
     }
 
     private void RefreshAreas()
@@ -656,6 +662,10 @@ public partial class EditorScene : Node2D
         for (int i = 0; i < names.Count; i++) _fileList.AddItem(names[i]);
     }
 
+    /// <summary>
+    /// The cheap per-motion update. Validation deliberately does NOT run here: it walks every
+    /// entity and every trigger, and mouse motion fires many times a frame.
+    /// </summary>
     private void RefreshStatus()
     {
         if (_status == null) return;
@@ -671,7 +681,11 @@ public partial class EditorScene : Node2D
                        "   undo " + _document.UndoDepth + "/" + EditorDoc.MaxUndoSteps + dirty +
                        (_message.Length > 0 ? "\n" + _message : "") +
                        (_document.LastError.Length > 0 ? "\n" + _document.LastError : "");
+    }
 
+    /// <summary>The expensive pass, run only after a completed action.</summary>
+    private void RefreshValidation()
+    {
         if (_validation == null) return;
         List<string> problems = _document.Validate();
         if (problems.Count == 0)
