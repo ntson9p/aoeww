@@ -1,0 +1,167 @@
+{
+  "_comment": [
+    "Kaiserschlacht 6 — the Hindenburg Line, autumn 1918 (DESIGN 12, plan M10-T3).",
+    "Archetype: fighting withdrawal, and the campaign ends the way the French one began - which",
+    "is the point of running the two campaigns in this order.",
+    "There is no victory here in the sense of ground taken. The win is getting the army back",
+    "across the canal in order, and the mission says so in the objective rather than pretending",
+    "otherwise. DESIGN 15: no triumphalism, and none available.",
+    "Locale range 3500-3599."
+  ],
+
+  "id": "kaiser_06_hindenburg_line",
+  "map": { "width": 112, "height": 112, "seed": 19180929 },
+  "startingPhase": 4,
+  "startingStock": { "food": 150, "wood": 150, "steel": 100, "fuel": 40 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "germany", "team": 0, "color": 1, "ai": false },
+    { "faction": "france",  "team": 1, "color": 0, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 34, "minY": 40, "maxX": 78, "maxY": 56 },
+    { "id": 2, "minX": 32, "minY": 84, "maxX": 80, "maxY": 104 },
+    { "id": 3, "minX": 36, "minY": 8,  "maxX": 76, "maxY": 26 }
+  ],
+
+  "entities": [
+    { "def": "trench", "player": 0, "tile": [40, 48] },
+    { "def": "trench", "player": 0, "tile": [48, 48] },
+    { "def": "trench", "player": 0, "tile": [56, 48] },
+    { "def": "trench", "player": 0, "tile": [64, 48] },
+    { "def": "trench", "player": 0, "tile": [72, 48] },
+    { "def": "barbed_wire", "player": 0, "tile": [44, 44] },
+    { "def": "barbed_wire", "player": 0, "tile": [52, 44] },
+    { "def": "barbed_wire", "player": 0, "tile": [60, 44] },
+    { "def": "barbed_wire", "player": 0, "tile": [68, 44] },
+    { "def": "mg_pillbox", "player": 0, "tile": [46, 52] },
+    { "def": "mg_pillbox", "player": 0, "tile": [66, 52] },
+
+    { "def": "line_infantry_3", "player": 0, "tile": [41, 49], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [45, 49], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [49, 49], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [53, 49], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [57, 49], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [61, 49], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [65, 49], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [69, 49], "tag": 10 },
+    { "def": "mg_team", "player": 0, "tile": [50, 51], "facing4": 3, "tag": 12 },
+    { "def": "mg_team", "player": 0, "tile": [62, 51], "facing4": 3, "tag": 12 },
+    { "def": "at_team", "player": 0, "tile": [56, 52], "tag": 13 },
+    { "def": "officer", "player": 0, "tile": [55, 54], "tag": 11 },
+    { "def": "medic",   "player": 0, "tile": [57, 54], "tag": 11 },
+    { "def": "medic",   "player": 0, "tile": [53, 54], "tag": 11 },
+    { "def": "engineer","player": 0, "tile": [48, 54], "tag": 32 },
+    { "def": "engineer","player": 0, "tile": [64, 54], "tag": 32 },
+    { "def": "supply_truck", "player": 0, "tile": [50, 58], "tag": 40 },
+    { "def": "supply_truck", "player": 0, "tile": [60, 58], "tag": 40 },
+
+    { "def": "trench_crossing", "player": 0, "tile": [50, 74] },
+    { "def": "trench_crossing", "player": 0, "tile": [62, 74] },
+    { "def": "fort",   "player": 0, "tile": [54, 92], "tag": 30 },
+    { "def": "mg_pillbox", "player": 0, "tile": [46, 90] },
+    { "def": "mg_pillbox", "player": 0, "tile": [64, 90] },
+
+    { "def": "barracks",       "player": 1, "tile": [54, 14] },
+    { "def": "motor_pool",     "player": 1, "tile": [62, 14] },
+    { "def": "artillery_park", "player": 1, "tile": [46, 14] },
+    { "def": "heavy_howitzer", "player": 1, "tile": [44, 10], "tag": 22 },
+    { "def": "heavy_howitzer", "player": 1, "tile": [50, 10], "tag": 22 },
+    { "def": "medium_tank",     "player": 1, "tile": [58, 20] },
+    { "def": "medium_tank",     "player": 1, "tile": [64, 20] },
+    { "def": "line_infantry_4", "player": 1, "tile": [50, 22] },
+    { "def": "line_infantry_4", "player": 1, "tile": [56, 22] },
+    { "def": "line_infantry_4", "player": 1, "tile": [62, 22] }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3501, "b": 620 },
+        { "kind": "CameraPanTo", "point": [55, 49] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 3502 },
+        { "kind": "StartCountdown", "a": 1, "b": 7200, "c": 3503 },
+        { "kind": "SetAiMode", "a": 1, "b": 3 },
+        { "kind": "GrantTech", "a": 0, "b": "gas_masks" }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": true,
+      "conditions": [ { "kind": "Timer", "a": 600 }, { "kind": "TickInterval", "a": 600 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_4", "b": 1, "c": 4, "d": 20, "point": [55, 26] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [55, 48] }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": true,
+      "conditions": [ { "kind": "Timer", "a": 2400 }, { "kind": "TickInterval", "a": 1800 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "medium_tank", "b": 1, "c": 2, "d": 20, "point": [60, 28] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [58, 48] }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "conditions": [
+        { "kind": "Timer", "a": 3600 },
+        { "kind": "TickInterval", "a": 2400 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "heavy_tank", "b": 1, "c": 1, "d": 20, "point": [48, 28] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [48, 48] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": false,
+      "_": "The order to go back over the canal. Everything before this is buying the hour.",
+      "conditions": [ { "kind": "CountdownExpired", "a": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 3504, "b": 600 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 3505 },
+        { "kind": "EnableTrigger", "a": 6 }
+      ]
+    },
+    {
+      "id": 6, "enabled": false, "loop": false,
+      "_": "Three of the line companies over the water. Not a victory: an army still in being.",
+      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 2, "c": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 3506, "b": 900 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 10 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 1 },
+        { "kind": "DisplayText", "a": 3507, "b": 520 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3508, "b": 520 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 9, "enabled": true, "loop": false,
+      "_": "Halfway through the hour, so the countdown does not read as decoration.",
+      "conditions": [ { "kind": "Timer", "a": 3600 } ],
+      "effects": [ { "kind": "DisplayText", "a": 3509, "b": 480 } ]
+    }
+  ]
+}

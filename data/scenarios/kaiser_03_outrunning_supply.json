@@ -1,0 +1,199 @@
+{
+  "_comment": [
+    "Kaiserschlacht 3 — outrunning the supply, April 1918 (DESIGN 12, plan M10-T3).",
+    "Archetype: advance under attrition. The gimmick the plan names: income SHRINKS as you",
+    "advance, and it is built from junction trickle plus a lengthening-supply-line tax, both of",
+    "them shipped mechanics rather than an engine special case.",
+    "Two forces act on the player at once. The rail junctions on the map pay a trickle while they",
+    "are held, so taking them is income; French raiding parties come in behind the advance to",
+    "take them back, so KEEPING them is the mission. On top of that a looping trigger deducts a",
+    "growing haulage cost once each phase line is passed. Advance too fast and the army outruns",
+    "its own supply, which is exactly what happened in April 1918.",
+    "Locale range 3200-3299."
+  ],
+
+  "id": "kaiser_03_outrunning_supply",
+  "map": { "width": 144, "height": 112, "seed": 19180409 },
+  "startingPhase": 4,
+  "startingStock": { "food": 500, "wood": 400, "steel": 500, "fuel": 250 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "germany", "team": 0, "color": 1, "ai": false },
+    { "faction": "france",  "team": 1, "color": 0, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 44, "minY": 40, "maxX": 62, "maxY": 62 },
+    { "id": 2, "minX": 76, "minY": 40, "maxX": 94, "maxY": 62 },
+    { "id": 3, "minX": 116, "minY": 38, "maxX": 138, "maxY": 64 },
+    { "id": 4, "minX": 6,  "minY": 40, "maxX": 30,  "maxY": 66 }
+  ],
+
+  "entities": [
+    { "def": "hq",             "player": 0, "tile": [12, 50], "tag": 30 },
+    { "def": "barracks",       "player": 0, "tile": [20, 50] },
+    { "def": "billets",        "player": 0, "tile": [20, 56] },
+    { "def": "motor_pool",     "player": 0, "tile": [14, 58] },
+    { "def": "aid_station",    "player": 0, "tile": [24, 54] },
+
+    { "def": "laborer", "player": 0, "tile": [10, 46], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [11, 47], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [12, 46], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [13, 47], "tag": 31 },
+    { "def": "supply_truck", "player": 0, "tile": [16, 60], "tag": 40 },
+    { "def": "supply_truck", "player": 0, "tile": [18, 60], "tag": 40 },
+
+    { "def": "stormtrooper", "player": 0, "tile": [28, 48], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [28, 50], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [28, 52], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [26, 48], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [26, 50], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [26, 52], "tag": 10 },
+    { "def": "mg_team",     "player": 0, "tile": [24, 50], "tag": 12 },
+    { "def": "armored_car", "player": 0, "tile": [30, 54], "tag": 16 },
+    { "def": "officer",     "player": 0, "tile": [27, 54], "tag": 11 },
+    { "def": "engineer",    "player": 0, "tile": [25, 56], "tag": 32 },
+
+    { "def": "berry_bush", "player": 0, "tile": [8, 62] },
+    { "def": "berry_bush", "player": 0, "tile": [9, 62] },
+    { "def": "berry_bush", "player": 0, "tile": [10, 62] },
+    { "def": "tree", "player": 0, "tile": [6, 44] },
+    { "def": "tree", "player": 0, "tile": [7, 44] },
+    { "def": "tree", "player": 0, "tile": [8, 44] },
+    { "def": "tree", "player": 0, "tile": [6, 45] },
+    { "def": "tree", "player": 0, "tile": [7, 45] },
+    { "def": "tree", "player": 0, "tile": [8, 45] },
+    { "def": "ore_field", "player": 0, "tile": [16, 44] },
+    { "def": "ore_field", "player": 0, "tile": [17, 44] },
+
+    { "def": "rail_junction", "player": 1, "tile": [52, 50], "tag": 50 },
+    { "def": "mg_pillbox",    "player": 1, "tile": [48, 46] },
+    { "def": "line_infantry_3", "player": 1, "tile": [50, 54], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [54, 54], "tag": 20 },
+    { "def": "mg_team",         "player": 1, "tile": [52, 56], "tag": 20 },
+
+    { "def": "rail_junction", "player": 1, "tile": [84, 50], "tag": 51 },
+    { "def": "mg_pillbox",    "player": 1, "tile": [80, 46] },
+    { "def": "trench",        "player": 1, "tile": [86, 54] },
+    { "def": "line_infantry_3", "player": 1, "tile": [82, 54], "tag": 21 },
+    { "def": "line_infantry_3", "player": 1, "tile": [86, 55], "tag": 21 },
+    { "def": "field_gun_75",    "player": 1, "tile": [88, 44], "tag": 22 },
+
+    { "def": "hq",            "player": 1, "tile": [126, 50], "tag": 23 },
+    { "def": "rail_junction", "player": 1, "tile": [122, 56], "tag": 52 },
+    { "def": "mg_pillbox",    "player": 1, "tile": [118, 46] },
+    { "def": "mg_pillbox",    "player": 1, "tile": [118, 58] },
+    { "def": "line_infantry_3", "player": 1, "tile": [124, 46], "tag": 24 },
+    { "def": "line_infantry_3", "player": 1, "tile": [124, 54], "tag": 24 },
+    { "def": "medium_tank",     "player": 1, "tile": [130, 50], "tag": 24 }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3201, "b": 560 },
+        { "kind": "CameraPanTo", "point": [27, 50] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 3202 },
+        { "kind": "SetAiMode", "a": 1, "b": 2 }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "The first junction pays. Junctions are HELD, not destroyed - the capture-point pillar.",
+      "conditions": [ { "kind": "JunctionsHeld", "a": 0, "b": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 3203, "b": 500 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 3204 },
+        { "kind": "EnableTrigger", "a": 5 },
+        { "kind": "EnableTrigger", "a": 7 }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "_": "The second junction, and the point where the supply line starts to bite.",
+      "conditions": [ { "kind": "JunctionsHeld", "a": 0, "b": 2 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 3205, "b": 520 },
+        { "kind": "ObjectiveAdd", "a": 3, "b": 3206 },
+        { "kind": "RevealArea", "a": 0, "b": 14, "point": [126, 50] },
+        { "kind": "EnableTrigger", "a": 8 },
+        { "kind": "EnableTrigger", "a": 6 }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": false,
+      "_": "The haulage tax, stated plainly the first time it is charged. A cost the player cannot",
+      "_2": "see is a cost the player will call a bug.",
+      "conditions": [ { "kind": "TriggerFired", "a": 2 } ],
+      "effects": [ { "kind": "DisplayText", "a": 3207, "b": 520 } ]
+    },
+    {
+      "id": 5, "enabled": false, "loop": true,
+      "_": "Stage one of the lengthening supply line: 25 food a minute off the top.",
+      "conditions": [ { "kind": "TickInterval", "a": 1200 } ],
+      "effects": [ { "kind": "GiveResources", "a": 0, "b": 0, "c": -25 } ]
+    },
+    {
+      "id": 6, "enabled": false, "loop": true,
+      "_": "Stage two, charged on top of stage one once the second junction is past. The further",
+      "_2": "the army gets from railhead, the more of its own income the haulage eats.",
+      "conditions": [ { "kind": "TickInterval", "a": 1200 } ],
+      "effects": [
+        { "kind": "GiveResources", "a": 0, "b": 0, "c": -35 },
+        { "kind": "GiveResources", "a": 0, "b": 2, "c": -20 }
+      ]
+    },
+    {
+      "id": 7, "enabled": false, "loop": true,
+      "_": "Raiders come in BEHIND the advance, at the junctions, not at the front. Holding what",
+      "_2": "you took is the mission; taking it was the easy part.",
+      "conditions": [ { "kind": "TickInterval", "a": 1400 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "cavalry_scout", "b": 1, "c": 3, "d": 25, "point": [58, 78] },
+        { "kind": "IssueAttackMove", "a": 25, "point": [52, 50] }
+      ]
+    },
+    {
+      "id": 8, "enabled": false, "loop": true,
+      "conditions": [ { "kind": "TickInterval", "a": 1600 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "armored_car", "b": 1, "c": 1, "d": 25, "point": [90, 78] },
+        { "kind": "IssueAttackMove", "a": 25, "point": [84, 50] }
+      ]
+    },
+    {
+      "id": 9, "enabled": true, "loop": false,
+      "_": "The railhead itself. Three men on it, because it is a place rather than a target.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 3, "b": 0, "c": -1, "d": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 3 },
+        { "kind": "DisplayText", "a": 3208, "b": 640 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 10, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3209, "b": 480 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 11, "enabled": true, "loop": false,
+      "_": "Marshal: the raids start before the player has taken anything at all.",
+      "conditions": [ { "kind": "Timer", "a": 1800 }, { "kind": "Difficulty", "a": 1, "b": 4 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "cavalry_scout", "b": 1, "c": 3, "d": 25, "point": [34, 78] },
+        { "kind": "IssueAttackMove", "a": 25, "point": [16, 52] }
+      ]
+    }
+  ]
+}

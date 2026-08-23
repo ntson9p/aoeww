@@ -1,0 +1,164 @@
+{
+  "_comment": [
+    "Kaiserschlacht 1 — Operation Michael, 21 March 1918 (DESIGN 12, plan M10-T3).",
+    "Archetype: infiltration. NO artillery on either side and nothing to build: the mission is",
+    "stormtroops finding the gaps, which is the doctrine the whole campaign is about.",
+    "The German campaign opens by winning, exactly as the French one opened by losing, and both",
+    "campaigns end where the other began. That is the shape of 1918.",
+    "Locale range 3000-3099."
+  ],
+
+  "id": "kaiser_01_michael",
+  "map": { "width": 112, "height": 112, "seed": 19180321 },
+  "startingPhase": 4,
+  "startingStock": { "food": 0, "wood": 0, "steel": 0, "fuel": 0 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "germany", "team": 0, "color": 1, "ai": false },
+    { "faction": "france",  "team": 1, "color": 0, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 34, "minY": 60, "maxX": 78, "maxY": 76 },
+    { "id": 2, "minX": 40, "minY": 34, "maxX": 72, "maxY": 50 },
+    { "id": 3, "minX": 44, "minY": 10, "maxX": 68, "maxY": 26 },
+    { "id": 4, "minX": 16, "minY": 52, "maxX": 34, "maxY": 72 }
+  ],
+
+  "entities": [
+    { "def": "stormtrooper", "player": 0, "tile": [44, 84], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [46, 84], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [48, 84], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [50, 84], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [52, 84], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [54, 84], "tag": 10 },
+    { "def": "grenadier", "player": 0, "tile": [45, 86], "tag": 14 },
+    { "def": "grenadier", "player": 0, "tile": [49, 86], "tag": 14 },
+    { "def": "grenadier", "player": 0, "tile": [53, 86], "tag": 14 },
+    { "def": "engineer",  "player": 0, "tile": [47, 88], "tag": 32 },
+    { "def": "engineer",  "player": 0, "tile": [51, 88], "tag": 32 },
+    { "def": "officer",   "player": 0, "tile": [49, 88], "tag": 11 },
+    { "def": "medic",     "player": 0, "tile": [51, 90], "tag": 11 },
+    { "def": "sniper",    "player": 0, "tile": [58, 86], "tag": 13 },
+
+    { "def": "barbed_wire", "player": 1, "tile": [42, 72] },
+    { "def": "barbed_wire", "player": 1, "tile": [48, 72] },
+    { "def": "barbed_wire", "player": 1, "tile": [54, 72] },
+    { "def": "barbed_wire", "player": 1, "tile": [60, 72] },
+    { "def": "barbed_wire", "player": 1, "tile": [66, 72] },
+    { "def": "trench",      "player": 1, "tile": [44, 68] },
+    { "def": "trench",      "player": 1, "tile": [50, 68] },
+    { "def": "trench",      "player": 1, "tile": [56, 68] },
+    { "def": "trench",      "player": 1, "tile": [62, 68] },
+    { "def": "mg_pillbox",  "player": 1, "tile": [47, 65] },
+    { "def": "mg_pillbox",  "player": 1, "tile": [59, 65] },
+    { "def": "line_infantry_3", "player": 1, "tile": [45, 69], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [51, 69], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [57, 69], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [63, 69], "tag": 20 },
+    { "def": "mg_team",         "player": 1, "tile": [53, 66], "facing4": 1, "tag": 20 },
+
+    { "def": "barracks",        "player": 1, "tile": [54, 40] },
+    { "def": "mg_pillbox",      "player": 1, "tile": [48, 44] },
+    { "def": "line_infantry_3", "player": 1, "tile": [52, 46], "tag": 21 },
+    { "def": "line_infantry_3", "player": 1, "tile": [58, 46], "tag": 21 },
+
+    { "def": "hq",              "player": 1, "tile": [54, 16], "tag": 23 },
+    { "def": "mg_pillbox",      "player": 1, "tile": [48, 20] },
+    { "def": "line_infantry_3", "player": 1, "tile": [52, 22], "tag": 24 },
+    { "def": "line_infantry_3", "player": 1, "tile": [58, 22], "tag": 24 },
+
+    { "def": "field_gun", "player": 1, "tile": [24, 60], "tag": 22 },
+    { "def": "field_gun", "player": 1, "tile": [28, 60], "tag": 22 },
+    { "def": "line_infantry_3", "player": 1, "tile": [26, 64], "tag": 25 }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "_": "Fog. The reveal the player does NOT get is the mechanic: no bombardment means no",
+      "_2": "warning, for either side.",
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3001, "b": 560 },
+        { "kind": "CameraPanTo", "point": [49, 85] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 3002 },
+        { "kind": "SetAiMode", "a": 1, "b": 2 },
+        { "kind": "GrantTech", "a": 0, "b": "entrenching_tools" }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "Through the forward line. Infiltration is measured by being PAST it, not by clearing it.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 2, "b": 0, "c": -1, "d": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 3003, "b": 520 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 3004 },
+        { "kind": "RevealArea", "a": 0, "b": 12, "point": [54, 16] },
+        { "kind": "EnableTrigger", "a": 5 }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "_": "The battery on the flank is optional and it is how a careful player buys the last mile.",
+      "conditions": [ { "kind": "UnitEnteredArea", "a": 10, "b": 4 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3005, "b": 440 },
+        { "kind": "IssueAttackMove", "a": 25, "point": [30, 62] }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "_": "The line behind reacts once it knows. Not before: that is the whole point of the fog.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 700 },
+        { "kind": "TriggerFired", "a": 2 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_3", "b": 1, "c": 3, "d": 21, "point": [54, 44] },
+        { "kind": "IssueAttackMove", "a": 21, "point": [54, 56] }
+      ]
+    },
+    {
+      "id": 5, "enabled": false, "loop": false,
+      "_": "The divisional headquarters. Taking it is the mission; enabled only once the line is past.",
+      "conditions": [ { "kind": "UnitsDead", "a": 23 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 3006, "b": 640 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 6, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 10 }, { "kind": "UnitsDead", "a": 14 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 2 },
+        { "kind": "DisplayText", "a": 3007, "b": 480 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "_": "General and above: a reserve battalion is already behind the line, so the gap closes faster.",
+      "conditions": [
+        { "kind": "TriggerFired", "a": 2 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_3", "b": 1, "c": 4, "d": 24, "point": [54, 28] },
+        { "kind": "IssueAttackMove", "a": 24, "point": [54, 40] }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "Teaching line: wire is passable to an engineer, at a price in time.",
+      "conditions": [ { "kind": "UnitEnteredArea", "a": 10, "b": 1 } ],
+      "effects": [ { "kind": "DisplayText", "a": 3008, "b": 460 } ]
+    }
+  ]
+}

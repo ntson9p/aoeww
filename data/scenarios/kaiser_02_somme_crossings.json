@@ -1,0 +1,191 @@
+{
+  "_comment": [
+    "Kaiserschlacht 2 — the Somme crossings, late March 1918 (DESIGN 12, plan M10-T3).",
+    "Archetype: breakthrough behind a barrage - the mirror of Verdun 6, from the other side and",
+    "with the roles reversed. The player now HAS the artillery and has to advance in step with it.",
+    "The barrage is the shipped guns and three phase lines opened by triggers when the infantry",
+    "are actually up. Nothing here damages anything by script.",
+    "Locale range 3100-3199."
+  ],
+
+  "id": "kaiser_02_somme_crossings",
+  "map": { "width": 128, "height": 112, "seed": 19180326 },
+  "startingPhase": 4,
+  "startingStock": { "food": 400, "wood": 400, "steel": 400, "fuel": 200 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "germany", "team": 0, "color": 1, "ai": false },
+    { "faction": "france",  "team": 1, "color": 0, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 40, "minY": 62, "maxX": 88, "maxY": 76 },
+    { "id": 2, "minX": 40, "minY": 40, "maxX": 88, "maxY": 56 },
+    { "id": 3, "minX": 48, "minY": 14, "maxX": 80, "maxY": 32 },
+    { "id": 4, "minX": 34, "minY": 84, "maxX": 84, "maxY": 104 }
+  ],
+
+  "entities": [
+    { "def": "hq",             "player": 0, "tile": [52, 96], "tag": 30 },
+    { "def": "barracks",       "player": 0, "tile": [60, 96] },
+    { "def": "billets",        "player": 0, "tile": [64, 96] },
+    { "def": "artillery_park", "player": 0, "tile": [44, 98] },
+    { "def": "aid_station",    "player": 0, "tile": [56, 100] },
+    { "def": "weapons_depot",  "player": 0, "tile": [68, 96] },
+
+    { "def": "laborer", "player": 0, "tile": [50, 92], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [51, 93], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [52, 92], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [53, 93], "tag": 31 },
+
+    { "def": "heavy_howitzer", "player": 0, "tile": [44, 94], "tag": 15 },
+    { "def": "heavy_howitzer", "player": 0, "tile": [47, 94], "tag": 15 },
+    { "def": "field_gun",      "player": 0, "tile": [41, 94], "tag": 15 },
+
+    { "def": "stormtrooper", "player": 0, "tile": [48, 86], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [50, 86], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [52, 86], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [54, 86], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [56, 86], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [58, 86], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [60, 86], "tag": 10 },
+    { "def": "grenadier", "player": 0, "tile": [49, 88], "tag": 14 },
+    { "def": "grenadier", "player": 0, "tile": [55, 88], "tag": 14 },
+    { "def": "engineer",  "player": 0, "tile": [46, 90], "tag": 32 },
+    { "def": "engineer",  "player": 0, "tile": [62, 90], "tag": 32 },
+    { "def": "officer",   "player": 0, "tile": [54, 90], "tag": 11 },
+    { "def": "medic",     "player": 0, "tile": [56, 90], "tag": 11 },
+
+    { "def": "berry_bush", "player": 0, "tile": [38, 102] },
+    { "def": "berry_bush", "player": 0, "tile": [39, 102] },
+    { "def": "berry_bush", "player": 0, "tile": [40, 102] },
+    { "def": "tree", "player": 0, "tile": [76, 100] },
+    { "def": "tree", "player": 0, "tile": [77, 100] },
+    { "def": "tree", "player": 0, "tile": [78, 100] },
+    { "def": "tree", "player": 0, "tile": [76, 101] },
+    { "def": "tree", "player": 0, "tile": [77, 101] },
+    { "def": "tree", "player": 0, "tile": [78, 101] },
+    { "def": "ore_field", "player": 0, "tile": [72, 102] },
+    { "def": "ore_field", "player": 0, "tile": [73, 102] },
+
+    { "def": "barbed_wire", "player": 1, "tile": [46, 70] },
+    { "def": "barbed_wire", "player": 1, "tile": [54, 70] },
+    { "def": "barbed_wire", "player": 1, "tile": [62, 70] },
+    { "def": "barbed_wire", "player": 1, "tile": [70, 70] },
+    { "def": "trench",      "player": 1, "tile": [48, 66] },
+    { "def": "trench",      "player": 1, "tile": [56, 66] },
+    { "def": "trench",      "player": 1, "tile": [64, 66] },
+    { "def": "mg_pillbox",  "player": 1, "tile": [52, 63] },
+    { "def": "mg_pillbox",  "player": 1, "tile": [66, 63] },
+    { "def": "line_infantry_3", "player": 1, "tile": [49, 67], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [57, 67], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [65, 67], "tag": 20 },
+    { "def": "mg_team",         "player": 1, "tile": [60, 64], "facing4": 1, "tag": 20 },
+
+    { "def": "trench",     "player": 1, "tile": [50, 48] },
+    { "def": "trench",     "player": 1, "tile": [62, 48] },
+    { "def": "mg_pillbox", "player": 1, "tile": [56, 45] },
+    { "def": "field_gun_75",    "player": 1, "tile": [66, 44], "tag": 21 },
+    { "def": "line_infantry_3", "player": 1, "tile": [51, 49], "tag": 21 },
+    { "def": "line_infantry_3", "player": 1, "tile": [63, 49], "tag": 21 },
+
+    { "def": "rail_junction",   "player": 1, "tile": [64, 22], "tag": 23 },
+    { "def": "mg_pillbox",      "player": 1, "tile": [56, 26] },
+    { "def": "artillery_park",  "player": 1, "tile": [60, 18] },
+    { "def": "heavy_howitzer",  "player": 1, "tile": [54, 18], "tag": 22 },
+    { "def": "line_infantry_3", "player": 1, "tile": [58, 28], "tag": 24 },
+    { "def": "line_infantry_3", "player": 1, "tile": [66, 28], "tag": 24 }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3101, "b": 560 },
+        { "kind": "CameraPanTo", "point": [54, 86] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 3102 },
+        { "kind": "SetAiMode", "a": 1, "b": 2 },
+        { "kind": "GrantTech", "a": 0, "b": "fire_direction" },
+        { "kind": "GrantTech", "a": 0, "b": "gas_masks" }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "Phase line one. The barrage lifts, and the reinforcement is the follow-up wave that",
+      "_2": "a timetable would have sent whether or not anybody was there to receive it.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 1, "b": 0, "c": -1, "d": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 3103, "b": 520 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 3104 },
+        { "kind": "RevealArea", "a": 0, "b": 12, "point": [56, 48] },
+        { "kind": "SpawnUnits", "a": "line_infantry_3", "b": 0, "c": 3, "d": 10, "point": [54, 84] }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "_": "Phase line two: the crossings. The junction beyond is what the whole offensive was for.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 2, "b": 0, "c": -1, "d": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 3105, "b": 540 },
+        { "kind": "ObjectiveAdd", "a": 3, "b": 3106 },
+        { "kind": "RevealArea", "a": 0, "b": 16, "point": [64, 22] },
+        { "kind": "SpawnUnits", "a": "stormtrooper", "b": 0, "c": 2, "d": 10, "point": [56, 84] },
+        { "kind": "EnableTrigger", "a": 6 }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "conditions": [
+        { "kind": "TickInterval", "a": 900 },
+        { "kind": "TriggerFired", "a": 2 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_3", "b": 1, "c": 3, "d": 24, "point": [58, 34] },
+        { "kind": "IssueAttackMove", "a": 24, "point": [58, 50] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": true,
+      "_": "General and above: the French 75s come forward, which is the counter to a bunched assault.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 1500 },
+        { "kind": "TriggerFired", "a": 3 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "field_gun_75", "b": 1, "c": 1, "d": 24, "point": [50, 32] },
+        { "kind": "IssueAttackMove", "a": 24, "point": [54, 46] }
+      ]
+    },
+    {
+      "id": 6, "enabled": false, "loop": false,
+      "_": "Holding the junction with three men is the objective: capture points are held, not killed.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 3, "b": 0, "c": -1, "d": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 3 },
+        { "kind": "DisplayText", "a": 3107, "b": 620 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3108, "b": 480 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "The lesson the mission is built to teach, said once, early.",
+      "conditions": [ { "kind": "Timer", "a": 900 } ],
+      "effects": [ { "kind": "DisplayText", "a": 3109, "b": 480 } ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "_comment": [
+    "Kaiserschlacht 5 — Amiens, 8 August 1918 (DESIGN 12, plan M10-T3).",
+    "Archetype: counterattack to restore a broken line. The line is already gone when the mission",
+    "opens - that is the situation, not a failure state - and the player has to take back enough",
+    "of it to get the guns and the wounded out.",
+    "Deliberately not another defence: 4 was the defence, 6 is the withdrawal, and three in a row",
+    "would make the end of the campaign one long shrug.",
+    "Locale range 3400-3499."
+  ],
+
+  "id": "kaiser_05_amiens",
+  "map": { "width": 112, "height": 96, "seed": 19180808 },
+  "startingPhase": 4,
+  "startingStock": { "food": 250, "wood": 250, "steel": 200, "fuel": 80 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "germany", "team": 0, "color": 1, "ai": false },
+    { "faction": "france",  "team": 1, "color": 0, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 40, "minY": 34, "maxX": 74, "maxY": 50 },
+    { "id": 2, "minX": 30, "minY": 66, "maxX": 78, "maxY": 88 },
+    { "id": 3, "minX": 44, "minY": 8,  "maxX": 72, "maxY": 24 }
+  ],
+
+  "entities": [
+    { "def": "hq",           "player": 0, "tile": [48, 78], "tag": 30 },
+    { "def": "barracks",     "player": 0, "tile": [56, 78] },
+    { "def": "aid_station",  "player": 0, "tile": [52, 82] },
+    { "def": "motor_pool",   "player": 0, "tile": [42, 80] },
+
+    { "def": "laborer", "player": 0, "tile": [46, 74], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [47, 75], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [48, 74], "tag": 31 },
+
+    { "def": "heavy_howitzer", "player": 0, "tile": [56, 44], "tag": 15 },
+    { "def": "heavy_howitzer", "player": 0, "tile": [60, 44], "tag": 15 },
+    { "def": "field_gun",      "player": 0, "tile": [52, 44], "tag": 15 },
+    { "def": "field_gun",      "player": 0, "tile": [64, 44], "tag": 15 },
+
+    { "def": "stormtrooper", "player": 0, "tile": [46, 66], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [48, 66], "tag": 10 },
+    { "def": "stormtrooper", "player": 0, "tile": [50, 66], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [52, 66], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [54, 66], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [56, 66], "tag": 10 },
+    { "def": "at_team",  "player": 0, "tile": [50, 68], "tag": 13 },
+    { "def": "at_team",  "player": 0, "tile": [54, 68], "tag": 13 },
+    { "def": "mg_team",  "player": 0, "tile": [58, 68], "tag": 12 },
+    { "def": "officer",  "player": 0, "tile": [52, 70], "tag": 11 },
+    { "def": "medic",    "player": 0, "tile": [54, 70], "tag": 11 },
+    { "def": "engineer", "player": 0, "tile": [44, 70], "tag": 32 },
+
+    { "def": "berry_bush", "player": 0, "tile": [34, 84] },
+    { "def": "berry_bush", "player": 0, "tile": [35, 84] },
+    { "def": "berry_bush", "player": 0, "tile": [36, 84] },
+    { "def": "tree", "player": 0, "tile": [70, 82] },
+    { "def": "tree", "player": 0, "tile": [71, 82] },
+    { "def": "tree", "player": 0, "tile": [72, 82] },
+    { "def": "tree", "player": 0, "tile": [70, 83] },
+    { "def": "tree", "player": 0, "tile": [71, 83] },
+    { "def": "tree", "player": 0, "tile": [72, 83] },
+    { "def": "ore_field", "player": 0, "tile": [66, 86] },
+    { "def": "ore_field", "player": 0, "tile": [67, 86] },
+
+    { "def": "medium_tank",     "player": 1, "tile": [48, 42], "tag": 20 },
+    { "def": "medium_tank",     "player": 1, "tile": [66, 42], "tag": 20 },
+    { "def": "armored_car",     "player": 1, "tile": [56, 38], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [46, 40], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [52, 40], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [58, 40], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [64, 40], "tag": 20 },
+    { "def": "mg_team",         "player": 1, "tile": [56, 36], "facing4": 1, "tag": 20 },
+
+    { "def": "barracks",   "player": 1, "tile": [56, 14] },
+    { "def": "motor_pool", "player": 1, "tile": [64, 14] },
+    { "def": "mg_pillbox", "player": 1, "tile": [50, 18] },
+    { "def": "line_infantry_3", "player": 1, "tile": [54, 20], "tag": 21 },
+    { "def": "line_infantry_3", "player": 1, "tile": [60, 20], "tag": 21 }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "_": "The situation, not an objective: the guns are already cut off when the mission opens.",
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3401, "b": 600 },
+        { "kind": "CameraPanTo", "point": [56, 44] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 3402 },
+        { "kind": "SetAiMode", "a": 1, "b": 4 },
+        { "kind": "GrantTech", "a": 0, "b": "gas_masks" }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "Clearing the armour off the gun line is the mission. The batteries are what is being",
+      "_2": "rescued, so they are tagged and they can be lost.",
+      "conditions": [ { "kind": "UnitsDead", "a": 20 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 3403, "b": 540 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 3404 },
+        { "kind": "EnableTrigger", "a": 5 }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": true,
+      "_": "Pressure from the north the whole time: this is a rescue against a clock nobody stated.",
+      "conditions": [ { "kind": "TickInterval", "a": 1000 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_3", "b": 1, "c": 3, "d": 21, "point": [56, 24] },
+        { "kind": "IssueAttackMove", "a": 21, "point": [56, 44] }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "conditions": [
+        { "kind": "TickInterval", "a": 2200 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "medium_tank", "b": 1, "c": 1, "d": 21, "point": [62, 24] },
+        { "kind": "IssueAttackMove", "a": 21, "point": [58, 44] }
+      ]
+    },
+    {
+      "id": 5, "enabled": false, "loop": false,
+      "_": "Getting the guns out is the actual win: two of the four batteries behind the line.",
+      "conditions": [ { "kind": "EscortArrived", "a": 15, "b": 2, "c": 2 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 3405, "b": 640 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 6, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 15 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 2 },
+        { "kind": "DisplayText", "a": 3406, "b": 500 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3407, "b": 480 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "Names the counter to armour once, at the moment it matters.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 1, "b": 0, "c": -1, "d": 2 } ],
+      "effects": [ { "kind": "DisplayText", "a": 3408, "b": 480 } ]
+    }
+  ]
+}

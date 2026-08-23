@@ -1,0 +1,70 @@
+{
+  "_comment": [
+    "Kaiserschlacht — the German campaign, 1918 (DESIGN 12).",
+    "Six missions, and no two consecutive ones share an objective archetype:",
+    "  1 Michael          infiltration, no artillery on either side",
+    "  2 Somme crossings  breakthrough behind a barrage",
+    "  3 Outrunning supply advance while income shrinks",
+    "  4 Second Marne     defence - the reversal",
+    "  5 Amiens           counterattack to get the guns out",
+    "  6 Hindenburg Line  fighting withdrawal",
+    "It opens by winning and ends by withdrawing; the French campaign does the opposite. Running",
+    "them in that order is the argument the two campaigns make together, and it is why the",
+    "Kaiserschlacht is listed after Verdun rather than by date.",
+    "The 'income shrinks as you advance' mission from the plan is mission 3, built out of",
+    "junction trickle and a haulage tax - both shipped mechanics, no engine special case."
+  ],
+  "id": "kaiserschlacht",
+  "nameKey": "campaign.kaiserschlacht.name",
+  "descriptionKey": "campaign.kaiserschlacht.description",
+  "missions": [
+    {
+      "id": "kaiser_01_michael",
+      "scenario": "scenarios/kaiser_01_michael.json",
+      "briefingKey": "mission.michael.briefing",
+      "historicalKey": "mission.michael.historical",
+      "slidesBefore": ["slide.kaiser.1"],
+      "slidesAfter": []
+    },
+    {
+      "id": "kaiser_02_somme_crossings",
+      "scenario": "scenarios/kaiser_02_somme_crossings.json",
+      "briefingKey": "mission.somme_crossings.briefing",
+      "historicalKey": "mission.somme_crossings.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.kaiser.2"]
+    },
+    {
+      "id": "kaiser_03_outrunning_supply",
+      "scenario": "scenarios/kaiser_03_outrunning_supply.json",
+      "briefingKey": "mission.outrunning_supply.briefing",
+      "historicalKey": "mission.outrunning_supply.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.kaiser.3"]
+    },
+    {
+      "id": "kaiser_04_second_marne",
+      "scenario": "scenarios/kaiser_04_second_marne.json",
+      "briefingKey": "mission.second_marne.briefing",
+      "historicalKey": "mission.second_marne.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.kaiser.4"]
+    },
+    {
+      "id": "kaiser_05_amiens",
+      "scenario": "scenarios/kaiser_05_amiens.json",
+      "briefingKey": "mission.amiens.briefing",
+      "historicalKey": "mission.amiens.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.kaiser.5"]
+    },
+    {
+      "id": "kaiser_06_hindenburg_line",
+      "scenario": "scenarios/kaiser_06_hindenburg_line.json",
+      "briefingKey": "mission.hindenburg_line.briefing",
+      "historicalKey": "mission.hindenburg_line.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.kaiser.6"]
+    }
+  ]
+}

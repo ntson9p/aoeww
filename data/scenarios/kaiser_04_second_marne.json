@@ -1,0 +1,173 @@
+{
+  "_comment": [
+    "Kaiserschlacht 4 — the Second Marne, 18 July 1918 (DESIGN 12, plan M10-T3).",
+    "Archetype: defence, and it is the first time in this campaign the player is on the receiving",
+    "end. That reversal is the campaign's argument: the same doctrine that worked in March is",
+    "being used against you in July, by an army that has tanks and has learned the trick.",
+    "Locale range 3300-3399."
+  ],
+
+  "id": "kaiser_04_second_marne",
+  "map": { "width": 112, "height": 112, "seed": 19180718 },
+  "startingPhase": 4,
+  "startingStock": { "food": 350, "wood": 350, "steel": 300, "fuel": 120 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "germany", "team": 0, "color": 1, "ai": false },
+    { "faction": "france",  "team": 1, "color": 0, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 34, "minY": 54, "maxX": 78, "maxY": 70 },
+    { "id": 2, "minX": 30, "minY": 84, "maxX": 80, "maxY": 104 },
+    { "id": 3, "minX": 36, "minY": 10, "maxX": 76, "maxY": 30 }
+  ],
+
+  "entities": [
+    { "def": "hq",            "player": 0, "tile": [50, 94], "tag": 30 },
+    { "def": "barracks",      "player": 0, "tile": [58, 94] },
+    { "def": "billets",       "player": 0, "tile": [62, 94] },
+    { "def": "weapons_depot", "player": 0, "tile": [42, 94] },
+    { "def": "aid_station",   "player": 0, "tile": [54, 98] },
+
+    { "def": "laborer", "player": 0, "tile": [48, 90], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [49, 91], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [50, 90], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [51, 91], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [52, 90], "tag": 31 },
+    { "def": "engineer", "player": 0, "tile": [46, 88], "tag": 32 },
+    { "def": "engineer", "player": 0, "tile": [56, 88], "tag": 32 },
+
+    { "def": "trench", "player": 0, "tile": [42, 62] },
+    { "def": "trench", "player": 0, "tile": [50, 62] },
+    { "def": "trench", "player": 0, "tile": [58, 62] },
+    { "def": "trench", "player": 0, "tile": [66, 62] },
+    { "def": "barbed_wire", "player": 0, "tile": [46, 58] },
+    { "def": "barbed_wire", "player": 0, "tile": [54, 58] },
+    { "def": "barbed_wire", "player": 0, "tile": [62, 58] },
+    { "def": "mg_pillbox", "player": 0, "tile": [46, 66] },
+    { "def": "mg_pillbox", "player": 0, "tile": [62, 66] },
+
+    { "def": "line_infantry_3", "player": 0, "tile": [43, 63], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [47, 63], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [51, 63], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [55, 63], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [59, 63], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [63, 63], "tag": 10 },
+    { "def": "mg_team", "player": 0, "tile": [49, 65], "facing4": 3, "tag": 12 },
+    { "def": "mg_team", "player": 0, "tile": [59, 65], "facing4": 3, "tag": 12 },
+    { "def": "at_team", "player": 0, "tile": [54, 66], "tag": 13 },
+    { "def": "at_team", "player": 0, "tile": [44, 66], "tag": 13 },
+    { "def": "officer", "player": 0, "tile": [54, 68], "tag": 11 },
+    { "def": "medic",   "player": 0, "tile": [56, 68], "tag": 11 },
+
+    { "def": "berry_bush", "player": 0, "tile": [34, 100] },
+    { "def": "berry_bush", "player": 0, "tile": [35, 100] },
+    { "def": "berry_bush", "player": 0, "tile": [36, 100] },
+    { "def": "tree", "player": 0, "tile": [72, 98] },
+    { "def": "tree", "player": 0, "tile": [73, 98] },
+    { "def": "tree", "player": 0, "tile": [74, 98] },
+    { "def": "tree", "player": 0, "tile": [72, 99] },
+    { "def": "tree", "player": 0, "tile": [73, 99] },
+    { "def": "tree", "player": 0, "tile": [74, 99] },
+    { "def": "ore_field", "player": 0, "tile": [68, 102] },
+    { "def": "ore_field", "player": 0, "tile": [69, 102] },
+
+    { "def": "barracks",       "player": 1, "tile": [54, 18] },
+    { "def": "motor_pool",     "player": 1, "tile": [62, 18] },
+    { "def": "artillery_park", "player": 1, "tile": [46, 18] },
+    { "def": "heavy_howitzer", "player": 1, "tile": [44, 14], "tag": 22 },
+    { "def": "heavy_howitzer", "player": 1, "tile": [50, 14], "tag": 22 },
+    { "def": "line_infantry_3", "player": 1, "tile": [52, 24] },
+    { "def": "line_infantry_3", "player": 1, "tile": [58, 24] },
+    { "def": "medium_tank",     "player": 1, "tile": [64, 24] }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 3301, "b": 560 },
+        { "kind": "CameraPanTo", "point": [54, 63] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 3302 },
+        { "kind": "StartCountdown", "a": 1, "b": 13200, "c": 3303 },
+        { "kind": "SetAiMode", "a": 1, "b": 3 },
+        { "kind": "GrantTech", "a": 0, "b": "gas_masks" }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "The player is asked to dig, not because the line is thin but because it will be.",
+      "conditions": [ { "kind": "Timer", "a": 300 } ],
+      "effects": [ { "kind": "ObjectiveAdd", "a": 2, "b": 3304 } ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "BuildingCount", "a": 0, "b": "trench", "c": 7 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 3305, "b": 440 }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "_": "Infantry first, on a long interval: the French method is not a rush.",
+      "conditions": [ { "kind": "Timer", "a": 900 }, { "kind": "TickInterval", "a": 800 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_3", "b": 1, "c": 4, "d": 20, "point": [54, 28] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [54, 62] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": true,
+      "_": "Then the tanks, which is what actually made 18 July different from every previous",
+      "_2": "French attack. Two AT teams and whatever the player has built is the answer.",
+      "conditions": [ { "kind": "Timer", "a": 3600 }, { "kind": "TickInterval", "a": 2000 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "medium_tank", "b": 1, "c": 2, "d": 20, "point": [60, 30] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [58, 62] }
+      ]
+    },
+    {
+      "id": 6, "enabled": true, "loop": true,
+      "conditions": [
+        { "kind": "Timer", "a": 5400 },
+        { "kind": "TickInterval", "a": 2600 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "heavy_tank", "b": 1, "c": 1, "d": 20, "point": [46, 30] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [48, 62] }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "_": "Holding to dark is the win. Nothing is retaken today.",
+      "conditions": [ { "kind": "CountdownExpired", "a": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 3306, "b": 640 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 1 },
+        { "kind": "DisplayText", "a": 3307, "b": 480 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 9, "enabled": true, "loop": false,
+      "_": "First armour on the line: names the counter, once, when it becomes relevant.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 1, "b": 1, "c": "medium_tank", "d": 1 } ],
+      "effects": [ { "kind": "DisplayText", "a": 3308, "b": 480 } ]
+    }
+  ]
+}
