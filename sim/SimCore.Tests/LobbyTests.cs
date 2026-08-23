@@ -51,6 +51,52 @@ public class LobbyTests
     }
 
     [Fact]
+    public void TheHostSendsItsScenarioToEveryClientThatJoins()
+    {
+        // M9-T5. The client must have the file BEFORE the start message, or it would be asked
+        // to build a match from a scenario it has never seen.
+        ulong checksum = GateScenario.BuildData().DataChecksum;
+        LoopbackTransport.Hub hub = new LoopbackTransport.Hub(30, 0, 0, 7);
+
+        LoopbackTransport hostT = new LoopbackTransport(hub, 0);
+        LoopbackTransport clientT = new LoopbackTransport(hub, 1);
+        LoopbackTransport.ConnectAll(hub);
+
+        NetLobby host = new NetLobby(hostT, true, checksum);
+        NetLobby client = new NetLobby(clientT, false, checksum);
+
+        const string scenario = "{ \"id\": \"transferred\", \"map\": { \"width\": 64, \"height\": 64 } }";
+        host.ScenarioJson = scenario;
+
+        client.SendHello();
+        Pump(hub, 20, host, client);
+
+        Assert.Equal(scenario, client.ScenarioJson);
+        Assert.True(client.LocalPlayerId >= 0);
+    }
+
+    [Fact]
+    public void AClientJoiningAGeneratedMapReceivesNoScenario()
+    {
+        // The absence of a scenario has to be a real state, not an empty file: a client that
+        // received an empty string and treated it as "a scenario" would build a blank map.
+        ulong checksum = GateScenario.BuildData().DataChecksum;
+        LoopbackTransport.Hub hub = new LoopbackTransport.Hub(30, 0, 0, 8);
+
+        LoopbackTransport hostT = new LoopbackTransport(hub, 0);
+        LoopbackTransport clientT = new LoopbackTransport(hub, 1);
+        LoopbackTransport.ConnectAll(hub);
+
+        NetLobby host = new NetLobby(hostT, true, checksum);
+        NetLobby client = new NetLobby(clientT, false, checksum);
+
+        client.SendHello();
+        Pump(hub, 20, host, client);
+
+        Assert.Equal("", client.ScenarioJson);
+    }
+
+    [Fact]
     public void MismatchedDataIsRefusedAtJoinTimeWithAReason()
     {
         ulong hostChecksum = 0xAAAAAAAAAAAAAAAAUL;

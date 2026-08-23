@@ -398,3 +398,69 @@ been played. Expect the first playtest to move most of the numbers, and expect a
 mission to need restructuring rather than retuning — that is normal for a first pass, and it is
 the reason the tuning lives in scenario data where an author can change it without touching
 `data/`.
+
+---
+
+## 11. Fourth block — multiplayer reaches another machine
+
+The plan is now down to **two unstarted tasks**, and neither can be done here:
+
+| Task | Blocked on |
+|---|---|
+| M6-T9 vertical slice gate | A human playing the game and answering the questions in `docs/SLICE-REVIEW.md`. |
+| 12-T3 3D sourcing validated | Meshy/Blender, a subscription decision, and the greatcoat rig test the plan says to run FIRST. |
+
+Everything else is `[x]` or `[~]`, and every `[~]` says in one line what is missing.
+
+### What this block added
+
+`TcpTransport` — direct-IP multiplayer on the BCL alone. Non-blocking sockets polled from the
+frame loop, length-prefixed framing, and a refusal to allocate on a length prefix a hostile peer
+supplied. **TCP rather than LiteNetLib**, and the reasoning is worth reading in
+`docs/DECISIONS.md`: both channels here are reliable-ordered because lockstep needs every command
+byte in order, so the unreliable channel a UDP library exists to provide would carry nothing but
+ping probes. It also adds no package to restore and can be tested on any machine.
+
+`MultiplayerScene` — host/join, the lobby, and the handover into a lockstep match. Deliberately
+thin: the handshake gate, slot renumbering and the start broadcast all live in `NetLobby` where
+they are testable against the loopback transport, so the part that cannot be tested that way does
+as little as possible.
+
+Scenario transfer (M9-T5) — the host puts the scenario file on the wire right after Welcome.
+Both sides parse the same bytes, so both compute the same scenario checksum. `NetVersion` went
+1 → 2 for the new message type.
+
+`SimRunner` gained a networked mode. In it the scheduler decides when ticks run, and every local
+command — the host's included — goes through the input delay, because a host-instant order is
+the classic lockstep cheat.
+
+### One bug worth naming, because my own audit missed it first time
+
+An earlier patch left this in `MatchScene.cs`:
+
+```csharp
+ShowFatal("Could not load " + savePath + ":
+" + loadError);
+```
+
+A literal newline inside a C# string literal — a compile error. My delimiter audit reported the
+file as balanced, because its lexer happily ran the string across the line break. **The audit had
+a blind spot exactly where the bug was.** I added an unterminated-literal check, which found this
+one and nothing else in 129 files.
+
+The lesson generalises: an automated check written by the same process that wrote the code shares
+its assumptions. That is the second time this session that the honest answer to "how do you know?"
+was "a human has to look".
+
+### Where multiplayer stands
+
+| Layer | State |
+|---|---|
+| Wire protocol, bundles, hash checkpoints, desync forensics | Written, tested against loopback, never run |
+| Lobby, handshake gate, renumbering, observers, scenario transfer | Written, tested against loopback, never run |
+| TCP transport | Written, 4 socket tests over 127.0.0.1, never run |
+| Front end (host/join/lobby/handover) | Written, never opened |
+
+The first real test is two machines on a LAN with the same build. If the data checksums differ
+the host will say so precisely — that message is the single most useful thing in the whole
+multiplayer path, and it is worth checking that it appears before checking anything else works.
