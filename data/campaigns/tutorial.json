@@ -1,0 +1,20 @@
+{
+  "_comment": [
+    "The Old Contemptibles (BEF, 1914) — the tutorial campaign (DESIGN 12).",
+    "Missions 2-4 are authored in the M9 editor once it exists; mission 1 ships as the",
+    "worked example that proves the scenario format end to end."
+  ],
+  "id": "tutorial",
+  "nameKey": "campaign.tutorial.name",
+  "descriptionKey": "campaign.tutorial.description",
+  "missions": [
+    {
+      "id": "tutorial_01_mons",
+      "scenario": "scenarios/tutorial_01_mons.json",
+      "briefingKey": "mission.mons.briefing",
+      "historicalKey": "mission.mons.historical",
+      "slidesBefore": ["slide.mons.1", "slide.mons.2"],
+      "slidesAfter": ["slide.mons.3"]
+    }
+  ]
+}

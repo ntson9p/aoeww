@@ -1,0 +1,95 @@
+{
+  "_comment": [
+    "Tutorial mission 1 — Mons, August 1914 (DESIGN 12).",
+    "Teaches move, stances and terrain during the fighting retreat. Deliberately low-mechanic:",
+    "the 1914 war of manoeuvre IS the tutorial period, which is why the campaign opens here.",
+    "Trigger parameters are integers (a,b,c,d) plus an optional tile point; see ScenarioLoader.",
+    "Player numbering is 0-based, matching the sim."
+  ],
+
+  "id": "tutorial_01_mons",
+  "map": { "width": 96, "height": 96, "seed": 19140823 },
+  "startingPhase": 1,
+  "startingStock": { "food": 200, "wood": 200, "steel": 100, "fuel": 0 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Sergeant" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 8,  "minY": 76, "maxX": 24, "maxY": 90 },
+    { "id": 2, "minX": 40, "minY": 40, "maxX": 56, "maxY": 56 },
+    { "id": 3, "minX": 60, "minY": 6,  "maxX": 88, "maxY": 22 }
+  ],
+
+  "entities": [
+    { "def": "line_infantry_1", "player": 0, "tile": [44, 50], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [46, 50], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [48, 50], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [44, 52], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [46, 52], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [48, 52], "tag": 10 },
+    { "def": "cavalry_scout",   "player": 0, "tile": [50, 48], "tag": 11 },
+
+    { "def": "line_infantry_1", "player": 1, "tile": [70, 14] },
+    { "def": "line_infantry_1", "player": 1, "tile": [72, 14] },
+    { "def": "line_infantry_1", "player": 1, "tile": [74, 14] },
+    { "def": "mg_team",         "player": 1, "tile": [72, 16] }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "_": "Opening letter home. Locale key 1001. Camera pans to the section.",
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 1001, "b": 400 },
+        { "kind": "CameraPanTo", "point": [46, 51] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 1002 }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "The section reaches the crossroads: objective complete, next objective opens.",
+      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 2, "c": 4 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 1003, "b": 350 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 1004 }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "_": "Withdraw to the rally area: the mission is an orderly retreat, not a victory.",
+      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 1, "c": 4 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 1005, "b": 500 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": false,
+      "_": "Lose the whole section and the mission is over. Every tagged trigger needs a dead branch.",
+      "conditions": [ { "kind": "UnitsDead", "a": 10 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 2 },
+        { "kind": "DisplayText", "a": 1006, "b": 400 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": false,
+      "_": "Reveal the German approach once the player scouts north, so the retreat has a reason.",
+      "conditions": [ { "kind": "UnitEnteredArea", "a": 11, "b": 3 } ],
+      "effects": [
+        { "kind": "RevealArea", "a": 0, "b": 10, "point": [74, 14] },
+        { "kind": "DisplayText", "a": 1007, "b": 350 }
+      ]
+    }
+  ]
+}

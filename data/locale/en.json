@@ -1,0 +1,25 @@
+{
+  "_comment": [
+    "Locale keys, never raw strings, in every player-facing effect (M9 pitfall 4).",
+    "Numeric ids are what the sim carries; this file maps them to text for the local client.",
+    "Tone rules (DESIGN 15): letters home, not triumphalism. Casualties acknowledged on both sides."
+  ],
+  "language": "en",
+  "strings": {
+    "1001": "23rd August. We came up to the canal before first light and were told to hold it. Nobody said for how long.",
+    "1002": "Move the section to the crossroads.",
+    "1003": "The line held four hours. Then the order came down: fall back, and keep falling back.",
+    "1004": "Withdraw the section to the rally point.",
+    "1005": "We marched all night. In the morning somebody counted us and said we had done well. It did not feel like it.",
+    "1006": "The section did not come back.",
+    "1007": "Their columns are on the Nimy road. There is no end to them.",
+
+    "faction.germany.name": "German Empire",
+    "faction.france.name": "French Republic",
+    "campaign.tutorial.name": "The Old Contemptibles",
+    "campaign.tutorial.description": "The British Expeditionary Force, August to November 1914.",
+    "mission.mons.briefing": "Mons, 23 August 1914. Hold the canal, then withdraw in good order.",
+    "mission.mons.historical": "The BEF met the German First Army at Mons and fought a delaying action before retreating south. Both sides took heavy losses in the fortnight that followed.",
+    "ai.marshal.honestLabel": "Marshal (receives supplies bonus)"
+  }
+}

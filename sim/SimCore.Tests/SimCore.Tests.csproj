@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../SimCore/SimCore.csproj" />
+    <ProjectReference Include="../NetCode/NetCode.csproj" />
   </ItemGroup>
 
   <ItemGroup>

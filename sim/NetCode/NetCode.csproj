@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Entrenched.Net</RootNamespace>
+    <AssemblyName>NetCode</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- M8 is a scheduler and a transport AROUND the M2 seams. If work here wants to edit
+         sim/SimCore, stop: something upstream is wrong. -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SimCore/SimCore.csproj" />
+  </ItemGroup>
+
+</Project>
