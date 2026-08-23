@@ -61,7 +61,7 @@ public static class Program
         Console.WriteLine("  replay <file> [--verify]        replay a recording, report the first divergent tick");
         Console.WriteLine("  hash <save>                     print the state hash of a save file");
         Console.WriteLine("  perf [--ticks N] [--units N]    per-phase timing and per-tick allocation");
-        Console.WriteLine("  validate [--data DIR]           load and validate content, print the checksum");
+        Console.WriteLine("  validate [--data DIR] [--mods a;b]  load and validate content (+ mod overlays)");
         Console.WriteLine("  pin [--write]                   print (or record) the pinned constants");
         Console.WriteLine("  ai-battle --p1 <faction:difficulty> --p2 <...> [--games N] [--map ID]");
         Console.WriteLine("  diff <a.state> <b.state>        first differing field between two saves");
@@ -394,7 +394,24 @@ public static class Program
 
         if (!Directory.Exists(dir)) { Console.WriteLine("FAIL no such directory"); return 1; }
 
-        DataLoadResult result = DataLoader.Load(new FileDataProvider(dir));
+        // Mod overlays stack in enable order, last wins per id (M9-T4). Validating WITH the mods
+        // is the only validation that means anything for a modded install.
+        List<IDataProvider> overlays = new List<IDataProvider>();
+        string? modList = Option(args, "--mods");
+        if (modList != null)
+        {
+            string[] mods = modList.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < mods.Length; i++)
+            {
+                string modDir = mods[i].Trim();
+                if (!Path.IsPathRooted(modDir)) modDir = Path.Combine(RepoRoot(), "mods", modDir);
+                if (!Directory.Exists(modDir)) { Console.WriteLine("FAIL no such mod: " + modDir); return 1; }
+                Console.WriteLine("  overlay " + (i + 1) + ": " + modDir);
+                overlays.Add(new FileDataProvider(modDir));
+            }
+        }
+
+        DataLoadResult result = DataLoader.Load(new FileDataProvider(dir), overlays);
         for (int i = 0; i < result.Warnings.Count; i++) Console.WriteLine("WARN  " + result.Warnings[i]);
         for (int i = 0; i < result.Errors.Count; i++) Console.WriteLine("ERROR " + result.Errors[i]);
 

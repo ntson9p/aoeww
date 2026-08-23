@@ -1,0 +1,19 @@
+{
+  "_comment": [
+    "Overrides mg_team only. Every field must be restated, because the merge is per DEF, not",
+    "per field: a partial def would silently zero everything it left out, which is a far worse",
+    "failure mode than making the author copy a block."
+  ],
+  "units": [
+    { "id": "mg_team", "hp": 45, "speed": "0.7", "radius": "0.45", "los": 9, "phase": 2,
+      "personnel": true, "domain": "Foot", "role": "MachineGun", "popCost": 2, "tier": 0,
+      "flags": ["Personnel", "Military"],
+      "building": "weapons_depot", "trainTicks": 500, "cost": { "food": 40, "steel": 45 },
+      "targetPriority": 60,
+      "deploy": { "setupTicks": 45, "packTicks": 15 },
+      "weapon": { "range": "9", "windupTicks": 6, "cooldownTicks": 24, "projectile": "mg_burst",
+                  "accuracy": 80, "arcCos": "0.5",
+                  "attacks": { "Ballistic": 3, "Personnel": 1 } },
+      "armor": { "Ballistic": 0, "Blast": 0, "Personnel": 0, "WeaponTeam": 0 } }
+  ]
+}

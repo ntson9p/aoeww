@@ -90,6 +90,18 @@ public sealed class TestWorld
         return _cachedRealData;
     }
 
+    /// <summary>Walks up for the solution file, so tests can reach repo-relative content.</summary>
+    public static string? FindRepoRoot()
+    {
+        DirectoryInfo? cur = new DirectoryInfo(AppContext.BaseDirectory);
+        for (int i = 0; i < 10 && cur != null; i++)
+        {
+            if (File.Exists(Path.Combine(cur.FullName, "Entrenched.sln"))) return cur.FullName;
+            cur = cur.Parent;
+        }
+        return null;
+    }
+
     public static string? FindDataDirectory()
     {
         string local = Path.Combine(AppContext.BaseDirectory, "data");

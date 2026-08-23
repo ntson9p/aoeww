@@ -22,9 +22,22 @@ public static class DataLoader
         public JsonElement Element;
         public EntityKind Kind;
         public string SourceFile;
+        /// <summary>0 is base content; 1+ are mod overlays, in enable order. Higher wins.</summary>
+        public int Layer;
     }
 
     public static DataLoadResult Load(IDataProvider provider)
+        => Load(provider, System.Array.Empty<IDataProvider>());
+
+    /// <summary>
+    /// Loads base content with mod overlays stacked on top (M9-T4).
+    ///
+    /// Merging is PER ID, not per file: an overlay entry with an existing id REPLACES that def,
+    /// and a new id ADDS one. That is what lets a balance mod ship a three-line units.json.
+    /// The resulting DataChecksum differs from vanilla, which is exactly what the multiplayer
+    /// handshake needs - modded data plays only with identical mods.
+    /// </summary>
+    public static DataLoadResult Load(IDataProvider provider, IReadOnlyList<IDataProvider> overlays)
     {
         DataLoadResult result = new DataLoadResult();
         List<string> errors = result.Errors;
@@ -37,20 +50,24 @@ public static class DataLoader
             ValidateArmorClasses(provider, docs, errors);
 
             // ------------------------------------------------------- collect defs ---
+            List<IDataProvider> layers = new List<IDataProvider>();
+            layers.Add(provider);
+            for (int i = 0; i < overlays.Count; i++) layers.Add(overlays[i]);
+
             List<RawDef> raw = new();
-            CollectDefs(provider, docs, raw, errors, "units.json", "units", EntityKind.Unit);
-            CollectDefs(provider, docs, raw, errors, "buildings.json", "buildings", EntityKind.Building);
-            CollectDefs(provider, docs, raw, errors, "projectiles.json", "projectiles", EntityKind.Projectile);
-            CollectDefs(provider, docs, raw, errors, "nodes.json", "nodes", EntityKind.ResourceNode);
-            CollectDefs(provider, docs, raw, errors, "clouds.json", "clouds", EntityKind.GasCloud);
-
-            raw.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
-
-            for (int i = 1; i < raw.Count; i++)
+            for (int layer = 0; layer < layers.Count; layer++)
             {
-                if (string.Equals(raw[i].Id, raw[i - 1].Id, System.StringComparison.Ordinal))
-                    errors.Add("duplicate def id '" + raw[i].Id + "' (" + raw[i].SourceFile + " and " + raw[i - 1].SourceFile + ")");
+                CollectDefs(layers[layer], docs, raw, errors, "units.json", "units", EntityKind.Unit, layer);
+                CollectDefs(layers[layer], docs, raw, errors, "buildings.json", "buildings", EntityKind.Building, layer);
+                CollectDefs(layers[layer], docs, raw, errors, "projectiles.json", "projectiles", EntityKind.Projectile, layer);
+                CollectDefs(layers[layer], docs, raw, errors, "nodes.json", "nodes", EntityKind.ResourceNode, layer);
+                CollectDefs(layers[layer], docs, raw, errors, "clouds.json", "clouds", EntityKind.GasCloud, layer);
             }
+
+            // Sort by (id, layer) so the highest layer for each id lands last, then keep only that
+            // one. A duplicate WITHIN a layer is still a content error, not an override.
+            raw.Sort(CompareRaw);
+            raw = Collapse(raw, errors, "def");
 
             data.Defs = new EntityDef[raw.Count];
             for (int i = 0; i < raw.Count; i++)
@@ -62,8 +79,10 @@ public static class DataLoader
 
             // ------------------------------------------------------------ techs ---
             List<RawDef> rawTechs = new();
-            CollectDefs(provider, docs, rawTechs, errors, "techs.json", "techs", EntityKind.Prop);
-            rawTechs.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            for (int layer = 0; layer < layers.Count; layer++)
+                CollectDefs(layers[layer], docs, rawTechs, errors, "techs.json", "techs", EntityKind.Prop, layer);
+            rawTechs.Sort(CompareRaw);
+            rawTechs = Collapse(rawTechs, errors, "tech");
             data.Techs = new TechDef[rawTechs.Count];
             for (int i = 0; i < rawTechs.Count; i++)
             {
@@ -76,10 +95,10 @@ public static class DataLoader
             for (int i = 0; i < rawTechs.Count; i++) ParseTech(data, data.Techs[i], rawTechs[i].Element, errors);
 
             // --------------------------------------------------------- factions ---
-            LoadFactions(provider, docs, data, errors);
+            LoadFactions(layers, docs, data, errors);
 
             // ------------------------------------------------------- map scripts ---
-            LoadMapScripts(provider, docs, data, errors);
+            LoadMapScripts(layers, docs, data, errors);
 
             data.BuildIndices();
             data.DataChecksum = ComputeChecksum(data);
@@ -140,8 +159,34 @@ public static class DataLoader
             errors.Add("armor_classes.json: expected exactly " + ArmorClasses.Count + " classes, found " + idx + ".");
     }
 
+    private static int CompareRaw(RawDef a, RawDef b)
+    {
+        int c = string.CompareOrdinal(a.Id, b.Id);
+        if (c != 0) return c;
+        return a.Layer.CompareTo(b.Layer);
+    }
+
+    /// <summary>Keeps the highest layer per id; a duplicate inside one layer is a content error.</summary>
+    private static List<RawDef> Collapse(List<RawDef> sorted, List<string> errors, string what)
+    {
+        List<RawDef> kept = new List<RawDef>(sorted.Count);
+        for (int i = 0; i < sorted.Count; i++)
+        {
+            bool lastOfId = i == sorted.Count - 1
+                            || !string.Equals(sorted[i].Id, sorted[i + 1].Id, System.StringComparison.Ordinal);
+
+            if (!lastOfId && sorted[i].Layer == sorted[i + 1].Layer)
+                errors.Add("duplicate " + what + " id '" + sorted[i].Id + "' within one content layer (" +
+                           sorted[i].SourceFile + " and " + sorted[i + 1].SourceFile + ")");
+
+            if (lastOfId) kept.Add(sorted[i]);
+        }
+        return kept;
+    }
+
     private static void CollectDefs(IDataProvider provider, List<JsonDocument> docs, List<RawDef> into,
-                                    List<string> errors, string file, string arrayName, EntityKind kind)
+                                    List<string> errors, string file, string arrayName, EntityKind kind,
+                                    int layer)
     {
         string text;
         if (!provider.TryRead(file, out text)) return;
@@ -171,6 +216,7 @@ public static class DataLoader
             r.Element = el;
             r.Kind = kind;
             r.SourceFile = file;
+            r.Layer = layer;
             into.Add(r);
         }
     }
@@ -535,24 +581,34 @@ public static class DataLoader
 
     // -------------------------------------------------------------- factions ---
 
-    private static void LoadFactions(IDataProvider provider, List<JsonDocument> docs, GameData data, List<string> errors)
+    private static void LoadFactions(List<IDataProvider> layers, List<JsonDocument> docs, GameData data, List<string> errors)
     {
-        IReadOnlyList<string> files = provider.ListJson("factions");
         List<FactionDef> factions = new();
         List<JsonElement> elements = new();
 
-        for (int i = 0; i < files.Count; i++)
+        for (int layer = 0; layer < layers.Count; layer++)
         {
-            string text;
-            if (!provider.TryRead(files[i], out text)) continue;
-            JsonDocument doc = JsonDocument.Parse(text, JsonHelp.Options);
-            docs.Add(doc);
-            JsonElement el = doc.RootElement;
-            string id = JsonHelp.GetString(el, "id");
-            if (id.Length == 0) { errors.Add(files[i] + ": faction has no id."); continue; }
-            FactionDef f = new FactionDef { Id = id, NameKey = JsonHelp.GetString(el, "nameKey", id) };
-            factions.Add(f);
-            elements.Add(el);
+            IDataProvider provider = layers[layer];
+            IReadOnlyList<string> files = provider.ListJson("factions");
+            for (int i = 0; i < files.Count; i++)
+            {
+                string text;
+                if (!provider.TryRead(files[i], out text)) continue;
+                JsonDocument doc = JsonDocument.Parse(text, JsonHelp.Options);
+                docs.Add(doc);
+                JsonElement el = doc.RootElement;
+                string id = JsonHelp.GetString(el, "id");
+                if (id.Length == 0) { errors.Add(files[i] + ": faction has no id."); continue; }
+
+                // An overlay entry with an existing id replaces that faction outright.
+                int existing = -1;
+                for (int k = 0; k < factions.Count; k++)
+                    if (string.Equals(factions[k].Id, id, System.StringComparison.Ordinal)) existing = k;
+
+                FactionDef f = new FactionDef { Id = id, NameKey = JsonHelp.GetString(el, "nameKey", id) };
+                if (existing >= 0) { factions[existing] = f; elements[existing] = el; }
+                else { factions.Add(f); elements.Add(el); }
+            }
         }
 
         // Sort both lists together by ordinal id so FactionId assignment is reproducible.
@@ -711,50 +767,58 @@ public static class DataLoader
 
     // ------------------------------------------------------------ map scripts ---
 
-    private static void LoadMapScripts(IDataProvider provider, List<JsonDocument> docs, GameData data, List<string> errors)
+    private static void LoadMapScripts(List<IDataProvider> layers, List<JsonDocument> docs, GameData data, List<string> errors)
     {
-        IReadOnlyList<string> files = provider.ListJson("maps");
         List<MapScriptDef> scripts = new();
 
-        for (int i = 0; i < files.Count; i++)
+        for (int layer = 0; layer < layers.Count; layer++)
         {
-            string text;
-            if (!provider.TryRead(files[i], out text)) continue;
-            JsonDocument doc = JsonDocument.Parse(text, JsonHelp.Options);
-            docs.Add(doc);
-            JsonElement el = doc.RootElement;
-            string id = JsonHelp.GetString(el, "id");
-            if (id.Length == 0) { errors.Add(files[i] + ": map script has no id."); continue; }
-
-            MapScriptDef m = new MapScriptDef { Id = id };
-            string ctx = "map '" + id + "'";
-
-            JsonElement sizes;
-            if (JsonHelp.TryProp(el, "sizes", out sizes) && sizes.ValueKind == JsonValueKind.Object)
+            IDataProvider provider = layers[layer];
+            IReadOnlyList<string> files = provider.ListJson("maps");
+            for (int i = 0; i < files.Count; i++)
             {
-                m.Size1v1 = JsonHelp.GetInt(sizes, "1v1", 144);
-                m.Size4v4 = JsonHelp.GetInt(sizes, "4v4", 220);
-            }
+                string text;
+                if (!provider.TryRead(files[i], out text)) continue;
+                JsonDocument doc = JsonDocument.Parse(text, JsonHelp.Options);
+                docs.Add(doc);
+                JsonElement el = doc.RootElement;
+                string id = JsonHelp.GetString(el, "id");
+                if (id.Length == 0) { errors.Add(files[i] + ": map script has no id."); continue; }
 
-            JsonElement ring;
-            if (JsonHelp.TryProp(el, "playerRing", out ring) && ring.ValueKind == JsonValueKind.Object)
-            {
-                m.PlayerRingRadiusFrac = JsonHelp.GetFix(ring, "radiusFrac", Fix64.FromMilli(380), errors, ctx);
-                m.PlayerRingJitterTiles = JsonHelp.GetInt(ring, "jitterTiles", 4);
-            }
+                MapScriptDef m = new MapScriptDef { Id = id };
+                string ctx = "map '" + id + "'";
 
-            ReadFeatures(data, el, "perPlayer", m.PerPlayer, ctx, errors);
-            ReadFeatures(data, el, "global", m.Global, ctx, errors);
+                JsonElement sizes;
+                if (JsonHelp.TryProp(el, "sizes", out sizes) && sizes.ValueKind == JsonValueKind.Object)
+                {
+                    m.Size1v1 = JsonHelp.GetInt(sizes, "1v1", 144);
+                    m.Size4v4 = JsonHelp.GetInt(sizes, "4v4", 220);
+                }
 
-            JsonElement elev;
-            if (JsonHelp.TryProp(el, "elevation", out elev) && elev.ValueKind == JsonValueKind.Object)
-            {
-                m.ElevationAmplitude = JsonHelp.GetInt(elev, "amplitude", 3);
-                m.ElevationFeatureSize = JsonHelp.GetInt(elev, "featureSize", 24);
+                JsonElement ring;
+                if (JsonHelp.TryProp(el, "playerRing", out ring) && ring.ValueKind == JsonValueKind.Object)
+                {
+                    m.PlayerRingRadiusFrac = JsonHelp.GetFix(ring, "radiusFrac", Fix64.FromMilli(380), errors, ctx);
+                    m.PlayerRingJitterTiles = JsonHelp.GetInt(ring, "jitterTiles", 4);
+                }
+
+                ReadFeatures(data, el, "perPlayer", m.PerPlayer, ctx, errors);
+                ReadFeatures(data, el, "global", m.Global, ctx, errors);
+
+                JsonElement elev;
+                if (JsonHelp.TryProp(el, "elevation", out elev) && elev.ValueKind == JsonValueKind.Object)
+                {
+                    m.ElevationAmplitude = JsonHelp.GetInt(elev, "amplitude", 3);
+                    m.ElevationFeatureSize = JsonHelp.GetInt(elev, "featureSize", 24);
+                }
+                m.Biome = JsonHelp.GetString(el, "biome", "picardy");
+                m.Mirror = JsonHelp.GetBool(el, "mirror", true);
+
+                int existing = -1;
+                for (int k = 0; k < scripts.Count; k++)
+                    if (string.Equals(scripts[k].Id, id, System.StringComparison.Ordinal)) existing = k;
+                if (existing >= 0) scripts[existing] = m; else scripts.Add(m);
             }
-            m.Biome = JsonHelp.GetString(el, "biome", "picardy");
-            m.Mirror = JsonHelp.GetBool(el, "mirror", true);
-            scripts.Add(m);
         }
 
         scripts.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
