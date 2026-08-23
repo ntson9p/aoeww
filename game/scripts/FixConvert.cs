@@ -119,8 +119,18 @@ public static class FixConvert
     }
 
     /// <summary>
+    /// Sprite-sheet row order (plan 12-T2). Index 0 = S = toward screen-bottom, then CLOCKWISE.
+    ///
+    /// This is a CONTRACT, duplicated in exactly three places that each name the other two:
+    /// here, <c>tools/render_rig/render.py</c> and <c>tools/atlas_packer.py</c>. If they ever
+    /// disagree every unit faces the wrong way, and it reads as an animation bug rather than a
+    /// data one. The packer refuses to pack a manifest whose order does not match.
+    /// </summary>
+    public static readonly string[] DirOrder = { "S", "SW", "W", "NW", "N", "NE", "E", "SE" };
+
+    /// <summary>
     /// Octant index from a facing vector, using the largest-component trick. No atan, and it
-    /// matches the sprite sheet contract from plan 12: index 0 = S, then clockwise.
+    /// matches <see cref="DirOrder"/>: index 0 = S, then clockwise.
     /// </summary>
     public static int OctantFromFacing(Vector2 facing)
     {

@@ -119,7 +119,7 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 
 ## 12 — Asset pipeline (parallel)
 - [ ] 12-T1 — Art bible + anchors (+ Red Cross ban in review list)
-- [ ] 12-T2 — Blender render rig + atlas packer (DIR_ORDER contract)
+- [~] 12-T2 — Blender render rig + atlas packer (DIR_ORDER contract) — (2026-08-24, Opus 5, render.py + atlas_packer.py + manifest template + README; NO rig.blend and no model exists, so neither has ever run)
 - [ ] 12-T3 — 3D sourcing validated (greatcoat rig test FIRST)
 - [ ] 12-T4 — Buildings/terrain/UI generation kits
 - [ ] 12-T5 — Voice batch pipeline (4 languages)

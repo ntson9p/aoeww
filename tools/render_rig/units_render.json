@@ -1,0 +1,92 @@
+{
+  "_comment": [
+    "The render job (plan 12-T2). One entry per unit; the rig file holds the meshes, the rigs",
+    "and the actions, and this file says which of them to render and how.",
+    "",
+    "  blender -b tools/render_rig/rig.blend -P tools/render_rig/render.py -- tools/render_rig/units_render.json",
+    "  python tools/atlas_packer.py out/render --out game/assets/units",
+    "",
+    "Frame counts, direction order, camera and light are NOT here: they are the normative spec",
+    "and they live in render.py so nobody can quietly render one unit differently from its",
+    "neighbours (plan 12 pitfall 2). What lives here is per-unit: which object, which class",
+    "(which decides frame size), and which action plays for which animation.",
+    "",
+    "Faction variants are material and helmet swaps on shared rigs, so one soldier rig family",
+    "serves about twenty units. Add them as separate entries pointing at the same object with",
+    "different material sets once the rig supports it.",
+    "",
+    "This file is a TEMPLATE: no meshes exist yet. Every id below matches data/units.json, so",
+    "when the first rig lands the render job already names the right roster."
+  ],
+
+  "outDir": "out/render",
+
+  "units": [
+    {
+      "id": "line_infantry_1", "object": "soldier_rifle", "class": "infantry",
+      "actions": {
+        "idle":   { "action": "soldier_idle",   "start": 1 },
+        "walk":   { "action": "soldier_walk",   "start": 1 },
+        "attack": { "action": "soldier_fire",   "start": 1 },
+        "death":  { "action": "soldier_death",  "start": 1 }
+      }
+    },
+    {
+      "id": "grenadier", "object": "soldier_grenade", "class": "infantry",
+      "actions": {
+        "idle":   { "action": "soldier_idle",    "start": 1 },
+        "walk":   { "action": "soldier_walk",    "start": 1 },
+        "attack": { "action": "soldier_throw",   "start": 1 },
+        "death":  { "action": "soldier_death",   "start": 1 }
+      }
+    },
+    {
+      "id": "mg_team", "object": "team_mg", "class": "gun",
+      "actions": {
+        "idle":   { "action": "mg_idle",   "start": 1 },
+        "walk":   { "action": "mg_carry",  "start": 1 },
+        "attack": { "action": "mg_fire",   "start": 1 },
+        "death":  { "action": "mg_death",  "start": 1 },
+        "setup":  { "action": "mg_setup",  "start": 1 }
+      }
+    },
+    {
+      "id": "engineer", "object": "soldier_engineer", "class": "infantry",
+      "actions": {
+        "idle":   { "action": "soldier_idle",  "start": 1 },
+        "walk":   { "action": "soldier_walk",  "start": 1 },
+        "attack": { "action": "soldier_fire",  "start": 1 },
+        "death":  { "action": "soldier_death", "start": 1 },
+        "dig":    { "action": "engineer_dig",  "start": 1 }
+      }
+    },
+    {
+      "id": "field_gun", "object": "gun_field", "class": "gun",
+      "actions": {
+        "idle":   { "action": "gun_idle",   "start": 1 },
+        "walk":   { "action": "gun_limber", "start": 1 },
+        "attack": { "action": "gun_fire",   "start": 1 },
+        "death":  { "action": "gun_wreck",  "start": 1 },
+        "fire":   { "action": "gun_fire",   "start": 1 }
+      }
+    },
+    {
+      "id": "medium_tank", "object": "tank_medium", "class": "vehicle",
+      "actions": {
+        "idle":   { "action": "tank_idle",  "start": 1 },
+        "walk":   { "action": "tank_move",  "start": 1 },
+        "attack": { "action": "tank_fire",  "start": 1 },
+        "death":  { "action": "tank_wreck", "start": 1 }
+      }
+    },
+    {
+      "id": "cavalry_scout", "object": "cavalry", "class": "cavalry",
+      "actions": {
+        "idle":   { "action": "horse_idle",  "start": 1 },
+        "walk":   { "action": "horse_trot",  "start": 1 },
+        "attack": { "action": "horse_fire",  "start": 1 },
+        "death":  { "action": "horse_death", "start": 1 }
+      }
+    }
+  ]
+}
