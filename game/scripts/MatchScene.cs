@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using Godot;
 using Entrenched.Sim;
@@ -363,7 +364,23 @@ public static class ContentLoader
             return null;
         }
 
-        DataLoadResult result = DataLoader.Load(new FileDataProvider(dir));
+        // Mod overlays stack in the profile's order, last wins per id (M9-T4). They change the
+        // data checksum, which is exactly what the multiplayer handshake compares — a modded
+        // client and a vanilla one cannot silently play together.
+        List<IDataProvider> overlays = new List<IDataProvider>();
+        List<string> enabled = Profile.Current.EnabledMods;
+        for (int i = 0; i < enabled.Count; i++)
+        {
+            string modDir = ModDirectory(enabled[i]);
+            if (modDir == null || !Directory.Exists(modDir))
+            {
+                GD.PushWarning("enabled mod '" + enabled[i] + "' is missing; skipping it");
+                continue;
+            }
+            overlays.Add(new FileDataProvider(modDir));
+        }
+
+        DataLoadResult result = DataLoader.Load(new FileDataProvider(dir), overlays);
         if (!result.Ok)
         {
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
@@ -375,6 +392,47 @@ public static class ContentLoader
 
         _cached = result.Data;
         return _cached;
+    }
+
+    /// <summary>Drops the cache so the next Load re-stacks the overlays. Menu-only, never mid-match.</summary>
+    public static void Invalidate() => _cached = null;
+
+    /// <summary>Available mod folders, ordinal-sorted. A mod is a folder that mirrors data/.</summary>
+    public static List<string> AvailableMods()
+    {
+        List<string> mods = new List<string>();
+        string? root = ModsRoot();
+        if (root == null) return mods;
+
+        try
+        {
+            string[] dirs = Directory.GetDirectories(root);
+            for (int i = 0; i < dirs.Length; i++) mods.Add(Path.GetFileName(dirs[i]));
+        }
+        catch (IOException)
+        {
+            // No mods folder is the normal case, not an error.
+        }
+        mods.Sort(System.StringComparer.Ordinal);
+        return mods;
+    }
+
+    public static string? ModDirectory(string modId)
+    {
+        string? root = ModsRoot();
+        return root == null ? null : Path.Combine(root, modId);
+    }
+
+    private static string? ModsRoot()
+    {
+        string? data = FindDataDirectory();
+        if (data == null) return null;
+
+        DirectoryInfo? parent = Directory.GetParent(data);
+        if (parent == null) return null;
+
+        string mods = Path.Combine(parent.FullName, "mods");
+        return Directory.Exists(mods) ? mods : null;
     }
 
     public static string? FindDataDirectory()

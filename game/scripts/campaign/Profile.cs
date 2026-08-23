@@ -41,6 +41,13 @@ public sealed class Profile
     /// <summary>Per-action rebinds on top of the layout: action name to Godot key name.</summary>
     public readonly Dictionary<string, string> HotkeyOverrides = new();
 
+    /// <summary>
+    /// Enabled data mods, IN LOAD ORDER (M9-T4). Order is content, not preference: overlays
+    /// stack last-wins per id, so two mods touching the same unit give different results
+    /// depending on which is on top.
+    /// </summary>
+    public readonly List<string> EnabledMods = new();
+
     /// <summary>missionId to a bitmask of completed difficulties (bit index = AiDifficulty).</summary>
     private readonly Dictionary<string, int> _completed = new();
 
@@ -140,6 +147,14 @@ public sealed class Profile
                             profile.HotkeyOverrides[entry.Name] = entry.Value.GetString() ?? "";
                 }
 
+                JsonElement mods;
+                if (root.TryGetProperty("mods", out mods) && mods.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (JsonElement entry in mods.EnumerateArray())
+                        if (entry.ValueKind == JsonValueKind.String)
+                            profile.EnabledMods.Add(entry.GetString() ?? "");
+                }
+
                 JsonElement completed;
                 if (root.TryGetProperty("completed", out completed) && completed.ValueKind == JsonValueKind.Object)
                 {
@@ -191,6 +206,15 @@ public sealed class Profile
               .Append(HotkeyOverrides[bound[i]]).Append('\"');
         }
         sb.Append(bound.Count > 0 ? "\n  },\n" : "},\n");
+
+        // Order is preserved exactly: it is the overlay stacking order, not a display choice.
+        sb.Append("  \"mods\": [");
+        for (int i = 0; i < EnabledMods.Count; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append('\"').Append(EnabledMods[i]).Append('\"');
+        }
+        sb.Append("],\n");
 
         sb.Append("  \"completed\": {");
 

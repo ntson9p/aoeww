@@ -157,6 +157,12 @@ public partial class MainMenu : Control
         attract.Pressed += OnAttract;
         root.AddChild(attract);
 
+        Button mods = new Button { Text = "Data mods" };
+        mods.CustomMinimumSize = new Vector2(220, 32);
+        mods.TooltipText = "M9-T4: stack data overlays from mods/. Enabling one changes the data checksum.";
+        mods.Pressed += () => GetTree().ChangeSceneToFile("res://scenes/Mods.tscn");
+        root.AddChild(mods);
+
         Button options = new Button { Text = "Options" };
         options.CustomMinimumSize = new Vector2(220, 32);
         options.Pressed += () => GetTree().ChangeSceneToFile("res://scenes/Options.tscn");
