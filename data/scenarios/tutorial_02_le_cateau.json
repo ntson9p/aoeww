@@ -1,0 +1,147 @@
+{
+  "_comment": [
+    "Tutorial mission 2 — Le Cateau, 26 August 1914 (DESIGN 12, plan M10-T3).",
+    "Teaches DEFENCE: cover, machine-gun arcs and the suppression meter, then a clean break.",
+    "Archetype is deliberately different from mission 1 (a fighting march), per the DESIGN rule",
+    "that no two consecutive missions share an objective archetype.",
+    "No economy at all: the player has what they start with, which is the historical situation",
+    "and also the cleanest way to teach one system at a time.",
+    "Difficulty is DATA: the extra wave triggers below are gated on the Difficulty condition, so",
+    "a harder rank means more scripted infantry, never an AI economy cheat."
+  ],
+
+  "id": "tutorial_02_le_cateau",
+  "map": { "width": 96, "height": 96, "seed": 19140826 },
+  "startingPhase": 1,
+  "startingStock": { "food": 0, "wood": 0, "steel": 0, "fuel": 0 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Sergeant" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 36, "minY": 78, "maxX": 60, "maxY": 92 },
+    { "id": 2, "minX": 32, "minY": 50, "maxX": 64, "maxY": 66 },
+    { "id": 3, "minX": 28, "minY": 6,  "maxX": 68, "maxY": 24 }
+  ],
+
+  "entities": [
+    { "def": "trench", "player": 0, "tile": [40, 58] },
+    { "def": "trench", "player": 0, "tile": [44, 58] },
+    { "def": "trench", "player": 0, "tile": [48, 58] },
+    { "def": "trench", "player": 0, "tile": [52, 58] },
+
+    { "def": "line_infantry_1", "player": 0, "tile": [41, 59], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [43, 59], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [45, 59], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [47, 59], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [49, 59], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [51, 59], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [53, 59], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [55, 59], "tag": 10 },
+
+    { "def": "mg_team", "player": 0, "tile": [42, 61], "facing4": 3, "tag": 12 },
+    { "def": "mg_team", "player": 0, "tile": [52, 61], "facing4": 3, "tag": 12 },
+    { "def": "officer",  "player": 0, "tile": [47, 62], "tag": 11 },
+    { "def": "medic",    "player": 0, "tile": [49, 62], "tag": 11 },
+
+    { "def": "line_infantry_1", "player": 1, "tile": [44, 14] },
+    { "def": "line_infantry_1", "player": 1, "tile": [46, 14] },
+    { "def": "line_infantry_1", "player": 1, "tile": [48, 14] },
+    { "def": "line_infantry_1", "player": 1, "tile": [50, 14] },
+    { "def": "mg_team",         "player": 1, "tile": [47, 12] }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "_": "Opening. Objective 1 is to hold the ridge until the withdrawal order.",
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 1101, "b": 420 },
+        { "kind": "CameraPanTo", "point": [47, 59] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 1102 },
+        { "kind": "StartCountdown", "a": 1, "b": 3600, "c": 1103 },
+        { "kind": "SetAiMode", "a": 1, "b": 3 }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": true,
+      "_": "The base wave. Every 400 ticks (20s) three riflemen come down the Cambrai road.",
+      "conditions": [ { "kind": "TickInterval", "a": 400 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_1", "b": 1, "c": 3, "d": 20, "point": [47, 16] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [47, 58] }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": true,
+      "_": "Captain and above: a second column on the flank. Difficulty as DATA, not as a cheat.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 600 },
+        { "kind": "Difficulty", "a": 1, "b": 2 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_1", "b": 1, "c": 2, "d": 20, "point": [62, 18] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [56, 58] }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "_": "General and above: the flanking column arrives with a gun team of its own.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 900 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_1", "b": 1, "c": 1, "d": 20, "point": [32, 18] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [40, 58] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": false,
+      "_": "The withdrawal order. Waves stop; the mission becomes a clean break, not a last stand.",
+      "conditions": [ { "kind": "CountdownExpired", "a": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 1104, "b": 420 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 1105 },
+        { "kind": "DisableTrigger", "a": 2 },
+        { "kind": "DisableTrigger", "a": 3 },
+        { "kind": "DisableTrigger", "a": 4 },
+        { "kind": "EnableTrigger", "a": 6 }
+      ]
+    },
+    {
+      "id": 6, "enabled": false, "loop": false,
+      "_": "Four of the section reach the rally point. Disabled until the order comes, so the",
+      "_2": "player cannot win by walking away in the first minute.",
+      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 1, "c": 4 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 1106, "b": 500 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "_": "The dead branch every tagged trigger needs (M10 pitfall 1).",
+      "conditions": [ { "kind": "UnitsDead", "a": 10 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 1 },
+        { "kind": "DisplayText", "a": 1107, "b": 400 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "First contact: teaches that a pinned unit is suppressed, not broken.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 2, "b": 1, "c": -1, "d": 1 } ],
+      "effects": [ { "kind": "DisplayText", "a": 1108, "b": 380 } ]
+    }
+  ]
+}

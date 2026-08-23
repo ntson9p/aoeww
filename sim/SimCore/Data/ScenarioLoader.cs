@@ -264,7 +264,7 @@ public static class ScenarioLoader
             {
                 List<EffectDef> list = new List<EffectDef>();
                 if (g.ValueKind == JsonValueKind.Array)
-                    foreach (JsonElement fx in g.EnumerateArray()) AddEffect(list, fx, doc);
+                    foreach (JsonElement fx in g.EnumerateArray()) AddEffect(list, fx, doc, data);
                 doc.Scenario.EffectGroups.Add(list);
             }
         }
@@ -293,7 +293,8 @@ public static class ScenarioLoader
                     }
                     ConditionDef cd = default;
                     cd.Kind = kind;
-                    cd.P = ReadParams(c);
+                    cd.P = ReadParams(c, data, TriggerSchema.Condition(kind), doc,
+                                      "trigger " + def.Id + " condition '" + kindName + "'");
                     def.Conditions.Add(cd);
                 }
             }
@@ -301,14 +302,14 @@ public static class ScenarioLoader
             JsonElement effects;
             if (JsonHelp.TryProp(t, "effects", out effects) && effects.ValueKind == JsonValueKind.Array)
             {
-                foreach (JsonElement fx in effects.EnumerateArray()) AddEffect(def.Effects, fx, doc);
+                foreach (JsonElement fx in effects.EnumerateArray()) AddEffect(def.Effects, fx, doc, data);
             }
 
             doc.Scenario.Triggers.Add(def);
         }
     }
 
-    private static void AddEffect(List<EffectDef> into, JsonElement fx, ScenarioDoc doc)
+    private static void AddEffect(List<EffectDef> into, JsonElement fx, ScenarioDoc doc, GameData data)
     {
         EffectKind kind;
         string kindName = JsonHelp.GetString(fx, "kind");
@@ -319,7 +320,7 @@ public static class ScenarioLoader
         }
         EffectDef def = default;
         def.Kind = kind;
-        def.P = ReadParams(fx);
+        def.P = ReadParams(fx, data, TriggerSchema.Effect(kind), doc, "effect '" + kindName + "'");
         into.Add(def);
     }
 
@@ -327,13 +328,14 @@ public static class ScenarioLoader
     /// Parameters are four integers plus an optional point. Numeric payloads keep the tick path
     /// free of string matching and let the editor build its forms from a schema table.
     /// </summary>
-    private static TriggerParam ReadParams(JsonElement e)
+    private static TriggerParam ReadParams(JsonElement e, GameData data, TriggerSpec spec,
+                                           ScenarioDoc doc, string what)
     {
         TriggerParam p = default;
-        p.A = JsonHelp.GetInt(e, "a");
-        p.B = JsonHelp.GetInt(e, "b");
-        p.C = JsonHelp.GetInt(e, "c");
-        p.D = JsonHelp.GetInt(e, "d");
+        p.A = ReadParam(e, "a", spec.A, data, doc, what);
+        p.B = ReadParam(e, "b", spec.B, data, doc, what);
+        p.C = ReadParam(e, "c", spec.C, data, doc, what);
+        p.D = ReadParam(e, "d", spec.D, data, doc, what);
 
         JsonElement point;
         if (JsonHelp.TryProp(e, "point", out point) && point.ValueKind == JsonValueKind.Array)
@@ -350,6 +352,46 @@ public static class ScenarioLoader
             p.Point = FixVec2.TileCenter(x, y);
         }
         return p;
+    }
+
+    /// <summary>
+    /// One parameter. Numbers are taken as-is; a STRING is resolved through the schema, so a
+    /// hand-written mission can say <c>"a": "line_infantry_1"</c> instead of a def id nobody can
+    /// predict (def ids come from an ordinal sort across every content file, so they move the
+    /// moment anything is added). An unresolvable name is a load error, never a silent 0 —
+    /// def 0 is a real unit, and spawning the wrong one is the sort of bug that survives review.
+    /// </summary>
+    private static int ReadParam(JsonElement e, string name, ParamSpec spec, GameData data,
+                                 ScenarioDoc doc, string what)
+    {
+        JsonElement value;
+        if (!JsonHelp.TryProp(e, name, out value)) return 0;
+
+        if (value.ValueKind == JsonValueKind.Number)
+        {
+            int number;
+            return value.TryGetInt32(out number) ? number : 0;
+        }
+
+        if (value.ValueKind != JsonValueKind.String) return 0;
+        string text = value.GetString() ?? "";
+
+        if (spec.Type == ParamType.DefId)
+        {
+            int defId = data.DefId(text);
+            if (defId < 0) doc.Errors.Add(what + ": unknown def '" + text + "'");
+            return defId;
+        }
+
+        if (spec.Type == ParamType.TechId)
+        {
+            int techId = data.TechIdOf(text);
+            if (techId < 0) doc.Errors.Add(what + ": unknown tech '" + text + "'");
+            return techId;
+        }
+
+        doc.Errors.Add(what + ": parameter '" + name + "' is a " + spec.Type + ", which is not addressable by name");
+        return 0;
     }
 
     /// <summary>

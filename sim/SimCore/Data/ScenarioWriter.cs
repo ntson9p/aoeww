@@ -28,8 +28,8 @@ public static class ScenarioWriter
         WritePlayers(sb, doc, data);
         WriteAreas(sb, doc);
         WriteEntities(sb, doc, data);
-        WriteEffectGroups(sb, doc);
-        WriteTriggers(sb, doc);
+        WriteEffectGroups(sb, doc, data);
+        WriteTriggers(sb, doc, data);
 
         TrimTrailingComma(sb);
         sb.Append("}\n");
@@ -147,7 +147,7 @@ public static class ScenarioWriter
         sb.Append("  ],\n");
     }
 
-    private static void WriteEffectGroups(StringBuilder sb, ScenarioDoc doc)
+    private static void WriteEffectGroups(StringBuilder sb, ScenarioDoc doc, GameData data)
     {
         List<List<EffectDef>> groups = doc.Scenario.EffectGroups;
         if (groups.Count == 0) return;
@@ -160,7 +160,7 @@ public static class ScenarioWriter
             for (int i = 0; i < list.Count; i++)
             {
                 if (i > 0) sb.Append(", ");
-                WriteEffect(sb, list[i]);
+                WriteEffect(sb, list[i], data);
             }
             sb.Append(']');
             if (g + 1 < groups.Count) sb.Append(',');
@@ -169,7 +169,7 @@ public static class ScenarioWriter
         sb.Append("  ],\n");
     }
 
-    private static void WriteTriggers(StringBuilder sb, ScenarioDoc doc)
+    private static void WriteTriggers(StringBuilder sb, ScenarioDoc doc, GameData data)
     {
         List<TriggerDef> triggers = doc.Scenario.Triggers;
         sb.Append("  \"triggers\": [\n");
@@ -187,7 +187,7 @@ public static class ScenarioWriter
                 if (i > 0) sb.Append(", ");
                 ConditionDef c = trigger.Conditions[i];
                 sb.Append("{ \"kind\": \"").Append(c.Kind.ToString()).Append('"');
-                WriteParams(sb, c.P);
+                WriteParams(sb, c.P, TriggerSchema.Condition(c.Kind), data);
                 sb.Append(" }");
             }
             sb.Append("],\n");
@@ -196,7 +196,7 @@ public static class ScenarioWriter
             for (int i = 0; i < trigger.Effects.Count; i++)
             {
                 if (i > 0) sb.Append(", ");
-                WriteEffect(sb, trigger.Effects[i]);
+                WriteEffect(sb, trigger.Effects[i], data);
             }
             sb.Append("]\n");
 
@@ -207,10 +207,10 @@ public static class ScenarioWriter
         sb.Append("  ]\n");
     }
 
-    private static void WriteEffect(StringBuilder sb, EffectDef fx)
+    private static void WriteEffect(StringBuilder sb, EffectDef fx, GameData data)
     {
         sb.Append("{ \"kind\": \"").Append(fx.Kind.ToString()).Append('"');
-        WriteParams(sb, fx.P);
+        WriteParams(sb, fx.P, TriggerSchema.Effect(fx.Kind), data);
         sb.Append(" }");
     }
 
@@ -218,17 +218,41 @@ public static class ScenarioWriter
     /// Zero-valued parameters are omitted, which is what makes a hand-edited file and an
     /// editor-saved file look the same — the loader defaults every missing parameter to 0.
     /// </summary>
-    private static void WriteParams(StringBuilder sb, TriggerParam p)
+    private static void WriteParams(StringBuilder sb, TriggerParam p, TriggerSpec spec, GameData data)
     {
-        if (p.A != 0) sb.Append(", \"a\": ").Append(p.A);
-        if (p.B != 0) sb.Append(", \"b\": ").Append(p.B);
-        if (p.C != 0) sb.Append(", \"c\": ").Append(p.C);
-        if (p.D != 0) sb.Append(", \"d\": ").Append(p.D);
+        WriteParam(sb, "a", spec.A, p.A, data);
+        WriteParam(sb, "b", spec.B, p.B, data);
+        WriteParam(sb, "c", spec.C, p.C, data);
+        WriteParam(sb, "d", spec.D, p.D, data);
 
         // A point that was never set is exactly (0,0); TileCenter(0,0) is (0.5,0.5), so the
         // two cases are distinguishable and the round-trip stays lossless.
         if (p.Point.X.Raw != 0 || p.Point.Y.Raw != 0)
             sb.Append(", \"point\": [").Append(p.Point.TileX).Append(", ").Append(p.Point.TileY).Append(']');
+    }
+
+    /// <summary>
+    /// Writes one parameter, as a NAME when the schema says it is a def or a tech. Def ids are
+    /// assigned by an ordinal sort across every content file, so they move whenever content is
+    /// added: a mission that stored the number would silently start spawning something else.
+    /// </summary>
+    private static void WriteParam(StringBuilder sb, string name, ParamSpec spec, int value, GameData data)
+    {
+        if (value == 0) return;
+
+        sb.Append(", ").Append('\"').Append(name).Append('\"').Append(": ");
+
+        if (spec.Type == ParamType.DefId && data.IsValidDef(value))
+        {
+            sb.Append('\"').Append(Escape(data.Def(value).Id)).Append('\"');
+            return;
+        }
+        if (spec.Type == ParamType.TechId && value >= 0 && value < data.TechCount)
+        {
+            sb.Append('\"').Append(Escape(data.Techs[value].Id)).Append('\"');
+            return;
+        }
+        sb.Append(value);
     }
 
     // ------------------------------------------------------------------ helpers ---

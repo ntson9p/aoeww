@@ -110,6 +110,17 @@ public partial class MainMenu : Control
         stress.Pressed += OnStress;
         root.AddChild(stress);
 
+        Button campaign = new Button { Text = "Campaigns" };
+        campaign.CustomMinimumSize = new Vector2(220, 36);
+        campaign.Pressed += () =>
+        {
+            CampaignFlow.Clear();
+            MatchScene.PendingScenario = null;
+            MatchScene.ReturnToEditor = false;
+            GetTree().ChangeSceneToFile("res://scenes/Campaign.tscn");
+        };
+        root.AddChild(campaign);
+
         Button editor = new Button { Text = "Scenario editor" };
         editor.CustomMinimumSize = new Vector2(220, 32);
         editor.TooltipText = "M9-T2: paint terrain, place forces, write triggers, playtest without leaving the editor.";
@@ -182,6 +193,7 @@ public partial class MainMenu : Control
         MatchScene.PendingSetup = setup;
         MatchScene.PendingScenario = null;
         MatchScene.ReturnToEditor = false;
+        CampaignFlow.Clear();
         GetTree().ChangeSceneToFile("res://scenes/Match.tscn");
     }
 

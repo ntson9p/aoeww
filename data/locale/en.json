@@ -2,7 +2,8 @@
   "_comment": [
     "Locale keys, never raw strings, in every player-facing effect (M9 pitfall 4).",
     "Numeric ids are what the sim carries; this file maps them to text for the local client.",
-    "Tone rules (DESIGN 15): letters home, not triumphalism. Casualties acknowledged on both sides."
+    "Tone rules (DESIGN 15): letters home, not triumphalism. Casualties acknowledged on both sides.",
+    "Numbering: 1000s = tutorial mission 1, 1100s = mission 2, 1200s = mission 3, 1300s = mission 4."
   ],
   "language": "en",
   "strings": {
@@ -14,12 +15,74 @@
     "1006": "The section did not come back.",
     "1007": "Their columns are on the Nimy road. There is no end to them.",
 
+    "1101": "26th August. We stopped at a low ridge outside Le Cateau because we could not keep walking. Dig where you stand, the sergeant said.",
+    "1102": "Hold the ridge until the withdrawal order.",
+    "1103": "Withdrawal order in",
+    "1104": "The order came at last. Thin out quietly, and take the wounded with you.",
+    "1105": "Withdraw the section to the rally point.",
+    "1106": "We left the ridge to them and they paid for it, and so did we. Nobody sang on the road south.",
+    "1107": "There was nobody left on the ridge to give the order to.",
+    "1108": "Men under machine-gun fire are not dead men. They are pinned. Wait, and they will come back to you.",
+
+    "1201": "6th September. The retreat stopped, and for the first time in a fortnight somebody asked us to build something.",
+    "1202": "Gather 400 food.",
+    "1203": "Rations first, then rifles. A barracks turns the one into the other.",
+    "1204": "Build a barracks.",
+    "1205": "The depot is up. Fill it.",
+    "1206": "Train eight riflemen.",
+    "1207": "There is a German post on the ridge above the river. It watches the whole valley.",
+    "1208": "Take the German outpost.",
+    "1209": "We took the post at midday. There were letters in the dugout, half written, in a hand much like ours.",
+    "1210": "The headquarters is gone, and with it the whole effort here.",
+
+    "1301": "31st October. Ypres. We were told to hold a line that did not exist yet, so we made one with our hands.",
+    "1302": "Dig two trenches on the ridge.",
+    "1303": "They are forming up in the wood. Get into the trench and stay in it.",
+    "1304": "Hold the line until nightfall.",
+    "1305": "Nightfall in",
+    "1306": "It went quiet near dark. The order is to push on to the crossroads while they are still off balance.",
+    "1307": "Take the crossroads.",
+    "1308": "A field gun is ranging the line. A trench is cover, not a wall: keep the guns moving.",
+    "1309": "We reached the crossroads at first light. Both sides had left men in the mud between, and both sides went back for them.",
+    "1310": "The headquarters is gone. The salient closed behind us.",
+
     "faction.germany.name": "German Empire",
     "faction.france.name": "French Republic",
+
     "campaign.tutorial.name": "The Old Contemptibles",
-    "campaign.tutorial.description": "The British Expeditionary Force, August to November 1914.",
+    "campaign.tutorial.description": "The British Expeditionary Force, August to November 1914. Four missions: a fighting march, a stand, a counterattack, and the first winter of the trenches.",
+
+    "mission.tutorial_01_mons.name": "Mons",
+    "mission.tutorial_02_le_cateau.name": "Le Cateau",
+    "mission.tutorial_03_marne.name": "The Marne",
+    "mission.tutorial_04_ypres.name": "First Ypres",
+
     "mission.mons.briefing": "Mons, 23 August 1914. Hold the canal, then withdraw in good order.",
-    "mission.mons.historical": "The BEF met the German First Army at Mons and fought a delaying action before retreating south. Both sides took heavy losses in the fortnight that followed.",
+    "mission.mons.historical": "The BEF met the German First Army at Mons and fought a delaying action before retreating south. Both sides took heavy losses in the fortnight that followed. Further reading: the official history of 1914, and the diaries collected at the National Archives.",
+
+    "mission.le_cateau.briefing": "Le Cateau, 26 August 1914. The retreat has outrun its own orders. Hold the ridge long enough for the corps to break contact, then withdraw.",
+    "mission.le_cateau.historical": "II Corps turned and fought at Le Cateau against orders to keep retreating, and the delay it bought was real. So was the cost: some eight thousand casualties in a single day, and dozens of guns left behind.",
+
+    "mission.marne.briefing": "The Marne, 6 September 1914. The armies have stopped moving south. Build what you can and take the ridge above the river.",
+    "mission.marne.historical": "The counterattack on the Marne ended the German advance on Paris and began the race to the sea. It is the moment the war of movement stopped and the war of position started.",
+
+    "mission.ypres.briefing": "Ypres, 31 October 1914. There is no line here yet. Dig one, hold it until dark, then push to the crossroads.",
+    "mission.ypres.historical": "The First Battle of Ypres closed the last open ground in the west. By late November the front ran unbroken from the Channel to Switzerland, and it moved very little for the next three years.",
+
+    "slide.mons.1": "We landed in France in the middle of August and marched north into Belgium, and nobody we passed seemed to know any more than we did.",
+    "slide.mons.2": "On the 23rd we came up to a canal at a town called Mons and were told to hold it. We were told a great many things that month.",
+    "slide.mons.3": "We held it, and then we walked south for a fortnight. I have stopped writing down the names of the villages.",
+
+    "slide.le_cateau.1": "You cannot retreat forever without turning round once, the sergeant said, and on the 26th we turned round.",
+    "slide.le_cateau.2": "We left the ridge in the dark, in good order, which is the only kind of praise anybody gave that week.",
+
+    "slide.marne.1": "In September the marching stopped. We were given picks before we were given orders.",
+    "slide.marne.2": "We took the ridge above the river. There were letters in the German dugout, half written, in a hand much like ours.",
+
+    "slide.ypres.1": "By the end of October we were at Ypres, holding a line that we had to dig before we could hold it.",
+    "slide.ypres.2": "It went quiet near dark, and we went forward to the crossroads. Both sides went back into the mud afterwards for the men who were still out there.",
+    "slide.ypres.3": "By the end of November the front ran from the sea to Switzerland, and it did not move again for three years. This is where the rest of the war begins.",
+
     "ai.marshal.honestLabel": "Marshal (receives supplies bonus)"
   }
 }

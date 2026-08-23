@@ -26,7 +26,12 @@ public partial class MatchScene : Node2D
     private Hud _hud = null!;
     private Minimap _minimap = null!;
     private AudioDirector _audio = null!;
+    private MissionOverlay? _mission;
     private Label _errorLabel = null!;
+
+    /// <summary>Tick the campaign mission hands over to the outro, or -1 while it is still live.</summary>
+    private int _resolveAtTick = -1;
+    private bool _missionWon;
 
     public override void _Ready()
     {
@@ -71,6 +76,13 @@ public partial class MatchScene : Node2D
         _audio = new AudioDirector { Name = "Audio", Runner = _runner, Camera = _camera, Minimap = _minimap };
         AddChild(_audio);
 
+        if (CampaignFlow.InCampaign)
+        {
+            Locale.Load(Profile.Current.Language);
+            _mission = new MissionOverlay { Name = "Mission" };
+            AddChild(_mission);
+        }
+
         _runner.Ticked += OnTicked;
 
         if (scenario == null && PendingSetup.StressUnitsPerPlayer > 0) SpawnStressArmies(data, config);
@@ -86,6 +98,40 @@ public partial class MatchScene : Node2D
     private void OnTicked(RenderSnapshot snapshot)
     {
         _audio.Consume(snapshot);
+        if (_mission != null) _mission.Consume(snapshot);
+        if (CampaignFlow.InCampaign) CheckMissionEnd(snapshot);
+    }
+
+    /// <summary>
+    /// A campaign mission ends either because the victory system decided it or because a trigger
+    /// fired EndMatchToSlide. Both hand over a few seconds later, so the player sees the moment
+    /// the mission turned rather than being yanked straight into a slide.
+    /// </summary>
+    private void CheckMissionEnd(RenderSnapshot snapshot)
+    {
+        if (_resolveAtTick >= 0)
+        {
+            if (snapshot.Tick >= _resolveAtTick)
+            {
+                _resolveAtTick = -1;
+                CampaignFlow.FinishMission(GetTree(), _missionWon);
+            }
+            return;
+        }
+
+        bool endSlide = false;
+        for (int i = 0; i < snapshot.Events.Count; i++)
+            if (snapshot.Events[i].Kind == SimEventKind.EndSlide) endSlide = true;
+
+        if (!snapshot.VictoryDecided && !endSlide) return;
+
+        int localTeam = _runner.Sim.State.Players[_runner.LocalPlayer].Team;
+        _missionWon = snapshot.VictoryDecided
+                    ? snapshot.WinningTeam == localTeam
+                    : _runner.Sim.State.Players[_runner.LocalPlayer].Alive;
+
+        _resolveAtTick = snapshot.Tick + SimConstants.SIM_TPS * 3;
+        _hud.Flash(_missionWon ? "Mission complete" : "Mission failed");
     }
 
     /// <summary>
@@ -165,6 +211,14 @@ public partial class MatchScene : Node2D
             string path = "user://quicksave.ews";
             _runner.SaveTo(path);
             _hud.Flash("Saved to " + path);
+        }
+        else if (key.Keycode == Key.Escape && CampaignFlow.InCampaign)
+        {
+            // Abandoning a mission is not failing it: nothing is recorded.
+            PendingScenario = null;
+            CampaignFlow.PendingSlides.Clear();
+            CampaignFlow.PendingBriefingKey = "";
+            GetTree().ChangeSceneToFile("res://scenes/Campaign.tscn");
         }
         else if (key.Keycode == Key.F1 || (key.Keycode == Key.Escape && ReturnToEditor))
         {

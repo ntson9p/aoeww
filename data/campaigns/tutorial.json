@@ -1,8 +1,10 @@
 {
   "_comment": [
     "The Old Contemptibles (BEF, 1914) — the tutorial campaign (DESIGN 12).",
-    "Missions 2-4 are authored in the M9 editor once it exists; mission 1 ships as the",
-    "worked example that proves the scenario format end to end."
+    "Four missions, four different objective archetypes, in the order the DESIGN lays out:",
+    "a fighting march, a stand, build-and-counterattack, and dig-hold-counterattack.",
+    "All four are scenario files the M9 editor can open and edit — the campaign uses no",
+    "mechanism the editor does not expose, which is the dogfooding rule from plan M10."
   ],
   "id": "tutorial",
   "nameKey": "campaign.tutorial.name",
@@ -15,6 +17,30 @@
       "historicalKey": "mission.mons.historical",
       "slidesBefore": ["slide.mons.1", "slide.mons.2"],
       "slidesAfter": ["slide.mons.3"]
+    },
+    {
+      "id": "tutorial_02_le_cateau",
+      "scenario": "scenarios/tutorial_02_le_cateau.json",
+      "briefingKey": "mission.le_cateau.briefing",
+      "historicalKey": "mission.le_cateau.historical",
+      "slidesBefore": ["slide.le_cateau.1"],
+      "slidesAfter": ["slide.le_cateau.2"]
+    },
+    {
+      "id": "tutorial_03_marne",
+      "scenario": "scenarios/tutorial_03_marne.json",
+      "briefingKey": "mission.marne.briefing",
+      "historicalKey": "mission.marne.historical",
+      "slidesBefore": ["slide.marne.1"],
+      "slidesAfter": ["slide.marne.2"]
+    },
+    {
+      "id": "tutorial_04_ypres",
+      "scenario": "scenarios/tutorial_04_ypres.json",
+      "briefingKey": "mission.ypres.briefing",
+      "historicalKey": "mission.ypres.historical",
+      "slidesBefore": ["slide.ypres.1"],
+      "slidesAfter": ["slide.ypres.2", "slide.ypres.3"]
     }
   ]
 }

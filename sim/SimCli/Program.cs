@@ -389,6 +389,27 @@ public static class Program
 
     // ------------------------------------------------------------- validate ---
 
+    /// <summary>
+    /// Campaigns are content too: a mission that names a scenario nobody can load is a broken
+    /// build, and finding that out from a player is the expensive way.
+    /// </summary>
+    private static int ValidateCampaigns(FileDataProvider provider, GameData data)
+    {
+        List<string> errors = new List<string>();
+        List<CampaignDef> campaigns = CampaignLoader.LoadAll(provider, errors);
+
+        int missions = 0;
+        for (int i = 0; i < campaigns.Count; i++)
+        {
+            missions += campaigns[i].Missions.Count;
+            CampaignLoader.Validate(provider, data, campaigns[i], errors);
+        }
+
+        Console.WriteLine("  campaigns " + campaigns.Count + " (" + missions + " missions)");
+        for (int i = 0; i < errors.Count; i++) Console.WriteLine("ERROR " + errors[i]);
+        return errors.Count;
+    }
+
     private static int Validate(string[] args)
     {
         string dir = DataDirectory(args);
@@ -428,6 +449,13 @@ public static class Program
         Console.WriteLine("  checksum  " + data.DataChecksum.ToString("X16"));
 
         PowerBudgetLint(data);
+
+        int campaignErrors = ValidateCampaigns(new FileDataProvider(dir), data);
+        if (campaignErrors > 0)
+        {
+            Console.WriteLine("FAIL " + campaignErrors + " campaign error(s)");
+            return 1;
+        }
 
         Console.WriteLine("PASS");
         return 0;

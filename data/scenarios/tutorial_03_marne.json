@@ -1,0 +1,156 @@
+{
+  "_comment": [
+    "Tutorial mission 3 — the Marne, September 1914 (DESIGN 12, plan M10-T3).",
+    "Teaches the ECONOMY: laborers, drop-off, a production building, then a counterattack with",
+    "what you built. Third archetype in three missions (march, defence, build-and-attack).",
+    "The map is blank ground with hand-placed resource nodes rather than a generated map, so the",
+    "mission is reproducible tile-for-tile and the teaching order is under the author's control.",
+    "Conquest victory is ON here and the German outpost always owns a barracks, so the player",
+    "cannot win by killing a wave between spawns."
+  ],
+
+  "id": "tutorial_03_marne",
+  "map": { "width": 96, "height": 96, "seed": 19140906 },
+  "startingPhase": 1,
+  "startingStock": { "food": 200, "wood": 200, "steel": 100, "fuel": 0 },
+  "victoryConquest": true,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Sergeant" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 12, "minY": 60, "maxX": 40, "maxY": 88 },
+    { "id": 2, "minX": 58, "minY": 12, "maxX": 84, "maxY": 38 },
+    { "id": 3, "minX": 40, "minY": 40, "maxX": 56, "maxY": 56 }
+  ],
+
+  "entities": [
+    { "def": "hq",      "player": 0, "tile": [20, 70], "tag": 30 },
+    { "def": "laborer", "player": 0, "tile": [25, 70], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [26, 71], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [25, 72], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [26, 73], "tag": 31 },
+    { "def": "line_infantry_1", "player": 0, "tile": [28, 68], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [29, 69], "tag": 10 },
+    { "def": "officer",         "player": 0, "tile": [28, 70], "tag": 11 },
+
+    { "def": "berry_bush", "player": 0, "tile": [17, 76] },
+    { "def": "berry_bush", "player": 0, "tile": [18, 76] },
+    { "def": "berry_bush", "player": 0, "tile": [19, 76] },
+    { "def": "berry_bush", "player": 0, "tile": [17, 77] },
+    { "def": "berry_bush", "player": 0, "tile": [18, 77] },
+    { "def": "berry_bush", "player": 0, "tile": [19, 77] },
+    { "def": "deer",       "player": 0, "tile": [30, 80] },
+    { "def": "deer",       "player": 0, "tile": [31, 81] },
+    { "def": "deer",       "player": 0, "tile": [32, 80] },
+
+    { "def": "tree", "player": 0, "tile": [14, 64] },
+    { "def": "tree", "player": 0, "tile": [15, 64] },
+    { "def": "tree", "player": 0, "tile": [16, 64] },
+    { "def": "tree", "player": 0, "tile": [17, 64] },
+    { "def": "tree", "player": 0, "tile": [14, 65] },
+    { "def": "tree", "player": 0, "tile": [15, 65] },
+    { "def": "tree", "player": 0, "tile": [16, 65] },
+    { "def": "tree", "player": 0, "tile": [17, 65] },
+    { "def": "tree", "player": 0, "tile": [14, 66] },
+    { "def": "tree", "player": 0, "tile": [15, 66] },
+    { "def": "tree", "player": 0, "tile": [16, 66] },
+    { "def": "tree", "player": 0, "tile": [17, 66] },
+    { "def": "tree", "player": 0, "tile": [33, 74] },
+    { "def": "tree", "player": 0, "tile": [34, 74] },
+    { "def": "tree", "player": 0, "tile": [35, 74] },
+    { "def": "tree", "player": 0, "tile": [33, 75] },
+    { "def": "tree", "player": 0, "tile": [34, 75] },
+    { "def": "tree", "player": 0, "tile": [35, 75] },
+
+    { "def": "ore_field", "player": 0, "tile": [24, 62] },
+    { "def": "ore_field", "player": 0, "tile": [25, 62] },
+    { "def": "ore_field", "player": 0, "tile": [24, 63] },
+    { "def": "ore_field", "player": 0, "tile": [25, 63] },
+
+    { "def": "barracks",        "player": 1, "tile": [70, 24] },
+    { "def": "mg_pillbox",      "player": 1, "tile": [66, 30] },
+    { "def": "line_infantry_1", "player": 1, "tile": [68, 28] },
+    { "def": "line_infantry_1", "player": 1, "tile": [69, 29] },
+    { "def": "line_infantry_1", "player": 1, "tile": [70, 28] },
+    { "def": "mg_team",         "player": 1, "tile": [72, 29], "facing4": 1 },
+
+    { "def": "line_infantry_1", "player": 1, "tile": [50, 46], "tag": 21 },
+    { "def": "line_infantry_1", "player": 1, "tile": [51, 47], "tag": 21 }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "_": "Opening: put the labour to work. The AI outpost sits still until provoked.",
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 1201, "b": 440 },
+        { "kind": "CameraPanTo", "point": [24, 71] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 1202 },
+        { "kind": "SetAiMode", "a": 1, "b": 2 }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "Food teaches gathering and drop-off; 400 is about two minutes of four laborers.",
+      "conditions": [ { "kind": "ResourceAmount", "a": 0, "b": 0, "c": 0, "d": 400 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 1203, "b": 400 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 1204 }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "_": "A barracks: the first thing the player builds, and the gate to everything military.",
+      "conditions": [ { "kind": "BuildingCount", "a": 0, "b": "barracks", "c": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 1205, "b": 400 },
+        { "kind": "ObjectiveAdd", "a": 3, "b": 1206 }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": false,
+      "_": "Eight riflemen. Only then does the mission point at the outpost.",
+      "conditions": [ { "kind": "UnitCount", "a": 0, "b": "line_infantry_1", "c": 8 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 3 },
+        { "kind": "DisplayText", "a": 1207, "b": 450 },
+        { "kind": "ObjectiveAdd", "a": 4, "b": 1208 },
+        { "kind": "RevealArea", "a": 0, "b": 12, "point": [70, 26] },
+        { "kind": "CameraPanTo", "point": [70, 26] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": false,
+      "_": "The picket in the middle of the map probes once the player has an army worth meeting.",
+      "conditions": [ { "kind": "UnitCount", "a": 0, "b": "line_infantry_1", "c": 6 } ],
+      "effects": [ { "kind": "IssueAttackMove", "a": 21, "point": [30, 68] } ]
+    },
+    {
+      "id": 6, "enabled": true, "loop": false,
+      "_": "Taking the outpost ends it. Conquest would end the match anyway; this makes it readable.",
+      "conditions": [ { "kind": "PlayerDefeated", "a": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 4 },
+        { "kind": "DisplayText", "a": 1209, "b": 500 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "_": "Dead branch: lose the headquarters and the mission is over.",
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 1210, "b": 400 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    }
+  ]
+}

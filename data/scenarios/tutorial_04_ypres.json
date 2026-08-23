@@ -1,0 +1,175 @@
+{
+  "_comment": [
+    "Tutorial mission 4 — First Ypres, October 1914 (DESIGN 12, plan M10-T3).",
+    "Teaches the full Phase II kit: dig in, hold under pressure, then attack out of the trench.",
+    "Fourth archetype in four missions (march, defence, build-and-attack, dig-hold-counterattack).",
+    "Starts in Phase 2 with a working base so the lesson is entrenchment, not another eco drill.",
+    "Conquest is OFF: the mission is decided by its own triggers, and the German force is a",
+    "scripted assault rather than an economy, so a lull between waves must not read as a win."
+  ],
+
+  "id": "tutorial_04_ypres",
+  "map": { "width": 112, "height": 112, "seed": 19141031 },
+  "startingPhase": 2,
+  "startingStock": { "food": 400, "wood": 400, "steel": 250, "fuel": 0 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Sergeant" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 30, "minY": 62, "maxX": 62, "maxY": 78 },
+    { "id": 2, "minX": 36, "minY": 44, "maxX": 68, "maxY": 60 },
+    { "id": 3, "minX": 44, "minY": 14, "maxX": 68, "maxY": 32 }
+  ],
+
+  "entities": [
+    { "def": "hq",       "player": 0, "tile": [34, 76], "tag": 30 },
+    { "def": "billets",  "player": 0, "tile": [40, 78] },
+    { "def": "barracks", "player": 0, "tile": [44, 78] },
+    { "def": "granary",  "player": 0, "tile": [30, 80] },
+    { "def": "sawmill",  "player": 0, "tile": [26, 74] },
+
+    { "def": "laborer", "player": 0, "tile": [37, 74], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [38, 75], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [37, 76], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [38, 77], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [39, 74], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [39, 76], "tag": 31 },
+    { "def": "engineer", "player": 0, "tile": [42, 72], "tag": 32 },
+
+    { "def": "line_infantry_1", "player": 0, "tile": [44, 66], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [46, 66], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [48, 66], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [50, 66], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [52, 66], "tag": 10 },
+    { "def": "line_infantry_1", "player": 0, "tile": [54, 66], "tag": 10 },
+    { "def": "mg_team",         "player": 0, "tile": [45, 68], "facing4": 3, "tag": 12 },
+    { "def": "mg_team",         "player": 0, "tile": [53, 68], "facing4": 3, "tag": 12 },
+    { "def": "officer",         "player": 0, "tile": [49, 70], "tag": 11 },
+    { "def": "medic",           "player": 0, "tile": [51, 70], "tag": 11 },
+
+    { "def": "berry_bush", "player": 0, "tile": [28, 84] },
+    { "def": "berry_bush", "player": 0, "tile": [29, 84] },
+    { "def": "berry_bush", "player": 0, "tile": [30, 84] },
+    { "def": "berry_bush", "player": 0, "tile": [28, 85] },
+    { "def": "berry_bush", "player": 0, "tile": [29, 85] },
+    { "def": "berry_bush", "player": 0, "tile": [30, 85] },
+    { "def": "cattle",     "player": 0, "tile": [34, 86] },
+    { "def": "cattle",     "player": 0, "tile": [35, 86] },
+
+    { "def": "tree", "player": 0, "tile": [22, 70] },
+    { "def": "tree", "player": 0, "tile": [23, 70] },
+    { "def": "tree", "player": 0, "tile": [24, 70] },
+    { "def": "tree", "player": 0, "tile": [22, 71] },
+    { "def": "tree", "player": 0, "tile": [23, 71] },
+    { "def": "tree", "player": 0, "tile": [24, 71] },
+    { "def": "tree", "player": 0, "tile": [22, 72] },
+    { "def": "tree", "player": 0, "tile": [23, 72] },
+    { "def": "tree", "player": 0, "tile": [24, 72] },
+    { "def": "ore_field", "player": 0, "tile": [30, 68] },
+    { "def": "ore_field", "player": 0, "tile": [31, 68] },
+    { "def": "ore_field", "player": 0, "tile": [30, 69] },
+    { "def": "ore_field", "player": 0, "tile": [31, 69] },
+
+    { "def": "barracks",   "player": 1, "tile": [54, 20] },
+    { "def": "mg_pillbox", "player": 1, "tile": [50, 26] },
+    { "def": "mg_pillbox", "player": 1, "tile": [60, 26] },
+    { "def": "field_gun",  "player": 1, "tile": [56, 18], "tag": 22 },
+    { "def": "line_infantry_1", "player": 1, "tile": [52, 24] },
+    { "def": "line_infantry_1", "player": 1, "tile": [56, 24] },
+    { "def": "line_infantry_1", "player": 1, "tile": [60, 24] }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "_": "Objective 1: dig in. Two trenches is the smallest number that teaches a LINE.",
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 1301, "b": 460 },
+        { "kind": "CameraPanTo", "point": [49, 66] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 1302 },
+        { "kind": "SetAiMode", "a": 1, "b": 3 }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "The line exists. Now the countdown, and the waves that make it matter.",
+      "conditions": [ { "kind": "BuildingCount", "a": 0, "b": "trench", "c": 2 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 1303, "b": 460 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 1304 },
+        { "kind": "StartCountdown", "a": 1, "b": 4800, "c": 1305 },
+        { "kind": "EnableTrigger", "a": 3 },
+        { "kind": "EnableTrigger", "a": 4 },
+        { "kind": "EnableTrigger", "a": 6 }
+      ]
+    },
+    {
+      "id": 3, "enabled": false, "loop": true,
+      "_": "The assault. Waves walk onto the guns; the trench and the arcs do the work.",
+      "conditions": [ { "kind": "TickInterval", "a": 500 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_1", "b": 1, "c": 4, "d": 20, "point": [56, 30] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [49, 66] }
+      ]
+    },
+    {
+      "id": 4, "enabled": false, "loop": true,
+      "_": "General and above: grenadiers, which is the counter to a man sitting in a trench.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 900 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "grenadier", "b": 1, "c": 2, "d": 20, "point": [46, 30] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [45, 66] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": false,
+      "_": "The line held. Waves stop and the mission turns outward.",
+      "conditions": [ { "kind": "CountdownExpired", "a": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 1306, "b": 480 },
+        { "kind": "ObjectiveAdd", "a": 3, "b": 1307 },
+        { "kind": "DisableTrigger", "a": 3 },
+        { "kind": "DisableTrigger", "a": 4 },
+        { "kind": "EnableTrigger", "a": 7 },
+        { "kind": "RevealArea", "a": 0, "b": 14, "point": [56, 22] }
+      ]
+    },
+    {
+      "id": 6, "enabled": false, "loop": false,
+      "_": "One-off nudge the first time the German gun ranges the trench line.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 2, "b": 1, "c": -1, "d": 3 } ],
+      "effects": [ { "kind": "DisplayText", "a": 1308, "b": 400 } ]
+    },
+    {
+      "id": 7, "enabled": false, "loop": false,
+      "_": "Take the crossroads with four men still standing. Enabled only after the countdown.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 3, "b": 0, "c": -1, "d": 4 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 3 },
+        { "kind": "DisplayText", "a": 1309, "b": 520 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "Dead branch: the headquarters falls and the salient is gone.",
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 1310, "b": 420 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    }
+  ]
+}
