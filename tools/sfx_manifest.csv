@@ -1,0 +1,22 @@
+file,source,license,edit_note,layers,variants
+# tools/sfx_manifest.csv — the SFX curation log (plan 12-T6).
+#
+# LIBRARY FIRST. Recorded sound beats generated sound for almost everything in this game, and it
+# is cheaper: Sonniss GDC bundles (royalty-free, commercial) and Freesound CC0 ONLY. AI gap-fill
+# is for the handful nobody has a recording of - gas hiss under wind, a trench dig loop, period
+# tank clatter - and those rows say so in the source column.
+#
+# license must be one of: sonniss-gdc, cc0, generated-commercial.
+# NEVER cc-by-nc. It is not usable in a commercial release and there is no way to un-ship it.
+#
+# Sharp weapon sounds are LAYERED: mechanical (the action), body (the report), tail (the
+# environment reflection). The AudioDirector expects 2-3 variants of each weapon sound so that
+# eight rifles firing together do not phase into one machine noise; `variants` is that count and
+# the director enforces its own per-channel voice caps on top.
+#
+# Every row here also needs a row in docs/art/provenance.csv before release; this file is the
+# curation record (what it is, where it came from, what was done to it) and that one is the
+# licence and disclosure record. tools/release.ps1 checks the second, not this one.
+#
+# No sounds have been curated yet: the vertical slice runs the full mixing policy with a silent
+# back end (game/scripts/AudioDirector.cs), which is the part that is hard to get right later.

@@ -121,9 +121,9 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 - [ ] 12-T1 — Art bible + anchors (+ Red Cross ban in review list)
 - [~] 12-T2 — Blender render rig + atlas packer (DIR_ORDER contract) — (2026-08-24, Opus 5, render.py + atlas_packer.py + manifest template + README; NO rig.blend and no model exists, so neither has ever run)
 - [ ] 12-T3 — 3D sourcing validated (greatcoat rig test FIRST)
-- [ ] 12-T4 — Buildings/terrain/UI generation kits
-- [ ] 12-T5 — Voice batch pipeline (4 languages)
-- [ ] 12-T6 — SFX curation + music (Stable Audio + public domain)
+- [~] 12-T4 — Buildings/terrain/UI generation kits — (2026-08-24, Opus 5, tools/tile_kit.py: 47-tile blob collapse + Godot TileSet emit + decal-to-TileFlag check; no tiles exist to pack)
+- [~] 12-T5 — Voice batch pipeline (4 languages) — (2026-08-24, Opus 5, tools/voice_batch.py + data/voice/barks_en.json; the TTS call itself is a deliberate NotImplementedError - see the docstring)
+- [~] 12-T6 — SFX curation + music (Stable Audio + public domain) — (2026-08-24, Opus 5, tools/sfx_manifest.csv with the licence rules; nothing curated)
 - [ ] 12-T7 — provenance.csv live + release diff-check
 
 > The Red Cross ban is already enforced in code: the medic silhouette in

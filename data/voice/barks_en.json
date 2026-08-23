@@ -1,0 +1,153 @@
+{
+  "_comment": [
+    "Unit barks (plan 12-T5). One file per language, and barks STAY in the speaker's language:",
+    "German units speak German and French units speak French, because barks are flavour rather",
+    "than information (DESIGN 14). Subtitles are translated; the audio is not.",
+    "",
+    "This is the English set. barks_de.json, barks_fr.json and barks_ru.json have the same shape",
+    "and their own words - they are not translations of these lines, and a native speaker reviews",
+    "each set BEFORE any batch is generated.",
+    "",
+    "Wording is period-neutral: no post-1918 slang, no film dialogue, nothing that would date the",
+    "line to the wrong decade. Short enough to be cut off by the next order without sounding odd,",
+    "because that is what happens to most of them in play.",
+    "",
+    "Slots per class: select x3, move x3, attack x2, underFire, pinned, dig, maskOn.",
+    "A class may omit a slot it cannot perform (a laborer has no attack line); the AudioDirector",
+    "falls back to the class default, and tools/voice_batch.py reports every omission."
+  ],
+
+  "language": "en",
+  "voiceProfiles": ["bef_nco_1", "bef_ranker_1", "bef_ranker_2"],
+
+  "classes": {
+    "infantry": {
+      "profile": "bef_ranker_1",
+      "select": ["Section ready.", "Waiting on the word.", "Sir."],
+      "move": ["Moving up.", "On our way.", "Right you are."],
+      "attack": ["Rapid fire.", "Engaging."],
+      "underFire": ["We are under fire here.",
+                    "They have us ranged."],
+      "pinned": ["Cannot move, not from here.",
+                 "Heads down, heads down."],
+      "dig": ["Digging in."],
+      "maskOn": ["Masks on."]
+    },
+
+    "mg": {
+      "profile": "bef_nco_1",
+      "select": ["Gun team.", "Gun is up.", "Standing by."],
+      "move": ["Breaking down the gun.", "Moving the gun.", "Carrying."],
+      "attack": ["Traversing.", "On the belt."],
+      "underFire": ["They are on the gun pit."],
+      "pinned": ["Cannot serve the gun like this."],
+      "dig": ["Building up the position."],
+      "maskOn": ["Masks on, keep firing."]
+    },
+
+    "at": {
+      "profile": "bef_nco_1",
+      "select": ["Anti-tank.", "Rifle team ready.", "Standing to."],
+      "move": ["Shifting position.", "Moving.", "With you."],
+      "attack": ["Tank front, engaging.", "On the tracks."],
+      "underFire": ["They have seen us."],
+      "pinned": ["Pinned, cannot lay the rifle."],
+      "dig": ["Getting the position down."],
+      "maskOn": ["Masks on."]
+    },
+
+    "mortar": {
+      "profile": "bef_ranker_2",
+      "select": ["Mortar.", "Tube ready.", "Awaiting a target."],
+      "move": ["Packing the tube.", "Moving the tube.", "On our way."],
+      "attack": ["Rounds out.", "Firing for effect."],
+      "underFire": ["Counter-battery, counter-battery."],
+      "pinned": ["Cannot serve the tube."],
+      "dig": ["Digging the pit."],
+      "maskOn": ["Masks on."]
+    },
+
+    "sniper": {
+      "profile": "bef_ranker_2",
+      "select": ["Observing.", "In position.", "Ready."],
+      "move": ["Moving, slowly.", "Shifting.", "Understood."],
+      "attack": ["Taking the shot.", "One round."],
+      "underFire": ["Position is compromised."],
+      "pinned": ["Cannot lift my head."],
+      "dig": ["Making a hide."],
+      "maskOn": ["Mask on."]
+    },
+
+    "officer": {
+      "profile": "bef_nco_1",
+      "select": ["Sir.", "At your orders.", "Company."],
+      "move": ["Company will advance.", "Follow me.", "Move."],
+      "attack": ["Engage.", "Fire at will."],
+      "underFire": ["Steady. Steady."],
+      "pinned": ["Get them moving. Anywhere."],
+      "dig": ["Dig, and dig properly."],
+      "maskOn": ["Masks on, pass it down."]
+    },
+
+    "medic": {
+      "profile": "bef_ranker_1",
+      "select": ["Stretcher party.", "Medical.", "Where is he?"],
+      "move": ["Coming across.", "On our way.", "Right."],
+      "underFire": ["We are working here."],
+      "pinned": ["Cannot reach him, not yet."],
+      "maskOn": ["Masks on."]
+    },
+
+    "engineer": {
+      "profile": "bef_ranker_2",
+      "select": ["Sappers.", "Section of engineers.", "Ready."],
+      "move": ["Moving up.", "Bringing the tools.", "Right you are."],
+      "attack": ["Engaging."],
+      "underFire": ["Under fire at the work."],
+      "pinned": ["Cannot work under this."],
+      "dig": ["Starting the cut.", "Working."],
+      "maskOn": ["Masks on."]
+    },
+
+    "laborer": {
+      "profile": "bef_ranker_1",
+      "select": ["Working party.", "Aye.", "Ready."],
+      "move": ["Going.", "On our way.", "Right."],
+      "underFire": ["They are shelling the working party."],
+      "pinned": ["Cannot move from here."],
+      "dig": ["Digging."],
+      "maskOn": ["Masks on."]
+    },
+
+    "cavalry": {
+      "profile": "bef_ranker_2",
+      "select": ["Troop.", "Mounted and ready.", "Sir."],
+      "move": ["Trotting on.", "Moving.", "Away."],
+      "attack": ["Engaging.", "At them."],
+      "underFire": ["Fire from the front."],
+      "pinned": ["Cannot go on, not mounted."],
+      "maskOn": ["Masks on."]
+    },
+
+    "tank": {
+      "profile": "bef_nco_1",
+      "select": ["Crew ready.", "Engine running.", "Standing by."],
+      "move": ["Moving off.", "Advancing.", "Driver, advance."],
+      "attack": ["Firing.", "Gunner, target."],
+      "underFire": ["Taking hits."],
+      "pinned": ["Cannot see a thing from in here."],
+      "maskOn": ["Masks on."]
+    },
+
+    "artillery": {
+      "profile": "bef_nco_1",
+      "select": ["Battery.", "Guns ready.", "Awaiting orders."],
+      "move": ["Limbering up.", "Moving the battery.", "On the move."],
+      "attack": ["Battery fire.", "Rounds out."],
+      "underFire": ["Counter-battery on the position."],
+      "pinned": ["Cannot serve the guns."],
+      "dig": ["Digging the gun pits."],
+      "maskOn": ["Masks on, keep laying."]
+    }
+  }
+}
