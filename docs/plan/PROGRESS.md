@@ -87,11 +87,11 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 
 ## M8 — Multiplayer (max detail file)
 - [x] M8-T1 — NetCode project + topology decisions enforced — (2026-08-24, Opus 5, host-authoritative relay)
-- [~] M8-T2 — ITransport + LiteNetLib + Loopback(jitter/loss) — (2026-08-24, Opus 5, seam + seeded Loopback done; LITENETLIB ADAPTER NOT WRITTEN)
+- [x] M8-T2 — ITransport + Loopback(jitter/loss) + TCP — (2026-08-24, Opus 5, TcpTransport on the BCL instead of LiteNetLib; see DECISIONS. 4 loopback socket tests, NEVER RUN)
 - [x] M8-T3 — Wire protocol + handshake gates — (2026-08-24, Opus 5, reuses CommandSerializer verbatim)
 - [x] M8-T4 — Lockstep scheduler (delay adapt, stalls, pause, drop) — (2026-08-24, Opus 5, scheduled SetDelay, exactly-once bundles)
 - [x] M8-T5 — Desync detection + forensics dumps + simcli diff — (2026-08-24, Opus 5)
-- [~] M8-T6 — Lobby, direct IP, scenario transfer — (2026-08-24, Opus 5, lobby + handshake gate + renumbering done; direct-IP UI and scenario upload need the LiteNetLib transport)
+- [~] M8-T6 — Lobby, direct IP, scenario transfer — (2026-08-24, Opus 5, lobby + handshake gate + renumbering + the direct-IP screen and the lockstep handover; SCENARIO TRANSFER still missing)
 - [x] M8-T7 — Observers + MP auto-replays — (2026-08-24, Opus 5, observers are clients with nothing to say; bundles ARE the replay body)
 - [~] M8-T8 — Loopback test suite (8 clients, loss/jitter, forced desync) — (2026-08-24, Opus 5, written, never run)
 - [x] M8-T9 — Anti-cheat measures as specced (stamping/validation/dumps) — (2026-08-24, Opus 5, host stamping + in-sim validation + desync + replays)

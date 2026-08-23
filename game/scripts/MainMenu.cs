@@ -113,6 +113,18 @@ public partial class MainMenu : Control
         stress.Pressed += OnStress;
         root.AddChild(stress);
 
+        Button multiplayer = new Button { Text = "Multiplayer (direct IP)" };
+        multiplayer.CustomMinimumSize = new Vector2(280, 36);
+        multiplayer.TooltipText = "M8: host or join over TCP. Both machines need the same data checksum.";
+        multiplayer.Pressed += () =>
+        {
+            CampaignFlow.Clear();
+            MatchScene.PendingScenario = null;
+            MatchScene.ReturnToEditor = false;
+            GetTree().ChangeSceneToFile("res://scenes/Multiplayer.tscn");
+        };
+        root.AddChild(multiplayer);
+
         Button campaign = new Button { Text = "Campaigns" };
         campaign.CustomMinimumSize = new Vector2(220, 36);
         campaign.Pressed += () =>

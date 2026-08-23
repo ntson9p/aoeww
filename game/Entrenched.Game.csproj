@@ -14,6 +14,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\sim\SimCore\SimCore.csproj" />
+    <!-- Netcode is presentation-adjacent: it owns sockets and the frame-pumped scheduler,
+         and nothing inside SimCore knows it exists. -->
+    <ProjectReference Include="..\sim\NetCode\NetCode.csproj" />
   </ItemGroup>
 
 </Project>

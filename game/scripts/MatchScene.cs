@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using Godot;
 using Entrenched.Sim;
+using Entrenched.Net;
 
 namespace Entrenched.Game;
 
@@ -22,6 +23,12 @@ public partial class MatchScene : Node2D
 
     /// <summary>Set to resume a saved match instead of starting a new one; cleared once used.</summary>
     public static string? PendingSavePath;
+
+    /// <summary>Set by the multiplayer lobby: a Sim with a lockstep scheduler already attached.</summary>
+    public static NetworkedMatch? PendingNetwork;
+
+    private bool _wasStalled;
+    private bool _reportedDesync;
 
     private SimRunner _runner = null!;
     private CameraController _camera = null!;
@@ -46,11 +53,15 @@ public partial class MatchScene : Node2D
             return;
         }
 
-        ScenarioDoc? scenario = PendingScenario;
-        MatchConfig config = scenario != null ? scenario.Config : PendingSetup.BuildConfig(data);
+        NetworkedMatch? net = PendingNetwork;
+        PendingNetwork = null;
+
+        ScenarioDoc? scenario = net != null ? null : PendingScenario;
+        MatchConfig config = net != null ? net.Config
+                           : (scenario != null ? scenario.Config : PendingSetup.BuildConfig(data));
         // A save carries its own config; the one above is only the fallback for a new match.
 
-        int localPlayer = scenario != null ? 0 : PendingSetup.LocalPlayer;
+        int localPlayer = net != null ? net.LocalPlayer : (scenario != null ? 0 : PendingSetup.LocalPlayer);
 
         _runner = new SimRunner { Name = "SimRunner" };
         AddChild(_runner);
@@ -58,13 +69,16 @@ public partial class MatchScene : Node2D
         string? savePath = PendingSavePath;
         PendingSavePath = null;
 
-        if (savePath != null)
+        if (net != null)
+        {
+            _runner.AttachNetworked(data, net.Sim, localPlayer, net.Scheduler);
+        }
+        else if (savePath != null)
         {
             string loadError;
             if (!_runner.LoadFrom(data, savePath, localPlayer, out loadError))
             {
-                ShowFatal("Could not load " + savePath + ":
-" + loadError);
+                ShowFatal("Could not load " + savePath + ":\n" + loadError);
                 return;
             }
             config = _runner.Sim.State.Config;
@@ -133,6 +147,28 @@ public partial class MatchScene : Node2D
         GD.Print("Match started: " + config.MapWidth + "x" + config.MapHeight +
                  ", " + config.PlayerCount + " players, seed " + config.Seed +
                  ", data checksum " + data.DataChecksum.ToString("X16"));
+    }
+
+    public override void _Process(double delta)
+    {
+        // Netcode status is a FRAME concern, not a tick concern: the whole point of a stall is
+        // that no tick is happening to report it.
+        LockstepScheduler? scheduler = _runner != null ? _runner.Scheduler : null;
+        if (scheduler == null) return;
+
+        if (scheduler.ShouldShowStallUi != _wasStalled)
+        {
+            _wasStalled = scheduler.ShouldShowStallUi;
+            _hud.Flash(_wasStalled ? "Waiting for players..." : "Resumed");
+        }
+
+        if (scheduler.DesyncDetected && !_reportedDesync)
+        {
+            _reportedDesync = true;
+            // A desync is not recoverable in lockstep; say so plainly and keep the evidence.
+            _hud.Flash("DESYNC at tick " + scheduler.DesyncTick + " — see " + scheduler.ForensicsDirectory);
+            scheduler.SaveReplay("user://replays/desync.ewrp");
+        }
     }
 
     private void OnTicked(RenderSnapshot snapshot)

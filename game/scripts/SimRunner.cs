@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Entrenched.Sim;
+using Entrenched.Net;
 
 namespace Entrenched.Game;
 
@@ -23,6 +24,15 @@ public partial class SimRunner : Node
 
     public bool Paused;
     public float Speed = 1.0f;
+
+    /// <summary>
+    /// Set for a networked match. When present the SCHEDULER decides how many ticks run and
+    /// when - the local accumulator below is single-player only, and a networked client that
+    /// ran its own clock would be a desync with extra steps (M8).
+    /// </summary>
+    public LockstepScheduler? Scheduler;
+
+    private double _msSinceTick;
 
     private double _accumulator;
     private float _renderAlpha;
@@ -65,12 +75,20 @@ public partial class SimRunner : Node
     {
         if (Sim == null) return;
         cmd.PlayerId = LocalPlayer;
+
+        // In a networked match every command goes through the scheduler's input delay, INCLUDING
+        // the host's own: a host-instant order is the classic lockstep cheat (M8 pitfall 3).
+        if (Scheduler != null) { Scheduler.Submit(cmd); return; }
+
         _localCommands.Add(cmd);
     }
 
     public override void _Process(double delta)
     {
         if (Sim == null) return;
+
+        if (Scheduler != null) { StepNetworked(delta); return; }
+
         if (Paused) { _renderAlpha = 0f; return; }
 
         double step = 1.0 / SimConstants.SIM_TPS;
@@ -90,6 +108,33 @@ public partial class SimRunner : Node
         if (safety >= MAX_CATCHUP_TICKS && _accumulator > step) _accumulator = 0;
 
         _renderAlpha = (float)(_accumulator / step);
+    }
+
+    /// <summary>
+    /// Networked stepping. The scheduler runs the ticks it has complete bundles for, and this
+    /// pushes ONE snapshot per frame in which anything advanced: a catch-up burst cannot be
+    /// interpolated through, and pretending otherwise would only smear it.
+    ///
+    /// Pause is deliberately ignored here. A local pause key cannot stop a networked match, and
+    /// a client that stopped ticking while its peers did not would stall everybody.
+    /// </summary>
+    private void StepNetworked(double delta)
+    {
+        long deltaMs = (long)(delta * 1000.0);
+        int advanced = Scheduler!.Update(deltaMs, MAX_CATCHUP_TICKS);
+
+        if (advanced > 0)
+        {
+            _msSinceTick = 0;
+            PushSnapshot();
+        }
+        else
+        {
+            _msSinceTick += delta * 1000.0;
+        }
+
+        double step = 1000.0 / SimConstants.SIM_TPS;
+        _renderAlpha = (float)System.Math.Clamp(_msSinceTick / step, 0.0, 1.0);
     }
 
     private void FlushLocalCommands()
@@ -145,6 +190,24 @@ public partial class SimRunner : Node
         _front.CaptureFrom(Sim, Data, LocalPlayer, null);
         _back.CaptureFrom(Sim, Data, LocalPlayer, null);
         return true;
+    }
+
+    /// <summary>
+    /// Adopts a Sim the lobby already built and the scheduler is already attached to. The Sim is
+    /// NOT constructed here: a networked match that ticked once locally before the scheduler took
+    /// over would already be a desync, so the scene never gets the chance.
+    /// </summary>
+    public void AttachNetworked(GameData data, Sim sim, int localPlayer, LockstepScheduler scheduler)
+    {
+        Data = data;
+        LocalPlayer = localPlayer;
+        Sim = sim;
+        Scheduler = scheduler;
+        _accumulator = 0;
+        _msSinceTick = 0;
+        _localCommands.Clear();
+        _front.CaptureFrom(Sim, Data, LocalPlayer, null);
+        _back.CaptureFrom(Sim, Data, LocalPlayer, null);
     }
 
     public void SaveTo(string path)
