@@ -31,4 +31,20 @@ SimCore (no Godot refs, no floats, fixed-point Fix64, tick-based) simulates ever
 `sim/SimCore` game logic · `sim/SimCore.Tests` xunit + determinism gate · `sim/SimCli` headless runner (replays, AI battles, perf, balance) · `game/` Godot project (presentation ONLY) · `data/` all gameplay content JSON · `docs/` design + plan + research · `tools/` gate script, render rig, packers.
 
 ## Current status
-Planning complete (docs/), implementation not started. First implementation task: `docs/plan/01-M1-bootstrap.md` T1.
+
+**First implementation pass is done (2026-08-24) but has NEVER BEEN COMPILED** — that session
+ran under an explicit no-build constraint. M1-M9 are written: the deterministic sim core, map
+and movement, combat, economy, the Godot presentation layer, the in-sim AI, lockstep multiplayer
+over a loopback transport, and the scenario/trigger runtime, plus the full German and French
+rosters in `data/`.
+
+**Before doing anything else: run `powershell -File tools/gate.ps1` and get it green.**
+Then `dotnet run --project sim/SimCli -- pin --write` to record the golden hash and the RNG
+sequence (they ship as `PENDING`).
+
+`docs/AGENT-REPORT.md` is the handover: what exists, the decisions taken, the known gaps, where
+the compile errors probably are, and what to do next. `docs/plan/PROGRESS.md` marks every ticked
+box as provisional until the gate passes.
+
+The next real milestone is **M6-T9, the Vertical Slice gate** (`docs/SLICE-REVIEW.md`) — a human
+protocol, and nothing in M7/M8 should be polished until its Q1 is a clear yes.
