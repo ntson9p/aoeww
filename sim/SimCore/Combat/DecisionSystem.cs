@@ -48,7 +48,7 @@ public static class DecisionSystem
             if (!c.Target.IsNone)
             {
                 Entity current;
-                if (!s.TryGetAlive(c.Target, out current) || !Targeting.CanEngage(s, d, e, current))
+                if (!s.TryGetAlive(c.Target, out current) || !Targeting.CanEngage(s, d, e, current, false))
                 {
                     if (!scanTick) continue;
                     c.Target = EntityId.None;

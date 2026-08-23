@@ -1,0 +1,4 @@
+PENDING
+# The first 8 outputs of new SimRng(42), as 8 uppercase hex words separated by single spaces.
+# Record with:  dotnet run --project sim/SimCli -- pin --write
+# Once recorded this file is a permanent contract: changing the RNG invalidates every replay.

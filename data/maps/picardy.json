@@ -1,0 +1,32 @@
+{
+  "_comment": [
+    "The Arabia analog: open farmland, scattered woods, three Rail Junctions in the centre band.",
+    "Fairness is by construction: per-player features are generated ONCE in local coordinates and",
+    "replayed through each player's own basis (see Map/MapGen.cs and DECISIONS.md)."
+  ],
+
+  "id": "picardy",
+  "biome": "picardy",
+  "mirror": true,
+
+  "sizes": { "1v1": 144, "4v4": 220 },
+
+  "playerRing": { "radiusFrac": "0.38", "jitterTiles": 4 },
+
+  "perPlayer": [
+    { "kind": "ore",        "def": "ore_field",   "count": 2, "minR": 8,  "maxR": 14 },
+    { "kind": "berries",    "def": "berry_bush",  "count": 4, "minR": 5,  "maxR": 9 },
+    { "kind": "cattle",     "def": "cattle",      "count": 4, "minR": 4,  "maxR": 10 },
+    { "kind": "deer",       "def": "deer",        "count": 3, "minR": 10, "maxR": 18 },
+    { "kind": "forestBlob", "def": "tree",        "count": 3, "minR": 6,  "maxR": 16, "tiles": 40 },
+    { "kind": "oilSeep",                          "count": 1, "minR": 12, "maxR": 18 }
+  ],
+
+  "global": [
+    { "kind": "railJunction", "def": "rail_junction", "count": 3, "placement": "centerBand", "mirror": true },
+    { "kind": "oilSeep",                              "count": 4, "placement": "midRing",    "mirror": true },
+    { "kind": "forestBlob",   "def": "tree",          "count": 6, "placement": "midRing",    "mirror": true, "tiles": 30 }
+  ],
+
+  "elevation": { "amplitude": 3, "featureSize": 24 }
+}

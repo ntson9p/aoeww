@@ -1,0 +1,16 @@
+{
+  "_comment": [
+    "Documentation of the difficulty ladder. The engine reads these numbers from AiSystem",
+    "(MicroBudget / AttackThresholdPermille) so a data change here is currently informational;",
+    "M11 moves them into this file wholesale once the balance harness is running.",
+    "HARD RULE: only Marshal touches income, and nothing touches vision, ever."
+  ],
+  "levels": [
+    { "id": "sergeant",   "microActionsPerSecond": 1, "attackRatioPermille": 2500, "ecoMultiplier": "0.6", "noAttacksBeforeMinute": 20, "usesCounters": false },
+    { "id": "lieutenant", "microActionsPerSecond": 2, "attackRatioPermille": 1600, "ecoMultiplier": "1.0", "noAttacksBeforeMinute": 0,  "usesCounters": true },
+    { "id": "captain",    "microActionsPerSecond": 4, "attackRatioPermille": 1350, "ecoMultiplier": "1.0", "noAttacksBeforeMinute": 0,  "usesCounters": true },
+    { "id": "general",    "microActionsPerSecond": 6, "attackRatioPermille": 1200, "ecoMultiplier": "1.0", "noAttacksBeforeMinute": 0,  "usesCounters": true },
+    { "id": "marshal",    "microActionsPerSecond": 6, "attackRatioPermille": 1200, "ecoMultiplier": "1.5", "noAttacksBeforeMinute": 0,  "usesCounters": true,
+      "uiLabelKey": "ai.marshal.honestLabel" }
+  ]
+}

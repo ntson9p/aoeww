@@ -1,0 +1,20 @@
+{
+  "_comment": "The Black Forest analog: heavy woodland, tight lanes, junctions worth fighting for because there is nowhere else to fight.",
+  "id": "argonne",
+  "biome": "argonne",
+  "mirror": true,
+  "sizes": { "1v1": 144, "4v4": 220 },
+  "playerRing": { "radiusFrac": "0.36", "jitterTiles": 3 },
+  "perPlayer": [
+    { "kind": "ore",        "def": "ore_field",  "count": 2, "minR": 7,  "maxR": 12 },
+    { "kind": "berries",    "def": "berry_bush", "count": 5, "minR": 5,  "maxR": 9 },
+    { "kind": "cattle",     "def": "cattle",     "count": 3, "minR": 4,  "maxR": 9 },
+    { "kind": "forestBlob", "def": "tree",       "count": 8, "minR": 6,  "maxR": 20, "tiles": 70 },
+    { "kind": "oilSeep",                         "count": 1, "minR": 11, "maxR": 16 }
+  ],
+  "global": [
+    { "kind": "railJunction", "def": "rail_junction", "count": 3, "placement": "centerBand", "mirror": true },
+    { "kind": "forestBlob",   "def": "tree",          "count": 10, "placement": "midRing",   "mirror": true, "tiles": 80 }
+  ],
+  "elevation": { "amplitude": 4, "featureSize": 18 }
+}

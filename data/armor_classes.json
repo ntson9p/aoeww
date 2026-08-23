@@ -1,0 +1,17 @@
+{
+  "_comment": "Closed list. The ORDER is a wire contract (ArmorClass enum + DataChecksum). Changing it is a StateVersion bump.",
+  "classes": [
+    "Ballistic",
+    "Blast",
+    "Personnel",
+    "Shock",
+    "Cavalry",
+    "Motor",
+    "Tank",
+    "WeaponTeam",
+    "Artillery",
+    "Building",
+    "Fortification",
+    "Unique"
+  ]
+}

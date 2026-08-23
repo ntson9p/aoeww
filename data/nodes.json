@@ -1,0 +1,15 @@
+{
+  "_comment": "Gatherable nodes. Oil seeps are TERRAIN, not nodes: the Derrick is built on the seep and becomes the node itself (DESIGN 4.1).",
+  "nodes": [
+    { "id": "tree",        "hp": 100, "radius": "0.5", "los": 0,
+      "nodeKind": "Tree",    "resource": "wood", "amount": 100 },
+    { "id": "berry_bush",  "hp": 60,  "radius": "0.5", "los": 0,
+      "nodeKind": "Berries", "resource": "food", "amount": 125 },
+    { "id": "ore_field",   "hp": 200, "radius": "0.5", "los": 0,
+      "nodeKind": "OreField","resource": "steel", "amount": 800 },
+    { "id": "cattle",      "hp": 40,  "radius": "0.4", "los": 3,
+      "nodeKind": "Cattle",  "resource": "food", "amount": 350, "herdable": true },
+    { "id": "deer",        "hp": 40,  "radius": "0.4", "los": 3,
+      "nodeKind": "Deer",    "resource": "food", "amount": 140 }
+  ]
+}

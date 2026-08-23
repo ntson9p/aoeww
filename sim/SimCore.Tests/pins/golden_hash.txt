@@ -1,0 +1,9 @@
+PENDING
+# Final StateHash of GateScenario.Run(seed 20260824, 3000 ticks), as 16 uppercase hex digits.
+# Record with:  dotnet run --project sim/SimCli -- pin --write
+#
+# When a legitimate sim change moves this hash, update it IN THE SAME COMMIT with a one-line
+# justification below. NEVER weaken the test instead.
+#
+# history:
+#   (unrecorded) initial value pending first successful build

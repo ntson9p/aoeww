@@ -1,0 +1,62 @@
+{
+  "_comment": [
+    "AoE2's asymmetry model exactly: ~85% shared roster, then one unique unit, a few bonuses,",
+    "and deliberate GAPS. Bonuses touch rates and costs, never mechanics (DESIGN 9 guardrail).",
+    "Germany: quality infantry and doctrine — the aggressor's toolkit. Weak late armour is",
+    "historical (A7V scarcity) and is expressed as a missing tech, not a nerfed stat."
+  ],
+
+  "id": "germany",
+  "nameKey": "faction.germany.name",
+  "uniqueUnit": "stormtrooper",
+
+  "bonuses": [
+    { "kind": "statDelta", "selector": "role:MachineGun", "stat": "range", "delta": 1 },
+    { "kind": "rateMul", "selector": "role:Infantry", "rate": "trainSpeed", "factor": "1.1" },
+    { "kind": "rateMul", "selector": "role:Grenadier", "rate": "trainSpeed", "factor": "1.1" },
+    { "kind": "rateMul", "selector": "domain:Tracked", "rate": "cost", "factor": "1.1" }
+  ],
+
+  "removesTechs": ["heavy_tank_upgrade"],
+  "removesUnits": ["heavy_tank"],
+
+  "ai": {
+    "gatherRatio": {
+      "phase1": { "food": 55, "wood": 35, "steel": 10, "fuel": 0 },
+      "phase2": { "food": 45, "wood": 30, "steel": 25, "fuel": 0 },
+      "phase3": { "food": 35, "wood": 25, "steel": 30, "fuel": 10 },
+      "phase4": { "food": 30, "wood": 25, "steel": 30, "fuel": 15 }
+    },
+    "strategyWeights": { "boom": 18, "pressure": 30, "allIn": 22, "defend": 12, "tech": 18 },
+
+    "opening": [
+      { "what": "train", "id": "laborer", "when": "now", "count": 4 },
+      { "what": "build", "id": "billets", "when": "workers", "value": 5 },
+      { "what": "build", "id": "granary", "when": "workers", "value": 8 },
+      { "what": "build", "id": "barracks", "when": "workers", "value": 11 },
+      { "what": "build", "id": "sawmill", "when": "workers", "value": 14 },
+      { "what": "build", "id": "billets", "when": "workers", "value": 16 },
+      { "what": "build", "id": "mine_office", "when": "workers", "value": 18 },
+      { "what": "phase", "phase": 2, "when": "workers", "value": 22 },
+      { "what": "build", "id": "weapons_depot", "when": "phase", "value": 2 },
+      { "what": "build", "id": "armory", "when": "phase", "value": 2 },
+      { "what": "research", "id": "rifles_1", "when": "phase", "value": 2 },
+      { "what": "build", "id": "billets", "when": "workers", "value": 28 },
+      { "what": "phase", "phase": 3, "when": "workers", "value": 40 },
+      { "what": "build", "id": "rnd_bureau", "when": "phase", "value": 3 },
+      { "what": "build", "id": "fort", "when": "phase", "value": 3 }
+    ],
+
+    "counters": [
+      { "seen": "medium_tank",  "want": "at_team" },
+      { "seen": "heavy_tank",   "want": "at_team" },
+      { "seen": "armored_car",  "want": "at_team" },
+      { "seen": "mg_team",      "want": "mortar_team" },
+      { "seen": "mg_pillbox",   "want": "mortar_team" },
+      { "seen": "trench",       "want": "grenadier" },
+      { "seen": "field_gun",    "want": "cavalry_scout" },
+      { "seen": "line_infantry_1", "want": "mg_team" },
+      { "seen": "line_infantry_2", "want": "mg_team" }
+    ]
+  }
+}

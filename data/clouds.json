@@ -1,0 +1,7 @@
+{
+  "_comment": "Static clouds: no wind drift (DESIGN 8.5, considered and rejected — hidden drift state is unreadable). The content toggle that renames gas to Incendiary is presentation-only; the sim id stays gas_cloud.",
+  "clouds": [
+    { "id": "gas_cloud",   "hp": 1, "radius": "2.5", "los": 0, "role": "None" },
+    { "id": "smoke_cloud", "hp": 1, "radius": "2.0", "los": 0, "role": "None" }
+  ]
+}

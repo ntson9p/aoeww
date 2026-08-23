@@ -32,6 +32,14 @@ public static class Targeting
     /// weapon envelope and arc, and (for direct fire) with clear line of sight.
     /// </summary>
     public static bool CanEngage(SimState s, GameData d, Entity attacker, Entity target)
+        => CanEngage(s, d, attacker, target, true);
+
+    /// <summary>
+    /// <paramref name="requireDeployed"/> is false for ACQUISITION: a packed weapon team must be
+    /// able to notice a target, otherwise it would deadlock (no target so it never sets up, not
+    /// set up so it never sees a target).
+    /// </summary>
+    public static bool CanEngage(SimState s, GameData d, Entity attacker, Entity target, bool requireDeployed)
     {
         if (!target.IsAlive) return false;
         if (!target.GarrisonedIn.IsNone) return false;          // garrisoned units are untargetable
@@ -42,9 +50,14 @@ public static class Targeting
         if (adef.Weapon == null) return false;
         if (attacker.Stance == Stance.NoAttack) return false;
 
-        // A deployable weapon can only fire while set up.
-        if (adef.Deploy != null && attacker.Combat != null && attacker.Combat.DeployState != DeployState.Deployed)
+        // A deployable weapon can only FIRE while set up (acquisition is allowed while packed).
+        if (requireDeployed && adef.Deploy != null && attacker.Combat != null
+            && attacker.Combat.DeployState != DeployState.Deployed)
             return false;
+
+        // A packed team's arc is not yet fixed, so the cone test is skipped until it deploys.
+        bool arcApplies = adef.Deploy == null || (attacker.Combat != null
+                          && attacker.Combat.DeployState == DeployState.Deployed);
 
         if (!VisionSystem.IsEntityVisibleTo(s, target, attacker.PlayerId)) return false;
 
@@ -55,7 +68,7 @@ public static class Targeting
         if (minRange.Raw > 0 && dist < minRange) return false;
 
         FixVec2 to = target.Pos - attacker.Pos;
-        if (adef.Weapon.HasArc && !InArc(attacker.Facing, to, adef.Weapon.ArcCos)) return false;
+        if (arcApplies && adef.Weapon.HasArc && !InArc(attacker.Facing, to, adef.Weapon.ArcCos)) return false;
 
         if (!adef.Weapon.Indirect)
         {
@@ -94,7 +107,7 @@ public static class Targeting
                 {
                     Entity? t = s.Entities[slot];
                     if (t == null) continue;
-                    if (!CanEngage(s, d, attacker, t)) continue;
+                    if (!CanEngage(s, d, attacker, t, false)) continue;
 
                     int priority = d.Def(t.DefId).TargetPriority;
                     Fix64 dsq = FixVec2.DistanceSquared(attacker.Pos, t.Pos);

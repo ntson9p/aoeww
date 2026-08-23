@@ -1,0 +1,25 @@
+{
+  "_comment": "Projectiles carry PHYSICS only. Damage comes from a snapshot of the shooter's attack table taken at fire time, so a tech researched mid-flight cannot rewrite history.",
+  "projectiles": [
+    { "id": "bullet",       "projectileKind": "Bullet",   "projectileSpeed": "20" },
+    { "id": "rifle_volley", "projectileKind": "Bullet",   "projectileSpeed": "20" },
+    { "id": "at_round",     "projectileKind": "Bullet",   "projectileSpeed": "24" },
+    { "id": "sniper_round", "projectileKind": "Bullet",   "projectileSpeed": "40" },
+    { "id": "mg_burst",     "projectileKind": "MgBurst",  "projectileSpeed": "20",
+      "suppressionPulse": 12, "suppressionRadius": "1.0" },
+    { "id": "grenade",      "projectileKind": "Shell",    "projectileSpeed": "8",
+      "blast": { "radius": "0.8", "craters": false } },
+    { "id": "shell_light",  "projectileKind": "Shell",    "projectileSpeed": "6",
+      "blast": { "radius": "1.2", "craters": true } },
+    { "id": "shell_field",  "projectileKind": "Shell",    "projectileSpeed": "5",
+      "blast": { "radius": "1.5", "craters": true } },
+    { "id": "shell_heavy",  "projectileKind": "Shell",    "projectileSpeed": "4",
+      "blast": { "radius": "2.0", "craters": true } },
+    { "id": "shell_rail",   "projectileKind": "Shell",    "projectileSpeed": "3",
+      "blast": { "radius": "2.6", "craters": true } },
+    { "id": "tank_shell",   "projectileKind": "Shell",    "projectileSpeed": "12",
+      "blast": { "radius": "1.0", "craters": false } },
+    { "id": "shell_gas",    "projectileKind": "GasShell", "projectileSpeed": "5" },
+    { "id": "shell_smoke",  "projectileKind": "Smoke",    "projectileSpeed": "5" }
+  ]
+}

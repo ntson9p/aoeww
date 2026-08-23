@@ -1,0 +1,117 @@
+{
+  "_comment": [
+    "Selectors resolve to explicit def-id lists at LOAD time, so no string matching happens in a tick.",
+    "statDelta stats: attack.<Class>, armor.<Class>, hp, range, minRange, los, accuracy, cooldown, popCost.",
+    "rateMul rates: speed, workRate, trainSpeed, buildSpeed, researchSpeed, cost (a multiplier: 1.15 is faster/cheaper-in-kind).",
+    "Phase-up costs and times follow the DESIGN Appendix A shape: II 500F/130 s, III 800F+200 Steel/160 s, IV 1000F+800 Steel/190 s."
+  ],
+
+  "techs": [
+
+    { "id": "phase_2", "phase": 1, "building": "hq", "advancesToPhase": 2,
+      "costs": { "food": 500 }, "researchTicks": 2600, "effects": [] },
+
+    { "id": "phase_3", "phase": 2, "building": "hq", "advancesToPhase": 3,
+      "costs": { "food": 800, "steel": 200 }, "researchTicks": 3200, "effects": [] },
+
+    { "id": "phase_4", "phase": 3, "building": "hq", "advancesToPhase": 4,
+      "costs": { "food": 1000, "steel": 800 }, "researchTicks": 3800, "effects": [] },
+
+    { "_": "--- Line upgrades: live units swap def in place and keep their HP percentage ---",
+      "id": "regulars", "phase": 2, "building": "barracks",
+      "costs": { "food": 100, "steel": 40 }, "researchTicks": 800,
+      "effects": [ { "kind": "replaceDef", "from": "line_infantry_1", "to": "line_infantry_2" } ] },
+
+    { "id": "veterans", "phase": 3, "building": "barracks", "requires": ["regulars"],
+      "costs": { "food": 300, "steel": 100 }, "researchTicks": 1400,
+      "effects": [ { "kind": "replaceDef", "from": "line_infantry_2", "to": "line_infantry_3" } ] },
+
+    { "id": "elites", "phase": 4, "building": "barracks", "requires": ["veterans"],
+      "costs": { "food": 600, "steel": 300 }, "researchTicks": 2000,
+      "effects": [ { "kind": "replaceDef", "from": "line_infantry_3", "to": "line_infantry_4" } ] },
+
+    { "id": "heavy_tank_upgrade", "phase": 4, "building": "tank_works",
+      "costs": { "food": 600, "steel": 500, "fuel": 200 }, "researchTicks": 2400,
+      "effects": [ { "kind": "replaceDef", "from": "medium_tank", "to": "heavy_tank" } ] },
+
+    { "_": "--- Armory: the attack and armour lines ---",
+      "id": "rifles_1", "phase": 2, "building": "armory",
+      "costs": { "food": 100, "steel": 50 }, "researchTicks": 800,
+      "effects": [ { "kind": "statDelta", "selector": "class:Personnel", "stat": "attack.Ballistic", "delta": 1 } ] },
+
+    { "id": "rifles_2", "phase": 3, "building": "armory", "requires": ["rifles_1"],
+      "costs": { "food": 200, "steel": 100 }, "researchTicks": 1200,
+      "effects": [ { "kind": "statDelta", "selector": "class:Personnel", "stat": "attack.Ballistic", "delta": 1 } ] },
+
+    { "id": "rifles_3", "phase": 4, "building": "armory", "requires": ["rifles_2"],
+      "costs": { "food": 300, "steel": 200 }, "researchTicks": 1600,
+      "effects": [ { "kind": "statDelta", "selector": "class:Personnel", "stat": "attack.Ballistic", "delta": 2 } ] },
+
+    { "id": "greatcoats_1", "phase": 2, "building": "armory",
+      "costs": { "food": 100, "wood": 50 }, "researchTicks": 800,
+      "effects": [ { "kind": "statDelta", "selector": "class:Personnel", "stat": "armor.Ballistic", "delta": 1 } ] },
+
+    { "id": "greatcoats_2", "phase": 3, "building": "armory", "requires": ["greatcoats_1"],
+      "costs": { "food": 200, "wood": 100 }, "researchTicks": 1200,
+      "effects": [ { "kind": "statDelta", "selector": "class:Personnel", "stat": "armor.Blast", "delta": 1 },
+                   { "kind": "statDelta", "selector": "class:Personnel", "stat": "armor.Ballistic", "delta": 1 } ] },
+
+    { "id": "plating_1", "phase": 3, "building": "armory",
+      "costs": { "food": 200, "steel": 150 }, "researchTicks": 1400,
+      "effects": [ { "kind": "statDelta", "selector": "domain:Tracked", "stat": "armor.Ballistic", "delta": 2 },
+                   { "kind": "statDelta", "selector": "domain:Wheeled", "stat": "armor.Ballistic", "delta": 1 } ] },
+
+    { "_": "--- R&D Bureau: the arms race ---",
+      "id": "fire_direction", "phase": 3, "building": "rnd_bureau",
+      "costs": { "food": 300, "steel": 175 }, "researchTicks": 1400,
+      "effects": [ { "kind": "flag", "flag": "FireDirection" } ] },
+
+    { "id": "optics", "phase": 3, "building": "rnd_bureau",
+      "costs": { "food": 200, "steel": 100 }, "researchTicks": 1200,
+      "effects": [ { "kind": "statDelta", "selector": "class:Personnel", "stat": "los", "delta": 2 } ] },
+
+    { "id": "gas_masks", "phase": 3, "building": "rnd_bureau",
+      "costs": { "food": 300, "steel": 150 }, "researchTicks": 900,
+      "effects": [ { "kind": "flag", "flag": "GasMasks" } ] },
+
+    { "id": "gas_shells", "phase": 2, "building": "artillery_park",
+      "costs": { "food": 250, "steel": 200 }, "researchTicks": 1600,
+      "effects": [ { "kind": "flag", "flag": "GasShells" } ] },
+
+    { "id": "smoke_shells", "phase": 3, "building": "artillery_park",
+      "costs": { "food": 150, "steel": 150 }, "researchTicks": 1000,
+      "effects": [ { "kind": "flag", "flag": "SmokeShells" } ] },
+
+    { "_": "--- Barracks doctrine ---",
+      "id": "entrenching_tools", "phase": 2, "building": "barracks",
+      "costs": { "food": 150, "wood": 100 }, "researchTicks": 900,
+      "effects": [ { "kind": "flag", "flag": "EntrenchingTools" } ] },
+
+    { "_": "--- Economy ---",
+      "id": "loom_equivalent", "phase": 1, "building": "hq",
+      "costs": { "steel": 50 }, "researchTicks": 500,
+      "effects": [ { "kind": "statDelta", "selector": "role:Laborer", "stat": "hp", "delta": 15 },
+                   { "kind": "statDelta", "selector": "role:Laborer", "stat": "armor.Ballistic", "delta": 1 } ] },
+
+    { "id": "better_ploughs", "phase": 2, "building": "granary",
+      "costs": { "food": 175, "wood": 50 }, "researchTicks": 800,
+      "effects": [ { "kind": "rateMul", "selector": "role:Laborer", "rate": "workRate", "factor": "1.15" } ] },
+
+    { "id": "crop_rotation", "phase": 3, "building": "granary", "requires": ["better_ploughs"],
+      "costs": { "food": 250, "wood": 150 }, "researchTicks": 1400,
+      "effects": [ { "kind": "rateMul", "selector": "role:Laborer", "rate": "workRate", "factor": "1.15" } ] },
+
+    { "id": "double_bit_axe", "phase": 2, "building": "sawmill",
+      "costs": { "food": 100, "wood": 50 }, "researchTicks": 800,
+      "effects": [ { "kind": "rateMul", "selector": "role:Laborer", "rate": "workRate", "factor": "1.1" } ] },
+
+    { "id": "gold_shaft_mining", "phase": 3, "building": "mine_office",
+      "costs": { "food": 200, "wood": 150 }, "researchTicks": 1200,
+      "effects": [ { "kind": "rateMul", "selector": "role:Laborer", "rate": "workRate", "factor": "1.1" } ] },
+
+    { "id": "logistics_guilds", "phase": 3, "building": "supply_exchange",
+      "costs": { "food": 300, "steel": 200 }, "researchTicks": 1000,
+      "effects": [ { "kind": "flag", "flag": "LogisticsGuilds" } ] }
+
+  ]
+}

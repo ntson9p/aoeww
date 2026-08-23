@@ -136,8 +136,13 @@ public static class SimConstants
     public static readonly Fix64 SUPP_MG_BURST_RADIUS = Fix64.One;
     public static readonly Fix64 SUPP_SNIPER_PING_RADIUS = Fix64.FromInt(3);
 
-    /// <summary>Ticks of quiet before suppression starts bleeding off.</summary>
-    public const int SUPP_DECAY_DELAY_TICKS = 10;
+    /// <summary>
+    /// Ticks of quiet before suppression starts bleeding off.
+    /// THIS MUST EXCEED A SUSTAINED WEAPON'S CYCLE TIME. An MG fires every ~36 ticks; with a
+    /// shorter delay the meter decays between bursts and continuous fire never accumulates,
+    /// which quietly deletes the entire suppression pillar. 40 ticks (2 s) clears the MG cycle.
+    /// </summary>
+    public const int SUPP_DECAY_DELAY_TICKS = 40;
     /// <summary>Decay: 2 points every 5 ticks == 8 per second; doubled in cover or an officer's aura.</summary>
     public const int SUPP_DECAY_PERIOD_TICKS = 5;
     public const int SUPP_DECAY_AMOUNT = 2;

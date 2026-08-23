@@ -1,0 +1,658 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using Entrenched.Sim;
+
+namespace Entrenched.Cli;
+
+/// <summary>
+/// The headless runner. Everything the sim can do without a window: the determinism gate,
+/// replay verification, save inspection, performance measurement, content validation and
+/// AI-versus-AI batches.
+///
+/// Exit codes: 0 pass, 1 fail. tools/gate.ps1 depends on that contract.
+/// </summary>
+public static class Program
+{
+    public static int Main(string[] args)
+    {
+        if (args.Length == 0) { PrintUsage(); return 1; }
+
+        string verb = args[0];
+        try
+        {
+            switch (verb)
+            {
+                case "determinism": return Determinism(args);
+                case "replay": return Replay(args);
+                case "hash": return Hash(args);
+                case "perf": return Perf(args);
+                case "validate": return Validate(args);
+                case "pin": return Pin(args);
+                case "ai-battle": return AiBattle(args);
+                case "diff": return Diff(args);
+                case "version":
+                    Console.WriteLine("SimCore " + SimInfo.Version + " (state v" + SimInfo.StateVersion +
+                                      ", net v" + SimInfo.NetVersion + ")");
+                    return 0;
+                default:
+                    Console.WriteLine("unknown verb '" + verb + "'");
+                    PrintUsage();
+                    return 1;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("simcli failed: " + ex.Message);
+            Console.WriteLine(ex.StackTrace);
+            return 1;
+        }
+    }
+
+    private static void PrintUsage()
+    {
+        Console.WriteLine("simcli <verb> [options]");
+        Console.WriteLine();
+        Console.WriteLine("  determinism [--seed N] [--ticks N] [--update-golden]");
+        Console.WriteLine("        runs the gate scenario twice, verifies save/load and replay, prints the hash");
+        Console.WriteLine("  replay <file> [--verify]        replay a recording, report the first divergent tick");
+        Console.WriteLine("  hash <save>                     print the state hash of a save file");
+        Console.WriteLine("  perf [--ticks N] [--units N]    per-phase timing and per-tick allocation");
+        Console.WriteLine("  validate [--data DIR]           load and validate content, print the checksum");
+        Console.WriteLine("  pin [--write]                   print (or record) the pinned constants");
+        Console.WriteLine("  ai-battle --p1 <faction:difficulty> --p2 <...> [--games N] [--map ID]");
+        Console.WriteLine("  diff <a.state> <b.state>        first differing field between two saves");
+        Console.WriteLine("  version");
+    }
+
+    // ------------------------------------------------------------ arguments ---
+
+    private static string? Option(string[] args, string name)
+    {
+        for (int i = 1; i < args.Length - 1; i++)
+            if (string.Equals(args[i], name, StringComparison.Ordinal)) return args[i + 1];
+        return null;
+    }
+
+    private static bool Flag(string[] args, string name)
+    {
+        for (int i = 1; i < args.Length; i++)
+            if (string.Equals(args[i], name, StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    private static int IntOption(string[] args, string name, int fallback)
+    {
+        string? raw = Option(args, name);
+        int v;
+        if (raw != null && int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out v)) return v;
+        return fallback;
+    }
+
+    private static ulong UlongOption(string[] args, string name, ulong fallback)
+    {
+        string? raw = Option(args, name);
+        ulong v;
+        if (raw != null && ulong.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out v)) return v;
+        return fallback;
+    }
+
+    // ----------------------------------------------------------- repo paths ---
+
+    public static string RepoRoot()
+    {
+        DirectoryInfo? cur = new DirectoryInfo(AppContext.BaseDirectory);
+        for (int i = 0; i < 10 && cur != null; i++)
+        {
+            if (File.Exists(Path.Combine(cur.FullName, "Entrenched.sln"))) return cur.FullName;
+            cur = cur.Parent;
+        }
+        return Directory.GetCurrentDirectory();
+    }
+
+    public static string DataDirectory(string[] args)
+    {
+        string? explicitDir = Option(args, "--data");
+        if (explicitDir != null) return explicitDir;
+        return Path.Combine(RepoRoot(), "data");
+    }
+
+    // ---------------------------------------------------------- determinism ---
+
+    private static int Determinism(string[] args)
+    {
+        ulong seed = UlongOption(args, "--seed", 20260824);
+        int ticks = IntOption(args, "--ticks", GateScenario.DEFAULT_TICKS);
+
+        Console.WriteLine("gate scenario: seed " + seed + ", " + ticks + " ticks, " +
+                          GateScenario.PLAYERS + " players on " + GateScenario.MAP_SIZE + "^2");
+
+        GameData data = GateScenario.BuildData();
+        Console.WriteLine("data checksum: " + data.DataChecksum.ToString("X16"));
+
+        bool ok = true;
+
+        Stopwatch sw = Stopwatch.StartNew();
+        GateScenario.RunResult a = GateScenario.Run(data, seed, ticks);
+        long firstMs = sw.ElapsedMilliseconds;
+
+        sw.Restart();
+        GateScenario.RunResult b = GateScenario.Run(data, seed, ticks);
+        long secondMs = sw.ElapsedMilliseconds;
+
+        int divergedAt = -1;
+        for (int t = 0; t < a.PerTickHash.Length && t < b.PerTickHash.Length; t++)
+        {
+            if (a.PerTickHash[t] != b.PerTickHash[t]) { divergedAt = t; break; }
+        }
+
+        if (divergedAt >= 0)
+        {
+            Console.WriteLine("FAIL two-runs-identical: diverged at tick " + divergedAt);
+            Console.WriteLine("  run A " + a.PerTickHash[divergedAt].ToString("X16") +
+                              "   run B " + b.PerTickHash[divergedAt].ToString("X16"));
+            ok = false;
+        }
+        else
+        {
+            Console.WriteLine("PASS two-runs-identical  (" + firstMs + " ms / " + secondMs + " ms)");
+        }
+
+        // Replay verification.
+        byte[] replayBytes = a.Replay.ToBytes(a.FinalHash, ticks);
+        ReplayFile file = ReplayFile.FromBytes(replayBytes);
+        if (!file.Ok)
+        {
+            Console.WriteLine("FAIL replay parse: " + file.Error);
+            ok = false;
+        }
+        else
+        {
+            ReplayVerifyResult verdict = ReplayPlayer.Play(data, file, true);
+            if (verdict.Ok) Console.WriteLine("PASS replay-identical    (" + file.Records.Count + " command records)");
+            else
+            {
+                Console.WriteLine("FAIL replay-identical: first divergence at tick " + verdict.FirstDivergentTick);
+                Console.WriteLine("  expected " + verdict.ExpectedHash.ToString("X16") +
+                                  "   got " + verdict.ActualHash.ToString("X16"));
+                ok = false;
+            }
+        }
+
+        // Save / load continuation.
+        if (SaveLoadMatches(data, seed, ticks / 2, ticks)) Console.WriteLine("PASS save-load-identical");
+        else { Console.WriteLine("FAIL save-load-identical"); ok = false; }
+
+        string hex = a.FinalHash.ToString("X16");
+        Console.WriteLine("final hash: " + hex);
+
+        // Golden hash.
+        string goldenPath = Path.Combine(RepoRoot(), "sim", "SimCore.Tests", "pins", "golden_hash.txt");
+        if (Flag(args, "--update-golden"))
+        {
+            WritePin(goldenPath, hex,
+                "Final StateHash of GateScenario.Run(seed " + seed + ", " + ticks + " ticks).");
+            Console.WriteLine("golden hash recorded in " + goldenPath);
+        }
+        else if (ticks == GateScenario.DEFAULT_TICKS)
+        {
+            string? pinned = ReadPin(goldenPath);
+            if (pinned == null) Console.WriteLine("NOTE golden hash is PENDING; record it with --update-golden");
+            else if (!string.Equals(pinned, hex, StringComparison.OrdinalIgnoreCase))
+            {
+                Console.WriteLine("FAIL golden-hash: expected " + pinned + ", got " + hex);
+                Console.WriteLine("  If a sim change legitimately caused this, update the pin IN THE SAME COMMIT");
+                Console.WriteLine("  with a one-line justification. Never weaken the check.");
+                ok = false;
+            }
+            else Console.WriteLine("PASS golden-hash");
+        }
+
+        Console.WriteLine(ok ? "PASS" : "FAIL");
+        return ok ? 0 : 1;
+    }
+
+    private static bool SaveLoadMatches(GameData data, ulong seed, int saveAt, int total)
+    {
+        MatchConfig cfg = GateScenario.BuildConfig(seed);
+
+        Sim reference = new Sim(data, cfg);
+        for (int i = 0; i < total; i++) reference.Tick();
+        ulong referenceHash = reference.StateHash();
+
+        Sim twin = new Sim(data, cfg);
+        for (int i = 0; i < saveAt; i++) twin.Tick();
+
+        byte[] saved;
+        using (MemoryStream ms = new MemoryStream()) { twin.Save(ms); saved = ms.ToArray(); }
+
+        SimLoadResult loaded;
+        using (MemoryStream ms = new MemoryStream(saved)) loaded = Sim.Load(data, ms);
+        if (!loaded.Ok) { Console.WriteLine("  load error: " + loaded.Error); return false; }
+
+        for (int i = saveAt; i < total; i++) loaded.Sim!.Tick();
+        return loaded.Sim!.StateHash() == referenceHash;
+    }
+
+    // --------------------------------------------------------------- replay ---
+
+    private static int Replay(string[] args)
+    {
+        if (args.Length < 2) { Console.WriteLine("usage: simcli replay <file> [--verify]"); return 1; }
+        string path = args[1];
+        if (!File.Exists(path)) { Console.WriteLine("no such file: " + path); return 1; }
+
+        ReplayFile file;
+        using (FileStream fs = File.OpenRead(path)) file = ReplayFile.Read(fs);
+        if (!file.Ok) { Console.WriteLine("bad replay: " + file.Error); return 1; }
+
+        Console.WriteLine("replay: " + file.Records.Count + " command records, " +
+                          file.CheckpointTicks.Count + " checkpoints, final tick " + file.FinalTick);
+
+        GameData data = LoadDataForReplay(args, file);
+        ReplayVerifyResult verdict = ReplayPlayer.Play(data, file, Flag(args, "--verify"));
+
+        if (verdict.Error.Length > 0) { Console.WriteLine("FAIL " + verdict.Error); return 1; }
+
+        Console.WriteLine("final hash: " + verdict.FinalHash.ToString("X16") +
+                          " (recorded " + file.FinalHash.ToString("X16") + ")");
+
+        if (verdict.Ok) { Console.WriteLine("PASS"); return 0; }
+
+        Console.WriteLine("FAIL first divergence at tick " + verdict.FirstDivergentTick);
+        Console.WriteLine("  expected " + verdict.ExpectedHash.ToString("X16") +
+                          "   got " + verdict.ActualHash.ToString("X16"));
+        return 1;
+    }
+
+    private static GameData LoadDataForReplay(string[] args, ReplayFile file)
+    {
+        GameData gate = GateScenario.BuildData();
+        if (gate.DataChecksum == file.DataChecksum) return gate;
+
+        string dir = DataDirectory(args);
+        if (Directory.Exists(dir))
+        {
+            DataLoadResult result = DataLoader.Load(new FileDataProvider(dir));
+            if (result.Data != null) return result.Data;
+        }
+        return gate;
+    }
+
+    // ----------------------------------------------------------------- hash ---
+
+    private static int Hash(string[] args)
+    {
+        if (args.Length < 2) { Console.WriteLine("usage: simcli hash <save>"); return 1; }
+        string path = args[1];
+        if (!File.Exists(path)) { Console.WriteLine("no such file: " + path); return 1; }
+
+        GameData data = GateScenario.BuildData();
+        SimLoadResult loaded;
+        using (FileStream fs = File.OpenRead(path)) loaded = Sim.Load(data, fs);
+
+        if (!loaded.Ok)
+        {
+            // Retry against shipped content: a save from a real match uses data/, not the gate roster.
+            string dir = DataDirectory(args);
+            if (Directory.Exists(dir))
+            {
+                DataLoadResult content = DataLoader.Load(new FileDataProvider(dir));
+                if (content.Data != null)
+                {
+                    using (FileStream fs = File.OpenRead(path)) loaded = Sim.Load(content.Data, fs);
+                }
+            }
+        }
+
+        if (!loaded.Ok) { Console.WriteLine("FAIL " + loaded.Error); return 1; }
+
+        Console.WriteLine("tick " + loaded.Sim!.State.Tick + "  hash " + loaded.Sim.StateHash().ToString("X16"));
+        return 0;
+    }
+
+    // ----------------------------------------------------------------- perf ---
+
+    private static int Perf(string[] args)
+    {
+        int ticks = IntOption(args, "--ticks", 2000);
+        int unitsPerPlayer = IntOption(args, "--units", 200);
+        ulong seed = UlongOption(args, "--seed", 1);
+
+        GameData data = GateScenario.BuildData();
+        MatchConfig cfg = GateScenario.BuildConfig(seed);
+        cfg.MapWidth = 220;
+        cfg.MapHeight = 220;
+        cfg.PopCap = 4000;
+
+        Sim sim = new Sim(data, cfg);
+        int blob = data.DefId("blob");
+
+        SimRng script = new SimRng(seed, 99);
+        List<Command> batch = new List<Command>();
+        for (int p = 0; p < GateScenario.PLAYERS; p++)
+        {
+            for (int i = 0; i < unitsPerPlayer; i++)
+            {
+                batch.Add(new DebugSpawnCommand
+                {
+                    PlayerId = p,
+                    TargetPlayer = p,
+                    DefId = blob,
+                    Pos = FixVec2.TileCenter(2 + script.NextInt(216), 2 + script.NextInt(216)),
+                    Count = 1,
+                });
+            }
+        }
+        sim.SubmitCommands(0, batch);
+
+        // Warm up the JIT and the caches before measuring.
+        for (int i = 0; i < 50; i++) sim.Tick();
+
+        long allocBefore = GC.GetAllocatedBytesForCurrentThread();
+        Stopwatch sw = Stopwatch.StartNew();
+        long[] tickMicros = new long[ticks];
+
+        for (int i = 0; i < ticks; i++)
+        {
+            long start = sw.ElapsedTicks;
+            sim.Tick();
+            tickMicros[i] = (sw.ElapsedTicks - start) * 1000000 / Stopwatch.Frequency;
+        }
+
+        sw.Stop();
+        long allocAfter = GC.GetAllocatedBytesForCurrentThread();
+
+        Array.Sort(tickMicros);
+        long total = 0;
+        for (int i = 0; i < ticks; i++) total += tickMicros[i];
+
+        int liveUnits = 0;
+        for (int slot = 0; slot < sim.State.Entities.Count; slot++)
+            if (sim.State.Entities[slot] != null) liveUnits++;
+
+        Console.WriteLine("map 220^2, " + (GateScenario.PLAYERS * unitsPerPlayer) + " units spawned, " +
+                          liveUnits + " entities live, " + ticks + " ticks");
+        Console.WriteLine("  avg   " + (total / ticks) / 1000.0 + " ms");
+        Console.WriteLine("  p50   " + tickMicros[ticks / 2] / 1000.0 + " ms");
+        Console.WriteLine("  p99   " + tickMicros[ticks * 99 / 100] / 1000.0 + " ms");
+        Console.WriteLine("  max   " + tickMicros[ticks - 1] / 1000.0 + " ms");
+        Console.WriteLine("  alloc " + (allocAfter - allocBefore) / ticks + " bytes/tick (target: 0 steady state)");
+        Console.WriteLine("budget (ground rules 9): 8 ms/tick at 1600 units on a mid-tier 2020 CPU");
+        return 0;
+    }
+
+    // ------------------------------------------------------------- validate ---
+
+    private static int Validate(string[] args)
+    {
+        string dir = DataDirectory(args);
+        Console.WriteLine("validating " + dir);
+
+        if (!Directory.Exists(dir)) { Console.WriteLine("FAIL no such directory"); return 1; }
+
+        DataLoadResult result = DataLoader.Load(new FileDataProvider(dir));
+        for (int i = 0; i < result.Warnings.Count; i++) Console.WriteLine("WARN  " + result.Warnings[i]);
+        for (int i = 0; i < result.Errors.Count; i++) Console.WriteLine("ERROR " + result.Errors[i]);
+
+        if (!result.Ok) { Console.WriteLine("FAIL " + result.Errors.Count + " error(s)"); return 1; }
+
+        GameData data = result.Data!;
+        Console.WriteLine("  defs      " + data.DefCount + " (" + data.UnitDefIds.Length + " units, " +
+                          data.BuildingDefIds.Length + " buildings)");
+        Console.WriteLine("  techs     " + data.TechCount);
+        Console.WriteLine("  factions  " + data.Factions.Length);
+        Console.WriteLine("  maps      " + data.MapScripts.Length);
+        Console.WriteLine("  checksum  " + data.DataChecksum.ToString("X16"));
+
+        PowerBudgetLint(data);
+
+        Console.WriteLine("PASS");
+        return 0;
+    }
+
+    /// <summary>
+    /// The M11 power-budget linter, in its first form: it lints PRICING SANITY, not balance.
+    /// A unit far off the cost-per-power curve for its role is usually a typo, not a design.
+    /// </summary>
+    private static void PowerBudgetLint(GameData data)
+    {
+        int flagged = 0;
+        for (int i = 0; i < data.DefCount; i++)
+        {
+            EntityDef def = data.Def(i);
+            if (def.Kind != EntityKind.Unit || !def.IsMilitary) continue;
+            if (def.Weapon == null || def.VsValue <= 0) continue;
+
+            int dps = 0;
+            for (int c = 0; c < ArmorClasses.Count; c++) dps += def.Weapon.Attacks[c];
+            int cooldown = SimMath.Max(1, def.Weapon.CooldownTicks);
+            int power = dps * SimConstants.SIM_TPS / cooldown * def.Hp / 10;
+            if (power <= 0) continue;
+
+            int perVs = power * 100 / def.VsValue;
+            if (perVs < 20 || perVs > 400)
+            {
+                Console.WriteLine("LINT  " + def.Id + ": power/cost index " + perVs +
+                                  " is far off the band (VS " + def.VsValue + ")");
+                flagged++;
+            }
+        }
+        Console.WriteLine("  power-budget lint: " + flagged + " unit(s) flagged (warning only)");
+    }
+
+    // ------------------------------------------------------------------ pin ---
+
+    private static int Pin(string[] args)
+    {
+        bool write = Flag(args, "--write");
+        string pinsDir = Path.Combine(RepoRoot(), "sim", "SimCore.Tests", "pins");
+        if (write) Directory.CreateDirectory(pinsDir);
+
+        // 1. The RNG sequence.
+        SimRng rng = new SimRng(42);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i++)
+        {
+            if (i > 0) sb.Append(' ');
+            sb.Append(rng.NextUInt().ToString("X8", CultureInfo.InvariantCulture));
+        }
+        string rngLine = sb.ToString();
+        Console.WriteLine("rng_pcg32   " + rngLine);
+        if (write)
+            WritePin(Path.Combine(pinsDir, "rng_pcg32.txt"), rngLine,
+                     "First 8 outputs of new SimRng(42). Changing the algorithm invalidates every replay.");
+
+        // 2. The golden hash.
+        GameData data = GateScenario.BuildData();
+        GateScenario.RunResult run = GateScenario.Run(data, 20260824, GateScenario.DEFAULT_TICKS, false);
+        string golden = run.FinalHash.ToString("X16");
+        Console.WriteLine("golden_hash " + golden);
+        if (write)
+            WritePin(Path.Combine(pinsDir, "golden_hash.txt"), golden,
+                     "Final StateHash of GateScenario.Run(seed 20260824, " + GateScenario.DEFAULT_TICKS + " ticks).");
+
+        Console.WriteLine("data_checksum " + data.DataChecksum.ToString("X16"));
+        if (!write) Console.WriteLine("(pass --write to record these into sim/SimCore.Tests/pins/)");
+        return 0;
+    }
+
+    private static void WritePin(string path, string value, string note)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine(value);
+        sb.AppendLine("# " + note);
+        sb.AppendLine("# Recorded by: simcli pin --write");
+        sb.AppendLine("# When a legitimate sim change moves this, update it IN THE SAME COMMIT with a");
+        sb.AppendLine("# one-line justification. Never weaken the test instead.");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, sb.ToString());
+    }
+
+    private static string? ReadPin(string path)
+    {
+        if (!File.Exists(path)) return null;
+        string[] lines = File.ReadAllLines(path);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i].Trim();
+            if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
+            if (line.StartsWith("PENDING", StringComparison.Ordinal)) return null;
+            return line;
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------ ai-battle ---
+
+    private static int AiBattle(string[] args)
+    {
+        string p1 = Option(args, "--p1") ?? "germany:captain";
+        string p2 = Option(args, "--p2") ?? "france:captain";
+        int games = IntOption(args, "--games", 5);
+        string mapId = Option(args, "--map") ?? "picardy";
+        int capMinutes = IntOption(args, "--cap", 60);
+        string? csvPath = Option(args, "--csv");
+
+        string dir = DataDirectory(args);
+        DataLoadResult content = DataLoader.Load(new FileDataProvider(dir));
+        if (!content.Ok)
+        {
+            for (int i = 0; i < content.Errors.Count; i++) Console.WriteLine("ERROR " + content.Errors[i]);
+            return 1;
+        }
+        GameData data = content.Data!;
+
+        StringBuilder csv = new StringBuilder();
+        csv.AppendLine("game,seed,winner,kind,minutes,p1_pop,p2_pop,p1_army,p2_army,desync");
+
+        int p1Wins = 0, p2Wins = 0, draws = 0, desyncs = 0;
+
+        for (int g = 0; g < games; g++)
+        {
+            ulong seed = (ulong)(1000 + g * 7919);
+            MatchConfig cfg = BuildAiConfig(data, p1, p2, mapId, seed);
+
+            Sim sim = new Sim(data, cfg);
+            int capTicks = capMinutes * SimConstants.TICKS_PER_MINUTE;
+            while (!sim.State.Victory.Decided && sim.State.Tick < capTicks) sim.Tick();
+
+            // Paired-seed re-run: an identical config must produce an identical final hash.
+            Sim twin = new Sim(data, cfg);
+            while (twin.State.Tick < sim.State.Tick) twin.Tick();
+            bool desync = twin.StateHash() != sim.StateHash();
+            if (desync) desyncs++;
+
+            int winner = sim.State.Victory.Decided ? sim.State.Victory.WinningTeam : -1;
+            if (winner == 0) p1Wins++;
+            else if (winner == 1) p2Wins++;
+            else draws++;
+
+            csv.AppendLine(g + "," + seed + "," + winner + "," + (int)sim.State.Victory.Kind + "," +
+                           (sim.State.Tick / SimConstants.TICKS_PER_MINUTE) + "," +
+                           sim.State.Players[0].PopUsed + "," + sim.State.Players[1].PopUsed + "," +
+                           AiStrategy.OwnArmyValue(sim.State, data, 0) + "," +
+                           AiStrategy.OwnArmyValue(sim.State, data, 1) + "," +
+                           (desync ? 1 : 0));
+
+            Console.WriteLine("game " + g + ": winner team " + winner + " after " +
+                              (sim.State.Tick / SimConstants.TICKS_PER_MINUTE) + " min" +
+                              (desync ? "  *** DESYNC ***" : ""));
+        }
+
+        Console.WriteLine();
+        Console.WriteLine(p1 + " " + p1Wins + " - " + p2Wins + " " + p2 + "   (draws " + draws + ")");
+        Console.WriteLine("desyncs: " + desyncs);
+
+        if (csvPath != null) { File.WriteAllText(csvPath, csv.ToString()); Console.WriteLine("csv: " + csvPath); }
+
+        return desyncs == 0 ? 0 : 1;
+    }
+
+    private static MatchConfig BuildAiConfig(GameData data, string p1, string p2, string mapId, ulong seed)
+    {
+        MatchConfig cfg = new MatchConfig
+        {
+            MapWidth = 144,
+            MapHeight = 144,
+            Seed = seed,
+            MapScriptId = data.MapScriptIdOf(mapId),
+            PopCap = 200,
+            VictoryConquest = true,
+            VictoryMonument = false,
+            VictorySupplyControl = false,
+        };
+        cfg.Players = new PlayerSetup[2];
+        cfg.Players[0] = ParseSlot(data, p1, 0);
+        cfg.Players[1] = ParseSlot(data, p2, 1);
+        return cfg;
+    }
+
+    private static PlayerSetup ParseSlot(GameData data, string spec, int team)
+    {
+        string faction = spec;
+        string difficulty = "captain";
+        int colon = spec.IndexOf(':');
+        if (colon > 0) { faction = spec.Substring(0, colon); difficulty = spec.Substring(colon + 1); }
+
+        PlayerSetup p = default;
+        p.FactionId = data.FactionIdOf(faction);
+        p.Team = team;
+        p.ColorIndex = team;
+        p.IsAi = true;
+
+        AiDifficulty parsed;
+        p.AiDifficulty = Enum.TryParse<AiDifficulty>(difficulty, true, out parsed) ? parsed : AiDifficulty.Captain;
+        return p;
+    }
+
+    // ------------------------------------------------------------------ diff ---
+
+    /// <summary>
+    /// M8-T5's forensics tool: the first differing FIELD between two saves. It reuses the exact
+    /// serializer field order, so the dump can never drift away from the binary format.
+    /// </summary>
+    private static int Diff(string[] args)
+    {
+        if (args.Length < 3) { Console.WriteLine("usage: simcli diff <a.state> <b.state>"); return 1; }
+
+        byte[] a = File.ReadAllBytes(args[1]);
+        byte[] b = File.ReadAllBytes(args[2]);
+
+        int limit = Math.Min(a.Length, b.Length);
+        int firstByte = -1;
+        for (int i = 0; i < limit; i++) if (a[i] != b[i]) { firstByte = i; break; }
+
+        if (firstByte < 0 && a.Length == b.Length) { Console.WriteLine("identical"); return 0; }
+        if (firstByte < 0) firstByte = limit;
+
+        Console.WriteLine("first differing byte at offset " + firstByte +
+                          " (a=" + a.Length + " bytes, b=" + b.Length + " bytes)");
+
+        GameData data = GateScenario.BuildData();
+        string labelA = DescribeAt(data, a, firstByte);
+        string labelB = DescribeAt(data, b, firstByte);
+        Console.WriteLine("  a: " + labelA);
+        Console.WriteLine("  b: " + labelB);
+        return 1;
+    }
+
+    private static string DescribeAt(GameData data, byte[] bytes, int offset)
+    {
+        SimLoadResult loaded;
+        using (MemoryStream ms = new MemoryStream(bytes)) loaded = Sim.Load(data, ms);
+        if (!loaded.Ok) return "unreadable (" + loaded.Error + ")";
+
+        SimState s = loaded.Sim!.State;
+        StringBuilder sb = new StringBuilder();
+        sb.Append("tick ").Append(s.Tick);
+        sb.Append(", rng ").Append(s.Rng.State.ToString("X16"));
+        sb.Append(", nextSpawn ").Append(s.NextSpawnId);
+        sb.Append(", entities ").Append(s.Entities.Count);
+        sb.Append(", mapVersion ").Append(s.Map.MapVersion);
+        return sb.ToString();
+    }
+}
