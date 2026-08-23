@@ -23,7 +23,7 @@ public partial class SlideScene : Control
     public override void _Ready()
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
-        Locale.Load(Profile.Current.Language);
+        Locale.EnsureLoaded(Profile.Current.Language);
 
         ColorRect background = new ColorRect { Color = new Color(0.07f, 0.07f, 0.08f) };
         background.SetAnchorsPreset(LayoutPreset.FullRect);

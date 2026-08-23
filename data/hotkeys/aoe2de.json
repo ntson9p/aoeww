@@ -1,0 +1,30 @@
+{
+  "_comment": [
+    "AoE2:DE-style layout (plan M11-T4). This is an APPROXIMATION, not a copy: AoE2:DE puts",
+    "several of these on modifiers or on a grid that assumes its own command card, and our",
+    "action list is not the same list. What it does preserve is the muscle memory that matters",
+    "to an AoE2 player: A for attack-move, S for stop, H for the home button, and the left hand",
+    "staying on the same three rows.",
+    "Anything omitted falls back to the built-in default."
+  ],
+  "id": "aoe2de",
+  "nameKey": "hotkeys.aoe2de.name",
+  "bindings": {
+    "Cancel": "Escape",
+    "AttackMove": "A",
+    "Patrol": "P",
+    "StanceAggressive": "Z",
+    "StanceDefensive": "X",
+    "StanceStandGround": "C",
+    "Stop": "S",
+    "DigIn": "G",
+    "Ungarrison": "U",
+    "WhistleCharge": "V",
+    "Delete": "Delete",
+    "CenterOnSelection": "H",
+    "IdleWorker": "Period",
+    "Pause": "F3",
+    "QuickSave": "F5",
+    "Menu": "F1"
+  }
+}

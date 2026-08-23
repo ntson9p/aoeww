@@ -26,6 +26,8 @@ public partial class MainMenu : Control
     {
         SetAnchorsPreset(LayoutPreset.FullRect);
 
+        GameSettings.ApplyOnce(GetTree());
+
         string error;
         _data = ContentLoader.Load(out error);
 
@@ -132,6 +134,11 @@ public partial class MainMenu : Control
         };
         root.AddChild(editor);
 
+        Button options = new Button { Text = "Options" };
+        options.CustomMinimumSize = new Vector2(220, 32);
+        options.Pressed += () => GetTree().ChangeSceneToFile("res://scenes/Options.tscn");
+        root.AddChild(options);
+
         Button quit = new Button { Text = "Quit" };
         quit.CustomMinimumSize = new Vector2(220, 32);
         quit.Pressed += () => GetTree().Quit();
@@ -142,8 +149,18 @@ public partial class MainMenu : Control
             Text = "Content loaded: " + _data.DefCount + " defs, " + _data.TechCount + " techs, " +
                    _data.Factions.Length + " factions.  Checksum " + _data.DataChecksum.ToString("X16") + "\n" +
                    "Controls: WASD/edge pan, wheel zoom, left-drag select, right-click orders, " +
-                   "Q attack-move, P patrol, N stop, H hold, G dig in, C whistle charge, " +
-                   "Ctrl+0-9 control groups, . idle worker, F10 pause, F5 save, F1 menu.",
+                   // Read from the live binding table, or the hint lies the moment anyone rebinds.
+                   Hotkeys.KeyName(GameAction.AttackMove) + " attack-move, " +
+                   Hotkeys.KeyName(GameAction.Patrol) + " patrol, " +
+                   Hotkeys.KeyName(GameAction.Stop) + " stop, " +
+                   Hotkeys.KeyName(GameAction.StanceStandGround) + " hold, " +
+                   Hotkeys.KeyName(GameAction.DigIn) + " dig in, " +
+                   Hotkeys.KeyName(GameAction.WhistleCharge) + " whistle charge, " +
+                   "Ctrl+0-9 control groups, " +
+                   Hotkeys.KeyName(GameAction.IdleWorker) + " idle worker, " +
+                   Hotkeys.KeyName(GameAction.Pause) + " pause, " +
+                   Hotkeys.KeyName(GameAction.QuickSave) + " save, " +
+                   Hotkeys.KeyName(GameAction.Menu) + " menu.",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         };
         _status.CustomMinimumSize = new Vector2(900, 90);

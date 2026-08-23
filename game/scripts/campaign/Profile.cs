@@ -30,6 +30,17 @@ public sealed class Profile
     public bool ShowSubtitles = true;
     public int ScrollSpeed = 100;
 
+    // ---- accessibility and controls (M11-T4) ---------------------------------
+    /// <summary>UI scale in percent, 75..200.</summary>
+    public int UiScale = 100;
+    public bool EdgePan = true;
+    /// <summary>Index into the palette table in FixConvert; 0 is the default palette.</summary>
+    public int ColorPalette;
+    public string HotkeyLayout = Hotkeys.DefaultLayout;
+
+    /// <summary>Per-action rebinds on top of the layout: action name to Godot key name.</summary>
+    public readonly Dictionary<string, string> HotkeyOverrides = new();
+
     /// <summary>missionId to a bitmask of completed difficulties (bit index = AiDifficulty).</summary>
     private readonly Dictionary<string, int> _completed = new();
 
@@ -116,6 +127,18 @@ public sealed class Profile
                 profile.ScrollSpeed = GetInt(root, "scrollSpeed", 100);
                 profile.AbstractGasMode = GetBool(root, "abstractGasMode", false);
                 profile.ShowSubtitles = GetBool(root, "showSubtitles", true);
+                profile.UiScale = GetInt(root, "uiScale", 100);
+                profile.EdgePan = GetBool(root, "edgePan", true);
+                profile.ColorPalette = GetInt(root, "colorPalette", 0);
+                profile.HotkeyLayout = GetString(root, "hotkeyLayout", Hotkeys.DefaultLayout);
+
+                JsonElement hotkeys;
+                if (root.TryGetProperty("hotkeys", out hotkeys) && hotkeys.ValueKind == JsonValueKind.Object)
+                {
+                    foreach (JsonProperty entry in hotkeys.EnumerateObject())
+                        if (entry.Value.ValueKind == JsonValueKind.String)
+                            profile.HotkeyOverrides[entry.Name] = entry.Value.GetString() ?? "";
+                }
 
                 JsonElement completed;
                 if (root.TryGetProperty("completed", out completed) && completed.ValueKind == JsonValueKind.Object)
@@ -151,6 +174,24 @@ public sealed class Profile
         sb.Append("  \"scrollSpeed\": ").Append(ScrollSpeed).Append(",\n");
         sb.Append("  \"abstractGasMode\": ").Append(AbstractGasMode ? "true" : "false").Append(",\n");
         sb.Append("  \"showSubtitles\": ").Append(ShowSubtitles ? "true" : "false").Append(",\n");
+        sb.Append("  \"uiScale\": ").Append(UiScale).Append(",\n");
+        sb.Append("  \"edgePan\": ").Append(EdgePan ? "true" : "false").Append(",\n");
+        sb.Append("  \"colorPalette\": ").Append(ColorPalette).Append(",\n");
+        sb.Append("  \"hotkeyLayout\": \"").Append(HotkeyLayout).Append("\",\n");
+
+        // Only the rebinds are stored, never the whole table: a layout the player never
+        // touched must keep following its file when that file changes.
+        sb.Append("  \"hotkeys\": {");
+        List<string> bound = new List<string>(HotkeyOverrides.Keys);
+        bound.Sort(System.StringComparer.Ordinal);
+        for (int i = 0; i < bound.Count; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append("\n    \"").Append(bound[i]).Append("\": \"")
+              .Append(HotkeyOverrides[bound[i]]).Append('\"');
+        }
+        sb.Append(bound.Count > 0 ? "\n  },\n" : "},\n");
+
         sb.Append("  \"completed\": {");
 
         bool first = true;

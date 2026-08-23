@@ -220,9 +220,11 @@ public partial class InputController : Node2D
     {
         EntityId[] units = _selection.ToArray();
 
-        switch (key.Keycode)
+        // Keys reach here through the rebindable table (M11-T4), never as literals: the layout
+        // is data, and moving attack-move to A has to move it everywhere at once.
+        switch (Hotkeys.ActionFor(key.Keycode))
         {
-            case Key.Escape:
+            case GameAction.Cancel:
                 _pending = PendingOrder.None;
                 _placeDefId = -1;
                 _selection.Clear();
@@ -230,40 +232,46 @@ public partial class InputController : Node2D
                 break;
 
             // A-move and patrol arm a pending order; the next left click places it.
-            case Key.Q: _pending = PendingOrder.AttackMove; Hud?.Flash("Attack-move: pick a target point"); break;
-            case Key.P: _pending = PendingOrder.Patrol; Hud?.Flash("Patrol: pick a point"); break;
+            case GameAction.AttackMove:
+                _pending = PendingOrder.AttackMove;
+                Hud?.Flash("Attack-move: pick a target point");
+                break;
+            case GameAction.Patrol:
+                _pending = PendingOrder.Patrol;
+                Hud?.Flash("Patrol: pick a point");
+                break;
 
-            case Key.H:
+            case GameAction.StanceStandGround:
                 if (units.Length > 0) Runner.Queue(new SetStanceCommand { Units = units, Stance = Stance.StandGround });
                 break;
-            case Key.J:
+            case GameAction.StanceAggressive:
                 if (units.Length > 0) Runner.Queue(new SetStanceCommand { Units = units, Stance = Stance.Aggressive });
                 break;
-            case Key.K:
+            case GameAction.StanceDefensive:
                 if (units.Length > 0) Runner.Queue(new SetStanceCommand { Units = units, Stance = Stance.Defensive });
                 break;
-            case Key.N:
+            case GameAction.Stop:
                 if (units.Length > 0) Runner.Queue(new StopCommand { Units = units });
                 break;
-            case Key.G:
+            case GameAction.DigIn:
                 if (units.Length > 0) Runner.Queue(new DigInCommand { Units = units, DigIn = true });
                 break;
-            case Key.U:
+            case GameAction.Ungarrison:
                 if (units.Length > 0) Runner.Queue(new UngarrisonCommand { Units = units });
                 break;
-            case Key.C:
+            case GameAction.WhistleCharge:
                 if (units.Length > 0)
                     Runner.Queue(new AbilityCommand { Units = units, Ability = AbilityId.WhistleCharge });
                 break;
-            case Key.Delete:
+            case GameAction.Delete:
                 if (units.Length > 0) Runner.Queue(new DeleteCommand { Units = units });
                 break;
 
-            case Key.Space:
+            case GameAction.CenterOnSelection:
                 CenterOnSelection();
                 break;
 
-            case Key.Period:
+            case GameAction.IdleWorker:
                 CycleIdleWorker();
                 break;
 

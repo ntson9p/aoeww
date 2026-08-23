@@ -56,8 +56,30 @@ public static class Locale
         Merge(Path.Combine(dir, language + ".json"));
     }
 
+    /// <summary>Loads only when the language actually changed. Scene changes call this a lot.</summary>
+    public static void EnsureLoaded(string language)
+    {
+        if (_language == language && Strings.Count > 0) return;
+        Load(language);
+    }
+
     /// <summary>Adds a scenario's own strings (an imported .ewscn drops one beside the file).</summary>
     public static void MergeFile(string path) => Merge(path);
+
+    /// <summary>
+    /// Merges the strings that belong to one scenario, from beside the shipped mission and from
+    /// the player's own scenario folder. A shared mission carries its own text, and it has to
+    /// read as text rather than as bracketed key numbers.
+    /// </summary>
+    public static void MergeScenario(string scenarioId)
+    {
+        if (scenarioId.Length == 0) return;
+
+        string? root = ContentLoader.FindDataDirectory();
+        if (root != null) Merge(Path.Combine(root, "scenarios", scenarioId + ".locale.json"));
+
+        Merge(Path.Combine(ScenarioFiles.ScenarioDirectory(), ScenarioFiles.Sanitize(scenarioId) + ".locale.json"));
+    }
 
     public static string Text(string key)
     {
@@ -70,7 +92,10 @@ public static class Locale
     public static string Text(int key) => Text(key.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     /// <summary>Text for a key that may legitimately be absent (an optional subtitle, say).</summary>
-    public static bool TryText(string key, out string value) => Strings.TryGetValue(key, out value!);
+    public static bool TryText(string key, out string value)
+    {
+        return Strings.TryGetValue(key, out value);
+    }
 
     // ------------------------------------------------------------------ loading ---
 

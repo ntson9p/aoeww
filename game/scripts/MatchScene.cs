@@ -50,7 +50,11 @@ public partial class MatchScene : Node2D
         AddChild(_runner);
         _runner.Initialize(data, config, localPlayer, scenario);
 
+        GameSettings.ApplyOnce(GetTree());
+
         _camera = new CameraController { Name = "Camera" };
+        _camera.EdgePanEnabled = Profile.Current.EdgePan;
+        _camera.PanSpeed = 900f * Mathf.Clamp(Profile.Current.ScrollSpeed, 20, 300) / 100f;
         AddChild(_camera);
         _camera.SetMapSize(config.MapWidth, config.MapHeight);
 
@@ -76,9 +80,14 @@ public partial class MatchScene : Node2D
         _audio = new AudioDirector { Name = "Audio", Runner = _runner, Camera = _camera, Minimap = _minimap };
         AddChild(_audio);
 
+        if (scenario != null)
+        {
+            Locale.EnsureLoaded(Profile.Current.Language);
+            Locale.MergeScenario(scenario.Id);
+        }
+
         if (CampaignFlow.InCampaign)
         {
-            Locale.Load(Profile.Current.Language);
             _mission = new MissionOverlay { Name = "Mission" };
             AddChild(_mission);
         }
@@ -202,11 +211,13 @@ public partial class MatchScene : Node2D
         InputEventKey key = @event as InputEventKey;
         if (key == null || !key.Pressed || key.Echo) return;
 
-        if (key.Keycode == Key.F10)
+        GameAction action = Hotkeys.ActionFor(key.Keycode);
+
+        if (action == GameAction.Pause)
         {
             _runner.TogglePause();
         }
-        else if (key.Keycode == Key.F5)
+        else if (action == GameAction.QuickSave)
         {
             string path = "user://quicksave.ews";
             _runner.SaveTo(path);
@@ -220,7 +231,7 @@ public partial class MatchScene : Node2D
             CampaignFlow.PendingBriefingKey = "";
             GetTree().ChangeSceneToFile("res://scenes/Campaign.tscn");
         }
-        else if (key.Keycode == Key.F1 || (key.Keycode == Key.Escape && ReturnToEditor))
+        else if (action == GameAction.Menu || (key.Keycode == Key.Escape && ReturnToEditor))
         {
             // A playtest is a throwaway sim; the document it came from is what survives.
             bool toEditor = ReturnToEditor;

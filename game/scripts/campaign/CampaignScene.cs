@@ -27,7 +27,7 @@ public partial class CampaignScene : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
 
         _data = ContentLoader.Load(out string error);
-        Locale.Load(Profile.Current.Language);
+        Locale.EnsureLoaded(Profile.Current.Language);
 
         VBoxContainer root = new VBoxContainer();
         root.Position = new Vector2(60, 40);

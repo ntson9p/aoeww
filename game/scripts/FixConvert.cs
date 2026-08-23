@@ -55,10 +55,67 @@ public static class FixConvert
         new Color(0.75f, 0.75f, 0.78f),   // grey
     };
 
+    /// <summary>
+    /// Deuteranopia/protanopia palette: red-green pairs are replaced by a blue-orange axis plus
+    /// lightness separation, because in a fight the ONLY thing that must never be ambiguous is
+    /// whose unit that is.
+    /// </summary>
+    private static readonly Color[] DeuteranopiaColors =
+    {
+        new Color(0.20f, 0.45f, 0.85f),   // blue
+        new Color(0.95f, 0.55f, 0.10f),   // orange
+        new Color(0.98f, 0.92f, 0.35f),   // pale yellow
+        new Color(0.35f, 0.20f, 0.60f),   // indigo
+        new Color(0.55f, 0.80f, 0.95f),   // light blue
+        new Color(0.60f, 0.30f, 0.10f),   // brown
+        new Color(0.92f, 0.92f, 0.96f),   // near white
+        new Color(0.30f, 0.32f, 0.36f),   // charcoal
+    };
+
+    /// <summary>Tritanopia palette: separates on the red-green axis and on lightness instead.</summary>
+    private static readonly Color[] TritanopiaColors =
+    {
+        new Color(0.85f, 0.20f, 0.25f),   // red
+        new Color(0.20f, 0.60f, 0.35f),   // green
+        new Color(0.95f, 0.60f, 0.70f),   // pink
+        new Color(0.15f, 0.35f, 0.30f),   // dark teal
+        new Color(0.98f, 0.90f, 0.85f),   // cream
+        new Color(0.55f, 0.15f, 0.45f),   // magenta
+        new Color(0.70f, 0.85f, 0.55f),   // pale green
+        new Color(0.28f, 0.28f, 0.30f),   // charcoal
+    };
+
+    /// <summary>Maximum-contrast palette for low vision: every entry is far apart in lightness.</summary>
+    private static readonly Color[] HighContrastColors =
+    {
+        new Color(0.15f, 0.35f, 1.00f),
+        new Color(1.00f, 0.15f, 0.15f),
+        new Color(0.10f, 0.90f, 0.25f),
+        new Color(1.00f, 0.95f, 0.10f),
+        new Color(0.75f, 0.20f, 1.00f),
+        new Color(0.10f, 0.95f, 0.95f),
+        new Color(1.00f, 0.55f, 0.00f),
+        new Color(1.00f, 1.00f, 1.00f),
+    };
+
+    private static readonly Color[][] Palettes =
+    {
+        PlayerColors, DeuteranopiaColors, TritanopiaColors, HighContrastColors,
+    };
+
+    public static readonly string[] PaletteNames =
+    {
+        "Default", "Deuteranopia / protanopia", "Tritanopia", "High contrast",
+    };
+
+    /// <summary>Selected palette index (M11-T4). Presentation-only: the sim has no colours.</summary>
+    public static int Palette;
+
     public static Color ColorFor(int playerIndex)
     {
-        if (playerIndex < 0 || playerIndex >= PlayerColors.Length) return new Color(0.55f, 0.55f, 0.55f);
-        return PlayerColors[playerIndex];
+        Color[] palette = Palettes[Palette >= 0 && Palette < Palettes.Length ? Palette : 0];
+        if (playerIndex < 0 || playerIndex >= palette.Length) return new Color(0.55f, 0.55f, 0.55f);
+        return palette[playerIndex];
     }
 
     /// <summary>

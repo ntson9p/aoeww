@@ -1,0 +1,29 @@
+{
+  "_comment": [
+    "The shipped default layout (plan M11-T4). Key names are Godot Key enum names.",
+    "Hotkeys are DATA so a new layout is a file, not a code change: the AoE2:DE-style grid",
+    "layout beside this one is exactly the same file with different keys.",
+    "Anything this file omits keeps the built-in default in Hotkeys.cs, so a partial layout is",
+    "a valid layout."
+  ],
+  "id": "default",
+  "nameKey": "hotkeys.default.name",
+  "bindings": {
+    "Cancel": "Escape",
+    "AttackMove": "Q",
+    "Patrol": "P",
+    "StanceStandGround": "H",
+    "StanceAggressive": "J",
+    "StanceDefensive": "K",
+    "Stop": "N",
+    "DigIn": "G",
+    "Ungarrison": "U",
+    "WhistleCharge": "C",
+    "Delete": "Delete",
+    "CenterOnSelection": "Space",
+    "IdleWorker": "Period",
+    "Pause": "F10",
+    "QuickSave": "F5",
+    "Menu": "F1"
+  }
+}

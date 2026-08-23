@@ -14,6 +14,9 @@ public partial class Boot : Node2D
     {
         GD.Print($"SimCore {SimInfo.Version} (state v{SimInfo.StateVersion})");
 
+        // Language, hotkeys, palette, volumes and UI scale, before the first screen is drawn.
+        GameSettings.ApplyOnce(GetTree());
+
         string next = "res://scenes/MainMenu.tscn";
         if (ResourceLoader.Exists(next))
         {
