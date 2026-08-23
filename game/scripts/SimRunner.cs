@@ -116,6 +116,37 @@ public partial class SimRunner : Node
 
     public void SetSpeed(float speed) => Speed = Mathf.Clamp(speed, 0.5f, 3.0f);
 
+    /// <summary>
+    /// Resumes from a save (M2-T8 presentation half, and the mid-mission saves M10-T2 needs).
+    /// The save carries its own MatchConfig, so nothing about the match has to be reconstructed
+    /// from the menu — which is exactly why loading a save cannot silently start a DIFFERENT
+    /// match from the one that was saved.
+    /// </summary>
+    public bool LoadFrom(GameData data, string path, int localPlayer, out string error)
+    {
+        error = "";
+
+        byte[] bytes;
+        using (Godot.FileAccess file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read))
+        {
+            if (file == null) { error = "could not open " + path; return false; }
+            bytes = file.GetBuffer((long)file.GetLength());
+        }
+
+        SimLoadResult loaded;
+        using (System.IO.MemoryStream ms = new System.IO.MemoryStream(bytes)) loaded = Sim.Load(data, ms);
+        if (!loaded.Ok) { error = loaded.Error; return false; }
+
+        Data = data;
+        LocalPlayer = localPlayer;
+        Sim = loaded.Sim!;
+        _accumulator = 0;
+        _localCommands.Clear();
+        _front.CaptureFrom(Sim, Data, LocalPlayer, null);
+        _back.CaptureFrom(Sim, Data, LocalPlayer, null);
+        return true;
+    }
+
     public void SaveTo(string path)
     {
         using (Godot.FileAccess file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Write))

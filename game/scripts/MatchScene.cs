@@ -19,6 +19,9 @@ public partial class MatchScene : Node2D
     /// <summary>Playtest came from the editor: Esc and F1 go back to the document, not the menu.</summary>
     public static bool ReturnToEditor;
 
+    /// <summary>Set to resume a saved match instead of starting a new one; cleared once used.</summary>
+    public static string? PendingSavePath;
+
     private SimRunner _runner = null!;
     private CameraController _camera = null!;
     private WorldRenderer _world = null!;
@@ -44,11 +47,31 @@ public partial class MatchScene : Node2D
 
         ScenarioDoc? scenario = PendingScenario;
         MatchConfig config = scenario != null ? scenario.Config : PendingSetup.BuildConfig(data);
+        // A save carries its own config; the one above is only the fallback for a new match.
+
         int localPlayer = scenario != null ? 0 : PendingSetup.LocalPlayer;
 
         _runner = new SimRunner { Name = "SimRunner" };
         AddChild(_runner);
-        _runner.Initialize(data, config, localPlayer, scenario);
+
+        string? savePath = PendingSavePath;
+        PendingSavePath = null;
+
+        if (savePath != null)
+        {
+            string loadError;
+            if (!_runner.LoadFrom(data, savePath, localPlayer, out loadError))
+            {
+                ShowFatal("Could not load " + savePath + ":
+" + loadError);
+                return;
+            }
+            config = _runner.Sim.State.Config;
+        }
+        else
+        {
+            _runner.Initialize(data, config, localPlayer, scenario);
+        }
 
         GameSettings.ApplyOnce(GetTree());
 

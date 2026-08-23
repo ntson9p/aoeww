@@ -135,6 +135,22 @@ public partial class MainMenu : Control
         };
         root.AddChild(editor);
 
+        if (Godot.FileAccess.FileExists("user://quicksave.ews"))
+        {
+            Button resume = new Button { Text = "Resume quicksave" };
+            resume.CustomMinimumSize = new Vector2(220, 32);
+            resume.TooltipText = "Continues user://quicksave.ews. The save carries its own match setup.";
+            resume.Pressed += () =>
+            {
+                MatchScene.PendingScenario = null;
+                MatchScene.ReturnToEditor = false;
+                MatchScene.PendingSavePath = "user://quicksave.ews";
+                CampaignFlow.Clear();
+                GetTree().ChangeSceneToFile("res://scenes/Match.tscn");
+            };
+            root.AddChild(resume);
+        }
+
         Button attract = new Button { Text = "Attract mode (AI vs AI)" };
         attract.CustomMinimumSize = new Vector2(320, 32);
         attract.TooltipText = "M11-T3: the presentation soak. Four AI players, camera on the fighting, any key exits.";
