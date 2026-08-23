@@ -1,0 +1,170 @@
+{
+  "_comment": [
+    "Verdun 4 — Fleury, June 1916 (DESIGN 12, plan M10-T3).",
+    "Archetype: assault. Three defences in a row would make the campaign one note, and Fleury",
+    "changed hands sixteen times, so the mission where the player attacks belongs here.",
+    "The gimmick is gas, and it is the shipped gas: the German battery has Gas Shells, and the",
+    "player is granted Gas Masks for taking the first objective. The content toggle (DESIGN 8.5)",
+    "renames and de-emphasises it without changing a single trigger - the mission does not know",
+    "which mode it is being played in, which is the whole point of doing it in presentation.",
+    "Locale range 2300-2399."
+  ],
+
+  "id": "verdun_04_fleury",
+  "map": { "width": 112, "height": 112, "seed": 19160623 },
+  "startingPhase": 3,
+  "startingStock": { "food": 300, "wood": 300, "steel": 300, "fuel": 60 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 44, "minY": 46, "maxX": 68, "maxY": 62 },
+    { "id": 2, "minX": 40, "minY": 18, "maxX": 72, "maxY": 36 },
+    { "id": 3, "minX": 36, "minY": 78, "maxX": 72, "maxY": 100 }
+  ],
+
+  "entities": [
+    { "def": "hq",       "player": 0, "tile": [50, 92], "tag": 30 },
+    { "def": "barracks", "player": 0, "tile": [58, 92] },
+    { "def": "billets",  "player": 0, "tile": [62, 92] },
+    { "def": "artillery_park", "player": 0, "tile": [44, 94] },
+    { "def": "aid_station",    "player": 0, "tile": [54, 96] },
+
+    { "def": "laborer", "player": 0, "tile": [48, 88], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [49, 89], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [50, 88], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [51, 89], "tag": 31 },
+
+    { "def": "line_infantry_3", "player": 0, "tile": [46, 84], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [48, 84], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [50, 84], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [52, 84], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [54, 84], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [56, 84], "tag": 10 },
+    { "def": "grenadier", "player": 0, "tile": [47, 86], "tag": 14 },
+    { "def": "grenadier", "player": 0, "tile": [51, 86], "tag": 14 },
+    { "def": "grenadier", "player": 0, "tile": [55, 86], "tag": 14 },
+    { "def": "field_gun_75", "player": 0, "tile": [44, 90], "tag": 15 },
+    { "def": "field_gun_75", "player": 0, "tile": [46, 90], "tag": 15 },
+    { "def": "medic",   "player": 0, "tile": [53, 88], "tag": 11 },
+    { "def": "officer", "player": 0, "tile": [51, 87], "tag": 11 },
+
+    { "def": "berry_bush", "player": 0, "tile": [40, 100] },
+    { "def": "berry_bush", "player": 0, "tile": [41, 100] },
+    { "def": "berry_bush", "player": 0, "tile": [42, 100] },
+    { "def": "tree", "player": 0, "tile": [66, 96] },
+    { "def": "tree", "player": 0, "tile": [67, 96] },
+    { "def": "tree", "player": 0, "tile": [68, 96] },
+    { "def": "tree", "player": 0, "tile": [66, 97] },
+    { "def": "tree", "player": 0, "tile": [67, 97] },
+    { "def": "tree", "player": 0, "tile": [68, 97] },
+    { "def": "ore_field", "player": 0, "tile": [62, 100] },
+    { "def": "ore_field", "player": 0, "tile": [63, 100] },
+
+    { "def": "trench",     "player": 1, "tile": [48, 56] },
+    { "def": "trench",     "player": 1, "tile": [52, 56] },
+    { "def": "trench",     "player": 1, "tile": [56, 56] },
+    { "def": "trench",     "player": 1, "tile": [60, 56] },
+    { "def": "barbed_wire","player": 1, "tile": [50, 59] },
+    { "def": "barbed_wire","player": 1, "tile": [54, 59] },
+    { "def": "barbed_wire","player": 1, "tile": [58, 59] },
+    { "def": "mg_pillbox", "player": 1, "tile": [54, 52] },
+    { "def": "line_infantry_2", "player": 1, "tile": [49, 57], "tag": 20 },
+    { "def": "line_infantry_2", "player": 1, "tile": [53, 57], "tag": 20 },
+    { "def": "line_infantry_2", "player": 1, "tile": [57, 57], "tag": 20 },
+    { "def": "line_infantry_2", "player": 1, "tile": [61, 57], "tag": 20 },
+    { "def": "mg_team",         "player": 1, "tile": [51, 54], "facing4": 1, "tag": 20 },
+    { "def": "mg_team",         "player": 1, "tile": [59, 54], "facing4": 1, "tag": 20 },
+
+    { "def": "artillery_park", "player": 1, "tile": [54, 22] },
+    { "def": "heavy_howitzer", "player": 1, "tile": [50, 26], "tag": 22 },
+    { "def": "heavy_howitzer", "player": 1, "tile": [58, 26], "tag": 22 },
+    { "def": "line_infantry_2", "player": 1, "tile": [54, 30], "tag": 21 },
+    { "def": "line_infantry_2", "player": 1, "tile": [58, 30], "tag": 21 }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "_": "The German battery has gas shells from the first tick. The player does not have masks.",
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2301, "b": 520 },
+        { "kind": "CameraPanTo", "point": [52, 84] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 2302 },
+        { "kind": "GrantTech", "a": 1, "b": "gas_shells" },
+        { "kind": "SetAiMode", "a": 1, "b": 2 }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "Taking the village line buys the masks. Reward as CAPABILITY, not as a stat bump.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 1, "b": 0, "c": -1, "d": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 2303, "b": 500 },
+        { "kind": "GrantTech", "a": 0, "b": "gas_masks" },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 2304 },
+        { "kind": "RevealArea", "a": 0, "b": 14, "point": [54, 26] },
+        { "kind": "EnableTrigger", "a": 5 }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": true,
+      "_": "The counterattack the village always got. Every 800 ticks while the battery lives.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 800 },
+        { "kind": "TriggerFired", "a": 2 },
+        { "kind": "UnitAlive", "a": 22 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_2", "b": 1, "c": 3, "d": 21, "point": [54, 34] },
+        { "kind": "IssueAttackMove", "a": 21, "point": [54, 56] }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "_": "General and above: stormtroops, and they go for the guns rather than the line.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 1300 },
+        { "kind": "TriggerFired", "a": 2 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "stormtrooper", "b": 1, "c": 2, "d": 21, "point": [40, 34] },
+        { "kind": "IssueAttackMove", "a": 21, "point": [45, 90] }
+      ]
+    },
+    {
+      "id": 5, "enabled": false, "loop": false,
+      "_": "Silencing the battery is the mission. Enabled only once the village is taken, so the",
+      "_2": "player cannot skip past the line and end it from the flank in the first two minutes.",
+      "conditions": [ { "kind": "UnitsDead", "a": 22 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 2305, "b": 560 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 6, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2306, "b": 460 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "_": "First gas on the assault companies: the line that teaches what the meter means.",
+      "conditions": [ { "kind": "Timer", "a": 1200 } ],
+      "effects": [ { "kind": "DisplayText", "a": 2307, "b": 460 } ]
+    }
+  ]
+}

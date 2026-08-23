@@ -1,0 +1,148 @@
+{
+  "_comment": [
+    "Verdun 2 — the Voie Sacree, March 1916 (DESIGN 12, plan M10-T3).",
+    "Archetype: escort and logistics. Deliberately not another defence: the road is what kept",
+    "Verdun alive, and a campaign about a siege has to make the player feel the supply line once.",
+    "The gimmick uses shipped mechanics only: a German observation balloon spots for the guns,",
+    "and killing it stops the shelling. Nothing here is a special case in the engine.",
+    "Locale range 2100-2199."
+  ],
+
+  "id": "verdun_02_voie_sacree",
+  "map": { "width": 128, "height": 96, "seed": 19160305 },
+  "startingPhase": 3,
+  "startingStock": { "food": 0, "wood": 0, "steel": 0, "fuel": 0 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 4,   "minY": 40, "maxX": 22,  "maxY": 58 },
+    { "id": 2, "minX": 106, "minY": 38, "maxX": 124, "maxY": 58 },
+    { "id": 3, "minX": 52,  "minY": 34, "maxX": 76,  "maxY": 62 },
+    { "id": 4, "minX": 78,  "minY": 8,  "maxX": 98,  "maxY": 26 }
+  ],
+
+  "entities": [
+    { "def": "supply_truck", "player": 0, "tile": [8, 46], "tag": 40 },
+    { "def": "supply_truck", "player": 0, "tile": [8, 48], "tag": 40 },
+    { "def": "supply_truck", "player": 0, "tile": [8, 50], "tag": 40 },
+    { "def": "supply_truck", "player": 0, "tile": [10, 47], "tag": 40 },
+    { "def": "supply_truck", "player": 0, "tile": [10, 49], "tag": 40 },
+
+    { "def": "cavalry_scout",   "player": 0, "tile": [14, 44], "tag": 11 },
+    { "def": "cavalry_scout",   "player": 0, "tile": [14, 52], "tag": 11 },
+    { "def": "armored_car",     "player": 0, "tile": [13, 48], "tag": 12 },
+    { "def": "line_infantry_2", "player": 0, "tile": [12, 45], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [12, 47], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [12, 49], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [12, 51], "tag": 10 },
+    { "def": "mg_team",         "player": 0, "tile": [15, 48], "tag": 12 },
+    { "def": "officer",         "player": 0, "tile": [16, 48], "tag": 11 },
+
+    { "def": "fort",       "player": 0, "tile": [114, 46], "tag": 30 },
+    { "def": "mg_pillbox", "player": 0, "tile": [110, 42] },
+
+    { "def": "observation_balloon", "player": 1, "tile": [88, 16], "tag": 21 },
+    { "def": "field_gun",           "player": 1, "tile": [84, 20], "tag": 22 },
+    { "def": "field_gun",           "player": 1, "tile": [92, 20], "tag": 22 },
+    { "def": "line_infantry_2",     "player": 1, "tile": [86, 24] },
+    { "def": "line_infantry_2",     "player": 1, "tile": [90, 24] },
+    { "def": "mg_team",             "player": 1, "tile": [88, 26] },
+
+    { "def": "line_infantry_2", "player": 1, "tile": [60, 30], "tag": 23 },
+    { "def": "line_infantry_2", "player": 1, "tile": [64, 30], "tag": 23 },
+    { "def": "mg_team",         "player": 1, "tile": [62, 32], "tag": 23, "facing4": 1 }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2101, "b": 500 },
+        { "kind": "CameraPanTo", "point": [12, 48] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 2102 },
+        { "kind": "SetAiMode", "a": 1, "b": 2 }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "The ambush at the halfway point. Edge-triggered on the convoy, not on a timer, so it",
+      "_2": "happens where the player is rather than where the script assumed they would be.",
+      "conditions": [ { "kind": "UnitEnteredArea", "a": 40, "b": 3 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2103, "b": 420 },
+        { "kind": "IssueAttackMove", "a": 23, "point": [64, 48] },
+        { "kind": "SpawnUnits", "a": "line_infantry_2", "b": 1, "c": 3, "d": 23, "point": [66, 28] },
+        { "kind": "IssueAttackMove", "a": 23, "point": [64, 48] }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "_": "The balloon is spotting for the guns. Say so once, and reveal it, so the counterplay",
+      "_2": "is legible rather than something the player has to guess.",
+      "conditions": [ { "kind": "UnitEnteredArea", "a": 40, "b": 3 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2104, "b": 460 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 2105 },
+        { "kind": "RevealArea", "a": 0, "b": 12, "point": [88, 16] },
+        { "kind": "EnableTrigger", "a": 4 }
+      ]
+    },
+    {
+      "id": 4, "enabled": false, "loop": true,
+      "_": "While the balloon lives, the guns keep finding the road: a shelling party every 900 ticks.",
+      "conditions": [ { "kind": "TickInterval", "a": 900 }, { "kind": "UnitAlive", "a": 21 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "mortar_team", "b": 1, "c": 1, "d": 24, "point": [80, 34] },
+        { "kind": "IssueAttackMove", "a": 24, "point": [70, 48] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 21 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 2106, "b": 460 },
+        { "kind": "DisableTrigger", "a": 4 }
+      ]
+    },
+    {
+      "id": 6, "enabled": true, "loop": false,
+      "_": "Two of the five lorries is the bar. The road ran on what got through, not on what set out.",
+      "conditions": [ { "kind": "EscortArrived", "a": 40, "b": 2, "c": 2 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 2107, "b": 540 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 40 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 1 },
+        { "kind": "DisplayText", "a": 2108, "b": 460 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "Marshal and above: the raiders are waiting further back as well, so the road is never safe.",
+      "conditions": [
+        { "kind": "UnitEnteredArea", "a": 40, "b": 2 },
+        { "kind": "Difficulty", "a": 1, "b": 4 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "stormtrooper", "b": 1, "c": 3, "d": 23, "point": [104, 30] },
+        { "kind": "IssueAttackMove", "a": 23, "point": [112, 46] }
+      ]
+    }
+  ]
+}

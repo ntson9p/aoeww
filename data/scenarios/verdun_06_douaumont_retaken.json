@@ -1,0 +1,200 @@
+{
+  "_comment": [
+    "Verdun 6 — retaking Fort Douaumont, 24 October 1916 (DESIGN 12, plan M10-T3).",
+    "Archetype: combined-arms assault, and the campaign ends on the ground it opened by losing.",
+    "The creeping barrage is the shipped artillery, not a scripted effect: three phase lines,",
+    "each opened by a trigger when the player's infantry are actually up with the guns. Advance",
+    "with the barrage and the wire and the pillboxes are already broken; run ahead of it and they",
+    "are not. The mission never damages anything itself.",
+    "Locale range 2500-2599."
+  ],
+
+  "id": "verdun_06_douaumont_retaken",
+  "map": { "width": 112, "height": 112, "seed": 19161024 },
+  "startingPhase": 4,
+  "startingStock": { "food": 400, "wood": 400, "steel": 400, "fuel": 200 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 36, "minY": 62, "maxX": 76, "maxY": 76 },
+    { "id": 2, "minX": 36, "minY": 42, "maxX": 76, "maxY": 58 },
+    { "id": 3, "minX": 42, "minY": 16, "maxX": 70, "maxY": 34 },
+    { "id": 4, "minX": 30, "minY": 84, "maxX": 76, "maxY": 104 }
+  ],
+
+  "entities": [
+    { "def": "hq",             "player": 0, "tile": [48, 96], "tag": 30 },
+    { "def": "barracks",       "player": 0, "tile": [56, 96] },
+    { "def": "billets",        "player": 0, "tile": [60, 96] },
+    { "def": "artillery_park", "player": 0, "tile": [40, 98] },
+    { "def": "aid_station",    "player": 0, "tile": [52, 100] },
+    { "def": "motor_pool",     "player": 0, "tile": [64, 98] },
+
+    { "def": "laborer", "player": 0, "tile": [46, 92], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [47, 93], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [48, 92], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [49, 93], "tag": 31 },
+
+    { "def": "heavy_howitzer", "player": 0, "tile": [40, 94], "tag": 15 },
+    { "def": "heavy_howitzer", "player": 0, "tile": [43, 94], "tag": 15 },
+    { "def": "field_gun_75",   "player": 0, "tile": [37, 94], "tag": 15 },
+
+    { "def": "line_infantry_4", "player": 0, "tile": [44, 86], "tag": 10 },
+    { "def": "line_infantry_4", "player": 0, "tile": [46, 86], "tag": 10 },
+    { "def": "line_infantry_4", "player": 0, "tile": [48, 86], "tag": 10 },
+    { "def": "line_infantry_4", "player": 0, "tile": [50, 86], "tag": 10 },
+    { "def": "line_infantry_4", "player": 0, "tile": [52, 86], "tag": 10 },
+    { "def": "line_infantry_4", "player": 0, "tile": [54, 86], "tag": 10 },
+    { "def": "grenadier",   "player": 0, "tile": [45, 88], "tag": 14 },
+    { "def": "grenadier",   "player": 0, "tile": [49, 88], "tag": 14 },
+    { "def": "grenadier",   "player": 0, "tile": [53, 88], "tag": 14 },
+    { "def": "medium_tank", "player": 0, "tile": [58, 88], "tag": 16 },
+    { "def": "medium_tank", "player": 0, "tile": [61, 88], "tag": 16 },
+    { "def": "engineer",    "player": 0, "tile": [42, 90], "tag": 32 },
+    { "def": "engineer",    "player": 0, "tile": [56, 90], "tag": 32 },
+    { "def": "officer",     "player": 0, "tile": [50, 90], "tag": 11 },
+    { "def": "medic",       "player": 0, "tile": [52, 90], "tag": 11 },
+
+    { "def": "berry_bush", "player": 0, "tile": [34, 102] },
+    { "def": "berry_bush", "player": 0, "tile": [35, 102] },
+    { "def": "berry_bush", "player": 0, "tile": [36, 102] },
+    { "def": "tree", "player": 0, "tile": [70, 100] },
+    { "def": "tree", "player": 0, "tile": [71, 100] },
+    { "def": "tree", "player": 0, "tile": [72, 100] },
+    { "def": "tree", "player": 0, "tile": [70, 101] },
+    { "def": "tree", "player": 0, "tile": [71, 101] },
+    { "def": "tree", "player": 0, "tile": [72, 101] },
+    { "def": "ore_field", "player": 0, "tile": [66, 102] },
+    { "def": "ore_field", "player": 0, "tile": [67, 102] },
+
+    { "def": "barbed_wire", "player": 1, "tile": [42, 70] },
+    { "def": "barbed_wire", "player": 1, "tile": [48, 70] },
+    { "def": "barbed_wire", "player": 1, "tile": [54, 70] },
+    { "def": "barbed_wire", "player": 1, "tile": [60, 70] },
+    { "def": "trench",      "player": 1, "tile": [44, 66] },
+    { "def": "trench",      "player": 1, "tile": [50, 66] },
+    { "def": "trench",      "player": 1, "tile": [56, 66] },
+    { "def": "mg_pillbox",  "player": 1, "tile": [47, 63] },
+    { "def": "mg_pillbox",  "player": 1, "tile": [58, 63] },
+    { "def": "line_infantry_3", "player": 1, "tile": [45, 67], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [51, 67], "tag": 20 },
+    { "def": "line_infantry_3", "player": 1, "tile": [57, 67], "tag": 20 },
+    { "def": "mg_team",         "player": 1, "tile": [53, 64], "facing4": 1, "tag": 20 },
+
+    { "def": "trench",     "player": 1, "tile": [46, 48] },
+    { "def": "trench",     "player": 1, "tile": [54, 48] },
+    { "def": "mg_pillbox", "player": 1, "tile": [50, 45] },
+    { "def": "at_team",    "player": 1, "tile": [58, 46], "tag": 21 },
+    { "def": "line_infantry_3", "player": 1, "tile": [47, 49], "tag": 21 },
+    { "def": "line_infantry_3", "player": 1, "tile": [55, 49], "tag": 21 },
+
+    { "def": "fort",       "player": 1, "tile": [54, 24], "tag": 23 },
+    { "def": "mg_pillbox", "player": 1, "tile": [46, 28] },
+    { "def": "mg_pillbox", "player": 1, "tile": [64, 28] },
+    { "def": "field_gun",  "player": 1, "tile": [50, 18], "tag": 22 },
+    { "def": "field_gun",  "player": 1, "tile": [62, 18], "tag": 22 },
+    { "def": "line_infantry_3", "player": 1, "tile": [52, 30], "tag": 24 },
+    { "def": "line_infantry_3", "player": 1, "tile": [58, 30], "tag": 24 },
+    { "def": "mg_team",         "player": 1, "tile": [55, 32], "facing4": 1, "tag": 24 }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2501, "b": 560 },
+        { "kind": "CameraPanTo", "point": [50, 86] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 2502 },
+        { "kind": "SetAiMode", "a": 1, "b": 2 },
+        { "kind": "GrantTech", "a": 0, "b": "gas_masks" },
+        { "kind": "GrantTech", "a": 0, "b": "fire_direction" }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "Phase line one taken. The barrage lifts to the second line, which is what the reveal",
+      "_2": "and the reinforcement represent: the guns are now ranging further on.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 1, "b": 0, "c": -1, "d": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 2503, "b": 500 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 2504 },
+        { "kind": "RevealArea", "a": 0, "b": 12, "point": [56, 50] },
+        { "kind": "SpawnUnits", "a": "line_infantry_4", "b": 0, "c": 3, "d": 10, "point": [50, 84] }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "_": "Phase line two. The fort is revealed only now, so the assault reads as a sequence",
+      "_2": "rather than as one long walk toward a thing that was always visible.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 2, "b": 0, "c": -1, "d": 3 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 2505, "b": 520 },
+        { "kind": "ObjectiveAdd", "a": 3, "b": 2506 },
+        { "kind": "RevealArea", "a": 0, "b": 16, "point": [54, 24] },
+        { "kind": "SpawnUnits", "a": "medium_tank", "b": 0, "c": 1, "d": 16, "point": [52, 84] },
+        { "kind": "EnableTrigger", "a": 6 }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "_": "The garrison counterattacks between phase lines, so a pause is never free.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 900 },
+        { "kind": "TriggerFired", "a": 2 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_3", "b": 1, "c": 3, "d": 24, "point": [54, 34] },
+        { "kind": "IssueAttackMove", "a": 24, "point": [54, 50] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": true,
+      "_": "General and above: the guns behind the fort come forward to meet the tanks.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 1600 },
+        { "kind": "TriggerFired", "a": 3 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "at_team", "b": 1, "c": 2, "d": 24, "point": [60, 32] },
+        { "kind": "IssueAttackMove", "a": 24, "point": [56, 46] }
+      ]
+    },
+    {
+      "id": 6, "enabled": false, "loop": false,
+      "_": "The fort. Enabled at the second phase line so the campaign cannot end on a lucky rush.",
+      "conditions": [ { "kind": "UnitsDead", "a": 23 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 3 },
+        { "kind": "DisplayText", "a": 2507, "b": 700 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2508, "b": 480 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "Losing the whole assault force is a warning, NOT a defeat. The base is intact and the",
+      "_2": "win condition does not depend on these men, so ending it here would take the decision",
+      "_3": "away from a player who can still rebuild and go again - which is what October was.",
+      "conditions": [ { "kind": "UnitsDead", "a": 10 }, { "kind": "UnitsDead", "a": 14 } ],
+      "effects": [ { "kind": "DisplayText", "a": 2509, "b": 480 } ]
+    }
+  ]
+}

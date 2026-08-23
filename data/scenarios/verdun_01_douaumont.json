@@ -1,0 +1,167 @@
+{
+  "_comment": [
+    "Verdun 1 — Douaumont, 21 February 1916 (DESIGN 12, plan M10-T3).",
+    "Archetype: fighting withdrawal under bombardment. The campaign opens with the player LOSING",
+    "ground, because that is what happened and because it teaches the Verdun lesson first: this",
+    "campaign is about what a line costs, not about taking things.",
+    "The bombardment is real artillery, not scripted damage. German field guns are placed and",
+    "they shell the forward trench with the shipped weapon; the counterplay is the shipped one",
+    "too - get out of the beaten zone, or kill the guns.",
+    "Locale range 2000-2099."
+  ],
+
+  "id": "verdun_01_douaumont",
+  "map": { "width": 112, "height": 112, "seed": 19160221 },
+  "startingPhase": 3,
+  "startingStock": { "food": 0, "wood": 0, "steel": 0, "fuel": 0 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 40, "minY": 20, "maxX": 72, "maxY": 34 },
+    { "id": 2, "minX": 44, "minY": 74, "maxX": 68, "maxY": 92 },
+    { "id": 3, "minX": 36, "minY": 44, "maxX": 76, "maxY": 60 }
+  ],
+
+  "entities": [
+    { "def": "trench", "player": 0, "tile": [46, 30] },
+    { "def": "trench", "player": 0, "tile": [50, 30] },
+    { "def": "trench", "player": 0, "tile": [54, 30] },
+    { "def": "trench", "player": 0, "tile": [58, 30] },
+    { "def": "trench", "player": 0, "tile": [62, 30] },
+    { "def": "barbed_wire", "player": 0, "tile": [48, 27] },
+    { "def": "barbed_wire", "player": 0, "tile": [52, 27] },
+    { "def": "barbed_wire", "player": 0, "tile": [56, 27] },
+    { "def": "barbed_wire", "player": 0, "tile": [60, 27] },
+
+    { "def": "line_infantry_2", "player": 0, "tile": [47, 31], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [49, 31], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [51, 31], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [55, 31], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [57, 31], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [59, 31], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [61, 31], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [63, 31], "tag": 10 },
+    { "def": "mg_team", "player": 0, "tile": [52, 32], "facing4": 3, "tag": 12 },
+    { "def": "mg_team", "player": 0, "tile": [58, 32], "facing4": 3, "tag": 12 },
+    { "def": "officer", "player": 0, "tile": [55, 34], "tag": 11 },
+    { "def": "medic",   "player": 0, "tile": [57, 34], "tag": 11 },
+
+    { "def": "fort",       "player": 0, "tile": [54, 82], "tag": 30 },
+    { "def": "mg_pillbox", "player": 0, "tile": [49, 80] },
+    { "def": "mg_pillbox", "player": 0, "tile": [61, 80] },
+    { "def": "line_infantry_2", "player": 0, "tile": [53, 86], "tag": 13 },
+    { "def": "line_infantry_2", "player": 0, "tile": [56, 86], "tag": 13 },
+
+    { "def": "field_gun", "player": 1, "tile": [48, 10], "tag": 22 },
+    { "def": "field_gun", "player": 1, "tile": [56, 10], "tag": 22 },
+    { "def": "field_gun", "player": 1, "tile": [64, 10], "tag": 22 },
+    { "def": "line_infantry_2", "player": 1, "tile": [50, 16] },
+    { "def": "line_infantry_2", "player": 1, "tile": [54, 16] },
+    { "def": "line_infantry_2", "player": 1, "tile": [58, 16] },
+    { "def": "mg_team",         "player": 1, "tile": [55, 14] }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "_": "Opening. The guns start before the infantry does, which is the whole point.",
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2001, "b": 480 },
+        { "kind": "CameraPanTo", "point": [55, 31] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 2002 },
+        { "kind": "StartCountdown", "a": 1, "b": 4200, "c": 2003 },
+        { "kind": "SetAiMode", "a": 1, "b": 3 },
+        { "kind": "GrantTech", "a": 0, "b": "entrenching_tools" }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": true,
+      "_": "Infantry come forward in company waves once the guns have had their turn.",
+      "conditions": [ { "kind": "Timer", "a": 600 }, { "kind": "TickInterval", "a": 520 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_2", "b": 1, "c": 4, "d": 20, "point": [55, 18] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [55, 30] }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": true,
+      "_": "General and above: stormtroops work the flank instead of the wire.",
+      "conditions": [
+        { "kind": "TickInterval", "a": 800 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "stormtrooper", "b": 1, "c": 2, "d": 20, "point": [70, 20] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [64, 32] }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": false,
+      "_": "Silencing the batteries is optional and it changes the mission: no guns, no beaten zone.",
+      "conditions": [ { "kind": "UnitsDead", "a": 22 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2004, "b": 420 },
+        { "_": "The reward for silencing the batteries is men, not resources: there is no economy here.",
+          "kind": "SpawnUnits", "a": "line_infantry_2", "b": 0, "c": 3, "d": 10, "point": [55, 78] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": false,
+      "_": "The withdrawal order. The forward line was always going to be given up.",
+      "conditions": [ { "kind": "CountdownExpired", "a": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 2005, "b": 480 },
+        { "kind": "ObjectiveAdd", "a": 2, "b": 2006 },
+        { "kind": "DisableTrigger", "a": 2 },
+        { "kind": "DisableTrigger", "a": 3 },
+        { "kind": "EnableTrigger", "a": 6 }
+      ]
+    },
+    {
+      "id": 6, "enabled": false, "loop": false,
+      "_": "Four of the forward companies reach the fort. Fewer than four is a failure of a",
+      "_2": "different kind, and trigger 7 says so without ending the mission on it.",
+      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 2, "c": 2 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 2007, "b": 540 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "_": "The fort itself is the campaign, not this mission: lose it and there is nothing to fall back to.",
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 2 },
+        { "kind": "DisplayText", "a": 2008, "b": 420 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "The whole forward force gone before the order is the other way to lose.",
+      "conditions": [ { "kind": "UnitsDead", "a": 10 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 1 },
+        { "kind": "DisplayText", "a": 2009, "b": 420 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 9, "enabled": true, "loop": false,
+      "_": "First shells land: names the mechanic rather than the history.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 1, "b": 1, "c": -1, "d": 1 } ],
+      "effects": [ { "kind": "DisplayText", "a": 2010, "b": 420 } ]
+    }
+  ]
+}

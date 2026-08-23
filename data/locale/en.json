@@ -3,7 +3,7 @@
     "Locale keys, never raw strings, in every player-facing effect (M9 pitfall 4).",
     "Numeric ids are what the sim carries; this file maps them to text for the local client.",
     "Tone rules (DESIGN 15): letters home, not triumphalism. Casualties acknowledged on both sides.",
-    "Numbering: 1000s = tutorial mission 1, 1100s = mission 2, 1200s = mission 3, 1300s = mission 4."
+    "Numbering: 1000s tutorial (one range per mission), 2000s Verdun, 3000s Kaiserschlacht."
   ],
   "language": "en",
   "strings": {
@@ -45,6 +45,97 @@
     "1308": "A field gun is ranging the line. A trench is cover, not a wall: keep the guns moving.",
     "1309": "We reached the crossroads at first light. Both sides had left men in the mud between, and both sides went back for them.",
     "1310": "The headquarters is gone. The salient closed behind us.",
+
+    "2001": "21st February. The bombardment began before light and did not stop. Somebody counted the first hour and then gave up counting.",
+    "2002": "Hold the forward trench until the withdrawal order.",
+    "2003": "Withdrawal order in",
+    "2004": "The batteries are quiet. It is the first quiet in nine hours and nobody trusts it.",
+    "2005": "The order came at dusk: thin out, take the wounded, fall back on the fort.",
+    "2006": "Withdraw the survivors to Fort Douaumont.",
+    "2007": "We came into the fort in the dark and were counted, and the number was read out twice because the first reading seemed wrong.",
+    "2008": "The fort is gone. There is nothing behind us now but Verdun itself.",
+    "2009": "Nobody came back from the forward line.",
+    "2010": "They are in the wire. Men under machine-gun fire are pinned, not finished: hold, and they will hold too.",
+
+    "2101": "5th March. They gave us lorries and a road and told us the whole army at Verdun would eat what we brought up it.",
+    "2102": "Get two lorries through to Verdun.",
+    "2103": "Ambush at the crossroads. They have been waiting for the column, not for us.",
+    "2104": "There is a balloon up over the ridge. While it hangs there the guns can see the road.",
+    "2105": "Bring down the observation balloon.",
+    "2106": "The balloon is down. The shelling on the road stops being aimed and becomes only shelling.",
+    "2107": "Two lorries in by dark. The road ran on what got through, and what got through was never what set out.",
+    "2108": "The column is finished. Nothing goes up the road tonight.",
+
+    "2201": "9th April. We were told to hold a hill that had already been taken and retaken twice, and to dig while we held it.",
+    "2202": "Hold the crest until nightfall.",
+    "2203": "Nightfall in",
+    "2204": "Dig four trenches on the hill.",
+    "2205": "The line is dug. It is not much, but it is more than the men who came before us had.",
+    "2206": "The hill was still ours in the morning. That is the whole of what happened, and it took all night.",
+    "2207": "The depot is gone. Without it the hill cannot be held, and the order is to go back.",
+    "2208": "They are on the crest. High ground is worth having, which is why they want it: take it back.",
+
+    "2301": "23rd June. The village has changed hands so often that nobody uses its name any more, only its number on the map.",
+    "2302": "Take the village line.",
+    "2303": "The line is ours. The masks came up with the ration party, which is late but not too late.",
+    "2304": "Silence the German battery.",
+    "2305": "The battery is taken. There were letters in the gun pits, and a photograph, and we left them where they were.",
+    "2306": "The headquarters is gone and the attack has nothing behind it.",
+    "2307": "Gas on the low ground. Masks on, and keep moving through it: standing still in it is what kills.",
+
+    "2401": "11th July. They came at the fort in daylight, which nobody expected, and there is nothing behind us to send for.",
+    "2402": "Hold Fort Souville until the attack breaks.",
+    "2403": "Attack expected to break in",
+    "2404": "Half the day gone. The counting of men still standing has started again.",
+    "2405": "They reached the parapet and no further. It was the nearest they came to Verdun in the whole war, and it was near enough.",
+    "2406": "The fort has fallen. The road to Verdun is open.",
+    "2407": "There is nobody left on the parapet.",
+
+    "2501": "24th October. Eight months to walk back the distance we lost in a day, and the order this time is to walk behind our own shells.",
+    "2502": "Take the first line, with the barrage.",
+    "2503": "The first line is ours. The guns are lifting to the second: go with them, not ahead of them.",
+    "2504": "Take the second line.",
+    "2505": "The second line is ours. The fort is in sight for the first time since February.",
+    "2506": "Retake Fort Douaumont.",
+    "2507": "We went in at four in the afternoon. Both sides had left men in the ground between the lines since February, and both sides went back for them afterwards. It is the only part of the day anybody wrote home about.",
+    "2508": "The headquarters is gone. The attack stops here.",
+    "2509": "The assault companies are finished. There are men in the depot and guns behind: it can be tried again, but not with these.",
+
+    "campaign.verdun.name": "They Shall Not Pass",
+    "campaign.verdun.description": "The French army at Verdun, February to December 1916. Six missions: what a line costs, what a road is worth, and how long eight months takes to walk back.",
+
+    "mission.verdun_01_douaumont.name": "Douaumont",
+    "mission.verdun_02_voie_sacree.name": "The Sacred Way",
+    "mission.verdun_03_mort_homme.name": "Le Mort Homme",
+    "mission.verdun_04_fleury.name": "Fleury",
+    "mission.verdun_05_souville.name": "Fort Souville",
+    "mission.verdun_06_douaumont_retaken.name": "Douaumont Retaken",
+
+    "mission.douaumont.briefing": "Verdun, 21 February 1916. The German bombardment has opened on the forward works. Hold the trench line until the withdrawal order, then get the survivors back to the fort.",
+    "mission.douaumont.historical": "The attack on Verdun opened with a bombardment of roughly a million shells on a front of some twelve kilometres. Fort Douaumont, the strongest work in the system, was taken four days later by a handful of German soldiers who found it almost undefended. Further reading: the French official history, and the German Reichsarchiv volumes on 1916.",
+
+    "mission.voie_sacree.briefing": "The Bar-le-Duc road, March 1916. It is the only supply road into Verdun. Get the column through.",
+    "mission.voie_sacree.historical": "The road carried something like 3,500 lorries a day at the height of the battle, and territorial troops shovelled stone into the ruts under the wheels without stopping. The French called it the Voie Sacree afterwards. Nothing about the name was official at the time.",
+
+    "mission.mort_homme.briefing": "Le Mort Homme, April 1916. The hill has changed hands twice. Hold the crest until nightfall, and dig while you hold it.",
+    "mission.mort_homme.historical": "Hill 295, called Le Mort Homme long before 1916 for reasons nobody has established, was fought over from March to August. The French and German armies between them fired several million shells into a feature about a kilometre across.",
+
+    "mission.fleury.briefing": "Fleury-devant-Douaumont, 23 June 1916. Take the village line, then silence the battery shelling it. Gas masks come up with the line.",
+    "mission.fleury.historical": "Fleury changed hands sixteen times between June and August 1916. The village was not rebuilt after the war; the site is one of the nine that remain officially recorded as villages destroyed, with a mayor and no inhabitants.",
+
+    "mission.souville.briefing": "Fort Souville, 11 July 1916. The last German attack. There are no reinforcements. Hold what you have with what you have.",
+    "mission.souville.historical": "The attack on Souville on 11 July was the closest German troops came to Verdun itself; a small party reached the fort's superstructure and was driven off. The German offensive was halted the next day, partly because the Somme had opened ten days earlier and the guns were needed there.",
+
+    "mission.douaumont_retaken.briefing": "Fort Douaumont, 24 October 1916. Advance behind the barrage, phase line by phase line, and take the fort back.",
+    "mission.douaumont_retaken.historical": "Douaumont was retaken on 24 October behind a creeping barrage fired to a timetable, one of the first large French uses of the method. The ground it recovered had taken the German army eight months to gain. Total casualties at Verdun are usually put at around 300,000 dead and some 400,000 wounded, split roughly evenly between the two armies.",
+
+    "slide.verdun.1": "They told us in February that the line at Verdun would hold. Some of us had been at the Marne and knew what a line was worth.",
+    "slide.verdun.2": "We came back down the road we had gone up, and the road was full of lorries going the other way, and nobody on either side of the road looked at anybody.",
+    "slide.verdun.3": "March was the road. April was the hill. After a while the months stopped having names and only had ground.",
+    "slide.verdun.4": "In June they gave us masks. A man in my section said it was the first thing the army had given us before we needed it rather than after.",
+    "slide.verdun.5": "In July they came at Souville in daylight and we thought that was the end of it, one way or the other. It was, though not the way anybody there expected.",
+    "slide.verdun.6": "In October we took Douaumont back in an afternoon. It had taken them eight months to take it from us, and it had taken us eight months to learn how to do it in an afternoon.",
+    "slide.verdun.7": "They put a number on it afterwards. Around three hundred thousand dead, near enough evenly split, for ground you can walk across in a morning. The men who were there did not use the number; they said Verdun, and that was enough.",
 
     "faction.germany.name": "German Empire",
     "faction.france.name": "French Republic",

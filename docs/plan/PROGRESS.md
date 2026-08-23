@@ -106,7 +106,7 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 ## M10 — Campaigns
 - [x] M10-T1 — Campaign framework + slides + profile saves — (2026-08-24, Opus 5, CampaignLoader + campaign select + slide/briefing player + profile.json + locale lookup + mission overlay; NEVER RUN)
 - [x] M10-T2 — Campaign systems (difficulty-as-data, AI modes, heroes, fixed-force) — (2026-08-24, Opus 5, difficulty written onto AI players only + Difficulty-gated triggers; a test forbids difficulty-gated resource grants)
-- [~] M10-T3 — 16 missions built & tested (tutorial 4, Verdun 6, Kaiserschlacht 6) — (2026-08-24, Opus 5, TUTORIAL 4/4 authored and CI-validated; Verdun 6 and Kaiserschlacht 6 NOT STARTED)
+- [~] M10-T3 — 16 missions built & tested (tutorial 4, Verdun 6, Kaiserschlacht 6) — (2026-08-24, Opus 5, 10/16: tutorial 4 + VERDUN 6, all CI-validated; Kaiserschlacht 6 NOT STARTED, and none has been played)
 - [ ] M10-T4 — Tone/content checklist pass
 
 ## M11 — Balance & release

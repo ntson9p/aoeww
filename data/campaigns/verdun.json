@@ -1,0 +1,69 @@
+{
+  "_comment": [
+    "They Shall Not Pass — the French campaign at Verdun, 1916 (DESIGN 12).",
+    "Six missions, and no two consecutive ones share an objective archetype:",
+    "  1 Douaumont      fighting withdrawal under bombardment",
+    "  2 Voie Sacree    escort and logistics",
+    "  3 Le Mort Homme  defend while building",
+    "  4 Fleury         assault, under gas",
+    "  5 Souville       fixed force, no production",
+    "  6 Douaumont      combined-arms assault behind a barrage",
+    "Every gimmick is a shipped mechanic: the balloon spotting for the guns, the gas shells, the",
+    "elevation on the hill, the absence of production. Nothing here is a special case in the",
+    "engine, which is the dogfooding rule from plan M10 - if a mission needs something new, the",
+    "editor gets it for everyone."
+  ],
+  "id": "verdun",
+  "nameKey": "campaign.verdun.name",
+  "descriptionKey": "campaign.verdun.description",
+  "missions": [
+    {
+      "id": "verdun_01_douaumont",
+      "scenario": "scenarios/verdun_01_douaumont.json",
+      "briefingKey": "mission.douaumont.briefing",
+      "historicalKey": "mission.douaumont.historical",
+      "slidesBefore": ["slide.verdun.1"],
+      "slidesAfter": ["slide.verdun.2"]
+    },
+    {
+      "id": "verdun_02_voie_sacree",
+      "scenario": "scenarios/verdun_02_voie_sacree.json",
+      "briefingKey": "mission.voie_sacree.briefing",
+      "historicalKey": "mission.voie_sacree.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.verdun.3"]
+    },
+    {
+      "id": "verdun_03_mort_homme",
+      "scenario": "scenarios/verdun_03_mort_homme.json",
+      "briefingKey": "mission.mort_homme.briefing",
+      "historicalKey": "mission.mort_homme.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.verdun.4"]
+    },
+    {
+      "id": "verdun_04_fleury",
+      "scenario": "scenarios/verdun_04_fleury.json",
+      "briefingKey": "mission.fleury.briefing",
+      "historicalKey": "mission.fleury.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.verdun.5"]
+    },
+    {
+      "id": "verdun_05_souville",
+      "scenario": "scenarios/verdun_05_souville.json",
+      "briefingKey": "mission.souville.briefing",
+      "historicalKey": "mission.souville.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.verdun.6"]
+    },
+    {
+      "id": "verdun_06_douaumont_retaken",
+      "scenario": "scenarios/verdun_06_douaumont_retaken.json",
+      "briefingKey": "mission.douaumont_retaken.briefing",
+      "historicalKey": "mission.douaumont_retaken.historical",
+      "slidesBefore": [],
+      "slidesAfter": ["slide.verdun.7"]
+    }
+  ]
+}

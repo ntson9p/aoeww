@@ -1,0 +1,146 @@
+{
+  "_comment": [
+    "Verdun 5 — Fort Souville, 11 July 1916 (DESIGN 12, plan M10-T3).",
+    "Archetype: fixed force. No production at all - no barracks, no laborers, no stockpile. What",
+    "is on the map is what there is, and the mission is about spending it well.",
+    "This is the high-water mark of the German advance, and the fixed force is the point: every",
+    "man committed early is a man not there at the end. Fixed-force support is not a special",
+    "engine mode, it is the absence of production buildings (plan M10-T2).",
+    "Locale range 2400-2499."
+  ],
+
+  "id": "verdun_05_souville",
+  "map": { "width": 96, "height": 96, "seed": 19160711 },
+  "startingPhase": 3,
+  "startingStock": { "food": 0, "wood": 0, "steel": 0, "fuel": 0 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 34, "minY": 56, "maxX": 62, "maxY": 76 },
+    { "id": 2, "minX": 28, "minY": 10, "maxX": 68, "maxY": 30 },
+    { "id": 3, "minX": 30, "minY": 34, "maxX": 66, "maxY": 52 }
+  ],
+
+  "entities": [
+    { "def": "fort",       "player": 0, "tile": [44, 66], "tag": 30 },
+    { "def": "mg_pillbox", "player": 0, "tile": [36, 60] },
+    { "def": "mg_pillbox", "player": 0, "tile": [56, 60] },
+    { "def": "trench", "player": 0, "tile": [38, 56] },
+    { "def": "trench", "player": 0, "tile": [42, 56] },
+    { "def": "trench", "player": 0, "tile": [46, 56] },
+    { "def": "trench", "player": 0, "tile": [50, 56] },
+    { "def": "trench", "player": 0, "tile": [54, 56] },
+    { "def": "barbed_wire", "player": 0, "tile": [40, 53] },
+    { "def": "barbed_wire", "player": 0, "tile": [44, 53] },
+    { "def": "barbed_wire", "player": 0, "tile": [48, 53] },
+    { "def": "barbed_wire", "player": 0, "tile": [52, 53] },
+
+    { "def": "line_infantry_3", "player": 0, "tile": [39, 57], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [41, 57], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [43, 57], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [45, 57], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [47, 57], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [49, 57], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [51, 57], "tag": 10 },
+    { "def": "line_infantry_3", "player": 0, "tile": [53, 57], "tag": 10 },
+    { "def": "mg_team", "player": 0, "tile": [40, 59], "facing4": 3, "tag": 12 },
+    { "def": "mg_team", "player": 0, "tile": [48, 59], "facing4": 3, "tag": 12 },
+    { "def": "mg_team", "player": 0, "tile": [52, 59], "facing4": 3, "tag": 12 },
+    { "def": "at_team",  "player": 0, "tile": [44, 60], "tag": 13 },
+    { "def": "sniper",   "player": 0, "tile": [37, 62], "tag": 13 },
+    { "def": "medic",    "player": 0, "tile": [44, 62], "tag": 11 },
+    { "def": "medic",    "player": 0, "tile": [46, 62], "tag": 11 },
+    { "def": "officer",  "player": 0, "tile": [45, 63], "tag": 11 },
+    { "def": "engineer", "player": 0, "tile": [42, 63], "tag": 32 },
+    { "def": "engineer", "player": 0, "tile": [48, 63], "tag": 32 },
+
+    { "def": "barracks",   "player": 1, "tile": [46, 16] },
+    { "def": "weapons_depot", "player": 1, "tile": [52, 16] },
+    { "def": "mg_pillbox", "player": 1, "tile": [40, 24] },
+    { "def": "field_gun",  "player": 1, "tile": [44, 12], "tag": 22 },
+    { "def": "field_gun",  "player": 1, "tile": [50, 12], "tag": 22 },
+    { "def": "line_infantry_2", "player": 1, "tile": [42, 22] },
+    { "def": "line_infantry_2", "player": 1, "tile": [46, 22] },
+    { "def": "line_infantry_2", "player": 1, "tile": [50, 22] },
+    { "def": "armored_car",     "player": 1, "tile": [54, 22] }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2401, "b": 540 },
+        { "kind": "CameraPanTo", "point": [46, 58] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 2402 },
+        { "kind": "StartCountdown", "a": 1, "b": 10800, "c": 2403 },
+        { "kind": "SetAiMode", "a": 1, "b": 3 },
+        { "kind": "GrantTech", "a": 0, "b": "gas_masks" }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": true,
+      "_": "Waves every 600 ticks. There are no reinforcements on this side, ever.",
+      "conditions": [ { "kind": "Timer", "a": 500 }, { "kind": "TickInterval", "a": 600 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_2", "b": 1, "c": 4, "d": 20, "point": [46, 28] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [46, 58] }
+      ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": true,
+      "_": "The armour that made 11 July famous, from Captain up. The AT team is the answer, and",
+      "_2": "there is exactly one of it: this is what spending a fixed force well means.",
+      "conditions": [
+        { "kind": "Timer", "a": 3000 },
+        { "kind": "TickInterval", "a": 2400 },
+        { "kind": "Difficulty", "a": 1, "b": 2 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "armored_car", "b": 1, "c": 1, "d": 20, "point": [52, 28] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [48, 58] }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": false,
+      "_": "Halfway. Not a mechanic, a marker: the player needs to know the countdown is real.",
+      "conditions": [ { "kind": "Timer", "a": 5400 } ],
+      "effects": [ { "kind": "DisplayText", "a": 2404, "b": 460 } ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "CountdownExpired", "a": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 2405, "b": 600 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 6, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2406, "b": 480 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "_": "The garrison gone is the same defeat by another road, and it must be a road: without",
+      "_2": "this the fort could stand empty while nothing could end the mission.",
+      "conditions": [ { "kind": "UnitsDead", "a": 10 }, { "kind": "UnitsDead", "a": 12 } ],
+      "effects": [
+        { "kind": "ObjectiveFail", "a": 1 },
+        { "kind": "DisplayText", "a": 2407, "b": 480 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    }
+  ]
+}

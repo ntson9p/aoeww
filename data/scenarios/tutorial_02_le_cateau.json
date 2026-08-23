@@ -120,7 +120,7 @@
       "id": 6, "enabled": false, "loop": false,
       "_": "Four of the section reach the rally point. Disabled until the order comes, so the",
       "_2": "player cannot win by walking away in the first minute.",
-      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 1, "c": 4 } ],
+      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 1, "c": 2 } ],
       "effects": [
         { "kind": "ObjectiveComplete", "a": 2 },
         { "kind": "DisplayText", "a": 1106, "b": 500 },

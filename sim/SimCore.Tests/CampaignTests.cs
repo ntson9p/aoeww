@@ -262,6 +262,51 @@ public class CampaignTests
         Assert.True(problems.Count == 0, Join("difficulty cheats", problems));
     }
 
+    [Fact]
+    public void AWinConditionMustSurviveLosingHalfTheForce()
+    {
+        // The trap this catches: "get four of the eight survivors to the rally point" is
+        // unreachable once five have died, and nothing else in the mission can end it either —
+        // the player is left walking around a map that will never resolve. It is invisible in
+        // review and obvious the first time it happens to somebody.
+        GameData data;
+        FileDataProvider provider;
+        List<CampaignDef> campaigns = LoadCampaigns(out data, out provider);
+
+        List<string> problems = new List<string>();
+        ForEachMission(campaigns, provider, data, (mission, doc) =>
+        {
+            for (int t = 0; t < doc.Scenario.Triggers.Count; t++)
+            {
+                TriggerDef trigger = doc.Scenario.Triggers[t];
+
+                bool wins = false;
+                for (int e = 0; e < trigger.Effects.Count; e++)
+                    if (trigger.Effects[e].Kind == EffectKind.Victory ||
+                        trigger.Effects[e].Kind == EffectKind.EndMatchToSlide) wins = true;
+                if (!wins) continue;
+
+                for (int c = 0; c < trigger.Conditions.Count; c++)
+                {
+                    ConditionDef cond = trigger.Conditions[c];
+                    if (cond.Kind != ConditionKind.EscortArrived) continue;
+
+                    int placed = 0;
+                    for (int i = 0; i < doc.Entities.Count; i++)
+                        if (doc.Entities[i].Tag == cond.P.A) placed++;
+
+                    int required = cond.P.C < 1 ? 1 : cond.P.C;
+                    if (placed > 0 && required * 2 > placed)
+                        problems.Add(mission.Id + ": trigger " + trigger.Id + " needs " + required +
+                                     " of " + placed + " tagged units to arrive, so the mission" +
+                                     " becomes unwinnable after " + (placed - required + 1) + " losses");
+                }
+            }
+        });
+
+        Assert.True(problems.Count == 0, Join("unreachable win conditions", problems));
+    }
+
     // ------------------------------------------------------------------ helpers ---
 
     private static void Require(List<string> missing, HashSet<string> strings, string key, string what)

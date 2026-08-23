@@ -55,7 +55,7 @@
     {
       "id": 2, "enabled": true, "loop": false,
       "_": "The section reaches the crossroads: objective complete, next objective opens.",
-      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 2, "c": 4 } ],
+      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 2, "c": 2 } ],
       "effects": [
         { "kind": "ObjectiveComplete", "a": 1 },
         { "kind": "DisplayText", "a": 1003, "b": 350 },
@@ -65,7 +65,7 @@
     {
       "id": 3, "enabled": true, "loop": false,
       "_": "Withdraw to the rally area: the mission is an orderly retreat, not a victory.",
-      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 1, "c": 4 } ],
+      "conditions": [ { "kind": "EscortArrived", "a": 10, "b": 1, "c": 2 } ],
       "effects": [
         { "kind": "ObjectiveComplete", "a": 2 },
         { "kind": "DisplayText", "a": 1005, "b": 500 },

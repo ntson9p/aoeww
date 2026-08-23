@@ -1,0 +1,163 @@
+{
+  "_comment": [
+    "Verdun 3 — Le Mort Homme, April 1916 (DESIGN 12, plan M10-T3).",
+    "Archetype: defend a hill while BUILDING. The first two missions had no economy at all; this",
+    "is where the campaign asks the player to run one under pressure, which is the skill the",
+    "skirmish game is actually made of.",
+    "The hill is elevation, not a script: high ground is worth 25 percent damage in the shipped",
+    "combat model, so holding the crest is the mission and the mechanic at once.",
+    "Locale range 2200-2299."
+  ],
+
+  "id": "verdun_03_mort_homme",
+  "map": { "width": 128, "height": 128, "seed": 19160409 },
+  "startingPhase": 3,
+  "startingStock": { "food": 500, "wood": 500, "steel": 350, "fuel": 100 },
+  "victoryConquest": false,
+  "victoryMonument": false,
+  "victorySupplyControl": false,
+
+  "players": [
+    { "faction": "france",  "team": 0, "color": 0, "ai": false },
+    { "faction": "germany", "team": 1, "color": 1, "ai": true, "difficulty": "Captain" }
+  ],
+
+  "areas": [
+    { "id": 1, "minX": 52, "minY": 52, "maxX": 76, "maxY": 72 },
+    { "id": 2, "minX": 20, "minY": 92, "maxX": 52, "maxY": 118 },
+    { "id": 3, "minX": 48, "minY": 8,  "maxX": 84, "maxY": 30 }
+  ],
+
+  "entities": [
+    { "def": "hq",       "player": 0, "tile": [28, 104], "tag": 30 },
+    { "def": "billets",  "player": 0, "tile": [36, 106] },
+    { "def": "barracks", "player": 0, "tile": [40, 106] },
+    { "def": "granary",  "player": 0, "tile": [24, 110] },
+    { "def": "sawmill",  "player": 0, "tile": [20, 100] },
+    { "def": "weapons_depot", "player": 0, "tile": [44, 104] },
+    { "def": "armory",   "player": 0, "tile": [44, 108] },
+
+    { "def": "laborer", "player": 0, "tile": [31, 100], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [32, 101], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [33, 102], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [31, 103], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [32, 104], "tag": 31 },
+    { "def": "laborer", "player": 0, "tile": [33, 105], "tag": 31 },
+    { "def": "engineer", "player": 0, "tile": [35, 100], "tag": 32 },
+    { "def": "engineer", "player": 0, "tile": [36, 101], "tag": 32 },
+
+    { "def": "line_infantry_2", "player": 0, "tile": [58, 66], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [60, 66], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [62, 66], "tag": 10 },
+    { "def": "line_infantry_2", "player": 0, "tile": [64, 66], "tag": 10 },
+    { "def": "mg_team", "player": 0, "tile": [59, 64], "facing4": 3, "tag": 12 },
+    { "def": "mg_team", "player": 0, "tile": [65, 64], "facing4": 3, "tag": 12 },
+    { "def": "trench",  "player": 0, "tile": [58, 62] },
+    { "def": "trench",  "player": 0, "tile": [62, 62] },
+
+    { "def": "berry_bush", "player": 0, "tile": [22, 114] },
+    { "def": "berry_bush", "player": 0, "tile": [23, 114] },
+    { "def": "berry_bush", "player": 0, "tile": [24, 114] },
+    { "def": "berry_bush", "player": 0, "tile": [22, 115] },
+    { "def": "berry_bush", "player": 0, "tile": [23, 115] },
+    { "def": "berry_bush", "player": 0, "tile": [24, 115] },
+    { "def": "cattle", "player": 0, "tile": [28, 116] },
+    { "def": "cattle", "player": 0, "tile": [29, 116] },
+    { "def": "tree", "player": 0, "tile": [16, 96] },
+    { "def": "tree", "player": 0, "tile": [17, 96] },
+    { "def": "tree", "player": 0, "tile": [18, 96] },
+    { "def": "tree", "player": 0, "tile": [16, 97] },
+    { "def": "tree", "player": 0, "tile": [17, 97] },
+    { "def": "tree", "player": 0, "tile": [18, 97] },
+    { "def": "tree", "player": 0, "tile": [16, 98] },
+    { "def": "tree", "player": 0, "tile": [17, 98] },
+    { "def": "tree", "player": 0, "tile": [18, 98] },
+    { "def": "ore_field", "player": 0, "tile": [38, 112] },
+    { "def": "ore_field", "player": 0, "tile": [39, 112] },
+    { "def": "ore_field", "player": 0, "tile": [38, 113] },
+    { "def": "ore_field", "player": 0, "tile": [39, 113] },
+
+    { "def": "barracks",   "player": 1, "tile": [64, 14] },
+    { "def": "weapons_depot", "player": 1, "tile": [70, 14] },
+    { "def": "mg_pillbox", "player": 1, "tile": [58, 22] },
+    { "def": "field_gun",  "player": 1, "tile": [66, 10], "tag": 22 },
+    { "def": "line_infantry_2", "player": 1, "tile": [60, 20] },
+    { "def": "line_infantry_2", "player": 1, "tile": [64, 20] },
+    { "def": "line_infantry_2", "player": 1, "tile": [68, 20] }
+  ],
+
+  "triggers": [
+    {
+      "id": 1, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "Timer", "a": 20 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2201, "b": 520 },
+        { "kind": "CameraPanTo", "point": [61, 64] },
+        { "kind": "ObjectiveAdd", "a": 1, "b": 2202 },
+        { "kind": "StartCountdown", "a": 1, "b": 12000, "c": 2203 },
+        { "kind": "SetAiMode", "a": 1, "b": 3 }
+      ]
+    },
+    {
+      "id": 2, "enabled": true, "loop": false,
+      "_": "A second objective the player can meet with the economy rather than with the garrison.",
+      "conditions": [ { "kind": "Timer", "a": 400 } ],
+      "effects": [ { "kind": "ObjectiveAdd", "a": 2, "b": 2204 } ]
+    },
+    {
+      "id": 3, "enabled": true, "loop": false,
+      "conditions": [ { "kind": "BuildingCount", "a": 0, "b": "trench", "c": 4 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 2 },
+        { "kind": "DisplayText", "a": 2205, "b": 420 }
+      ]
+    },
+    {
+      "id": 4, "enabled": true, "loop": true,
+      "_": "Waves climb the hill every 700 ticks. Attack-move, so they fight what is in the way.",
+      "conditions": [ { "kind": "Timer", "a": 900 }, { "kind": "TickInterval", "a": 700 } ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "line_infantry_2", "b": 1, "c": 4, "d": 20, "point": [64, 26] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [62, 64] }
+      ]
+    },
+    {
+      "id": 5, "enabled": true, "loop": true,
+      "_": "General and above adds grenadiers, which is the counter to a man in a trench.",
+      "conditions": [
+        { "kind": "Timer", "a": 2400 },
+        { "kind": "TickInterval", "a": 1100 },
+        { "kind": "Difficulty", "a": 1, "b": 3 }
+      ],
+      "effects": [
+        { "kind": "SpawnUnits", "a": "grenadier", "b": 1, "c": 3, "d": 20, "point": [58, 26] },
+        { "kind": "IssueAttackMove", "a": 20, "point": [58, 64] }
+      ]
+    },
+    {
+      "id": 6, "enabled": true, "loop": false,
+      "_": "Hold to nightfall. The win is the countdown, not a body count.",
+      "conditions": [ { "kind": "CountdownExpired", "a": 1 } ],
+      "effects": [
+        { "kind": "ObjectiveComplete", "a": 1 },
+        { "kind": "DisplayText", "a": 2206, "b": 560 },
+        { "kind": "Victory", "a": 0 }
+      ]
+    },
+    {
+      "id": 7, "enabled": true, "loop": false,
+      "_": "Losing the headquarters ends it: without the depot behind, the hill is not holdable.",
+      "conditions": [ { "kind": "UnitsDead", "a": 30 } ],
+      "effects": [
+        { "kind": "DisplayText", "a": 2207, "b": 460 },
+        { "kind": "Defeat", "a": 0 }
+      ]
+    },
+    {
+      "id": 8, "enabled": true, "loop": false,
+      "_": "The crest changing hands is a warning, not a loss: the player can take it back.",
+      "conditions": [ { "kind": "AreaContainsUnits", "a": 1, "b": 1, "c": -1, "d": 4 } ],
+      "effects": [ { "kind": "DisplayText", "a": 2208, "b": 440 } ]
+    }
+  ]
+}
