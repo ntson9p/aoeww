@@ -104,6 +104,12 @@ public partial class MainMenu : Control
         start.Pressed += OnStart;
         root.AddChild(start);
 
+        Button stress = new Button { Text = "Stress scene (8 x 200 on 220 squares)" };
+        stress.CustomMinimumSize = new Vector2(320, 32);
+        stress.TooltipText = "M6-T8: the scene that decides whether the unit layer needs MultiMesh.";
+        stress.Pressed += OnStress;
+        root.AddChild(stress);
+
         Button quit = new Button { Text = "Quit" };
         quit.CustomMinimumSize = new Vector2(220, 32);
         quit.Pressed += () => GetTree().Quit();
@@ -163,6 +169,40 @@ public partial class MainMenu : Control
         };
 
         MatchScene.PendingSetup = setup;
+        GetTree().ChangeSceneToFile("res://scenes/Match.tscn");
+    }
+
+    /// <summary>M6-T8. Eight players, 200 units each, on the largest supported map.</summary>
+    private void OnStress()
+    {
+        if (_data == null) return;
+
+        string[] factions = new string[8];
+        bool[] ai = new bool[8];
+        AiDifficulty[] difficulty = new AiDifficulty[8];
+        for (int i = 0; i < 8; i++)
+        {
+            factions[i] = _data.Factions[i % _data.Factions.Length].Id;
+            ai[i] = i != 0;
+            difficulty[i] = AiDifficulty.Captain;
+        }
+
+        MatchScene.PendingSetup = new MatchSetup
+        {
+            MapId = _mapOption.ItemCount > 0 ? _mapOption.GetItemText(_mapOption.Selected) : "picardy",
+            MapSize = 220,
+            Seed = (ulong)_seed.Value,
+            LocalPlayer = 0,
+            Factions = factions,
+            IsAi = ai,
+            Difficulty = difficulty,
+            PopCap = 2000,
+            VictoryConquest = false,
+            VictoryMonument = false,
+            VictorySupplyControl = false,
+            RevealMap = true,
+            StressUnitsPerPlayer = 200,
+        };
         GetTree().ChangeSceneToFile("res://scenes/Match.tscn");
     }
 }

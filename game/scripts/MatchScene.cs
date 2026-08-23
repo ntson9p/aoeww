@@ -65,6 +65,8 @@ public partial class MatchScene : Node2D
 
         _runner.Ticked += OnTicked;
 
+        if (PendingSetup.StressUnitsPerPlayer > 0) SpawnStressArmies(data, config);
+
         // Open on the local player's home so the first frame is not an empty corner of the map.
         _camera.CenterOn(FindHome(data, _runner.Sim.State, PendingSetup.LocalPlayer));
 
@@ -76,6 +78,42 @@ public partial class MatchScene : Node2D
     private void OnTicked(RenderSnapshot snapshot)
     {
         _audio.Consume(snapshot);
+    }
+
+    /// <summary>
+    /// Dumps N units per player through the ordinary DebugSpawn command path — no backdoors,
+    /// so the stress scene measures the real pipeline and not a special case of it.
+    /// </summary>
+    private void SpawnStressArmies(GameData data, MatchConfig config)
+    {
+        int infantry = data.DefId("line_infantry_1");
+        int mg = data.DefId("mg_team");
+        int tank = data.DefId("medium_tank");
+        if (infantry < 0) return;
+
+        // The scenario's own random stream: presentation-side scripting must never touch sim RNG.
+        SimRng script = new SimRng(config.Seed, 4242);
+
+        for (int p = 0; p < config.PlayerCount; p++)
+        {
+            for (int i = 0; i < PendingSetup.StressUnitsPerPlayer; i++)
+            {
+                int def = infantry;
+                if (mg >= 0 && i % 8 == 0) def = mg;
+                else if (tank >= 0 && i % 17 == 0) def = tank;
+
+                _runner.Sim.SubmitCommand(_runner.Sim.State.Tick, new DebugSpawnCommand
+                {
+                    PlayerId = p,
+                    TargetPlayer = p,
+                    DefId = def,
+                    Pos = FixVec2.TileCenter(2 + script.NextInt(config.MapWidth - 4),
+                                             2 + script.NextInt(config.MapHeight - 4)),
+                    Count = 1,
+                });
+            }
+        }
+        _hud.Flash("Stress scene: " + (PendingSetup.StressUnitsPerPlayer * config.PlayerCount) + " units");
     }
 
     private static Vector2 FindHome(GameData data, SimState state, int player)
@@ -143,6 +181,13 @@ public sealed class MatchSetup
     public bool VictorySupplyControl = true;
     public bool RevealMap;
 
+    /// <summary>
+    /// M6-T8: units per player to dump on the map at start, for the stress scene. Zero for a
+    /// normal match. This scene is what DECIDES whether the M6-T3 MultiMesh migration is needed,
+    /// so its numbers come straight from the ground-rules budget: 1,600 units, 8 players, 220^2.
+    /// </summary>
+    public int StressUnitsPerPlayer;
+
     public static MatchSetup Default() => new MatchSetup();
 
     public MatchConfig BuildConfig(GameData data)
@@ -158,7 +203,8 @@ public sealed class MatchSetup
             VictoryMonument = VictoryMonument,
             VictorySupplyControl = VictorySupplyControl,
             RevealMap = RevealMap,
-            DevCheats = OS.IsDebugBuild(),
+            // The stress scene spawns through DebugSpawn, so it needs the dev gate open.
+            DevCheats = OS.IsDebugBuild() || StressUnitsPerPlayer > 0,
         };
 
         cfg.Players = new PlayerSetup[Factions.Length];

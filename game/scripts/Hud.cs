@@ -20,6 +20,7 @@ public partial class Hud : CanvasLayer
     private Label _statusLabel = null!;
     private Label _selectionLabel = null!;
     private Label _flashLabel = null!;
+    private Label _perfLabel = null!;
     private Label _queueLabel = null!;
     private VBoxContainer _commandCard = null!;
     private Panel _bottomPanel = null!;
@@ -75,6 +76,12 @@ public partial class Hud : CanvasLayer
         _commandCard.Size = new Vector2(420, 120);
         _bottomPanel.AddChild(_commandCard);
 
+        _perfLabel = new Label();
+        _perfLabel.Position = new Vector2(12, 70);
+        _perfLabel.Size = new Vector2(700, 24);
+        _perfLabel.Modulate = new Color(0.7f, 0.85f, 1f);
+        AddChild(_perfLabel);
+
         _flashLabel = new Label();
         _flashLabel.Position = new Vector2(12, 44);
         _flashLabel.Size = new Vector2(600, 24);
@@ -116,6 +123,34 @@ public partial class Hud : CanvasLayer
         }
 
         UpdateSelectionPanel();
+        UpdatePerfOverlay(delta, snap);
+    }
+
+    private double _perfAccumulator;
+    private int _perfFrames;
+    private double _perfWorstFrameMs;
+
+    /// <summary>
+    /// The numbers that decide the M6-T3 MultiMesh migration: frame rate, worst frame, and how
+    /// many entities are actually on the board. Budget (ground rules 9): 60 fps with 400 units
+    /// on screen via the pooled path, 1,600 via MultiMesh before Beta.
+    /// </summary>
+    private void UpdatePerfOverlay(double delta, RenderSnapshot snap)
+    {
+        _perfFrames++;
+        _perfAccumulator += delta;
+        if (delta * 1000.0 > _perfWorstFrameMs) _perfWorstFrameMs = delta * 1000.0;
+        if (_perfAccumulator < 0.5) return;
+
+        double fps = _perfFrames / _perfAccumulator;
+        _perfLabel.Text = "fps " + Mathf.RoundToInt((float)fps) +
+                          "   worst frame " + Mathf.RoundToInt((float)_perfWorstFrameMs) + " ms" +
+                          "   entities " + snap.Count +
+                          "   tick " + snap.Tick;
+
+        _perfFrames = 0;
+        _perfAccumulator = 0;
+        _perfWorstFrameMs = 0;
     }
 
     public void OnSelectionChanged(IReadOnlyList<EntityId> selection)

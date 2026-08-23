@@ -1,0 +1,11 @@
+file,tool,version,prompt_or_source,date,license_tier,human_edit
+# One row per SHIPPED asset. An asset without a row does not ship (plan 12-T7); tools/release.ps1
+# enforces that. The log backs two things: Steam's AI-content disclosure (research 02's two-tier
+# policy) and the copyright posture, since raw generated output is uncopyrightable and it is the
+# human selection, editing and compilation that can be protected.
+#
+# license_tier must be a COMMERCIAL tier at the time of generation. No CC-BY-NC anywhere.
+# Review checklist for every visual asset includes the Red Cross scan (DESIGN 15, hard rule).
+#
+# The vertical slice draws its placeholder art in code (game/scripts/WorldRenderer.cs), so there
+# is nothing to log yet.
