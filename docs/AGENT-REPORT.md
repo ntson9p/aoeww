@@ -151,7 +151,43 @@ Ranked by my own confidence, highest risk first. This is a guess-list, not a def
 
 ---
 
-## 7. A note on the tests I could not run
+## 7. What the self-review pass found
+
+After the first implementation sweep I audited the codebase instead of writing more of it. What
+that turned up is worth recording, because it is the kind of thing that is cheap to find by
+reading and expensive to find by playing:
+
+**Automated audits, all clean:**
+- Determinism token scan: 0 violations across `sim/SimCore`, with exactly three intentional
+  `// SIM-SAFE` lines (the value hashes on `Fix64`, `FixVec2` and `EntityId`).
+- Serializer symmetry: every block's write and read streams match primitive for primitive.
+- Every enum member, static member and `<see cref>` reference resolves.
+- Every `foreach` in the sim is in `Data/` (load time). The only `Dictionary` is `Sim._pending`,
+  and it is only ever looked up, never iterated.
+
+**Four spec gaps, found by auditing constants that were defined but never used:** the sniper
+morale ping, tanks crushing trench segments, the engineer wire-cutting channel, and foundation
+refunds. All four are now implemented. A constant nobody reads is a feature nobody wrote — that
+audit is worth repeating whenever `SimConstants` grows.
+
+**Two behavioural bugs I would not have found without writing the tests:**
+- The suppression decay delay (see 3.1) — the pillar would have silently done nothing.
+- **Attack-move did not stop to fight.** An attack-moving wave walked straight through an MG arc
+  while trading shots, which drains "position beats mass" of all meaning. Attack-move now halts
+  when a target is in range and resumes when the fight ends, with no extra state: the order and
+  its waypoints stay intact while the unit stands.
+
+**Two robustness fixes:** scenario placement and DebugSpawn now clamp to the map (an off-map
+entity would index the tile arrays out of range, and the sim never throws), and chase re-pathing
+is rate-limited to the scan beat so a moving target cannot make one unit flood the path queue.
+
+The pillar tests were also rebuilt around the position the plan actually specifies — two MG
+teams MANNING a trench, not standing beside one — and craters are now measured in damage taken
+rather than deaths, because damage is where the mechanic bites.
+
+---
+
+## 8. A note on the tests I could not run
 
 Roughly a third of the test suite asserts *emergent* behaviour: a unit paths around an L, forty
 units clear a two-tile choke, a frontal assault stalls while a flank breaks it. I wrote those
