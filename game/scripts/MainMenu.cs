@@ -1,0 +1,168 @@
+using Godot;
+using Entrenched.Sim;
+
+namespace Entrenched.Game;
+
+/// <summary>
+/// Front end (M6-T7). Boot goes here; here goes to a skirmish. Everything is built in code for
+/// the same reason the HUD is: one reviewable file, no editor drift.
+/// </summary>
+public partial class MainMenu : Control
+{
+    private OptionButton _mapOption = null!;
+    private OptionButton _sizeOption = null!;
+    private OptionButton _factionA = null!;
+    private OptionButton _factionB = null!;
+    private OptionButton _difficulty = null!;
+    private SpinBox _seed = null!;
+    private CheckBox _revealMap = null!;
+    private CheckBox _monument = null!;
+    private CheckBox _supply = null!;
+    private Label _status = null!;
+
+    private GameData? _data;
+
+    public override void _Ready()
+    {
+        SetAnchorsPreset(LayoutPreset.FullRect);
+
+        string error;
+        _data = ContentLoader.Load(out error);
+
+        VBoxContainer root = new VBoxContainer();
+        root.Position = new Vector2(80, 60);
+        root.CustomMinimumSize = new Vector2(560, 600);
+        AddChild(root);
+
+        Label title = new Label { Text = "ENTRENCHED" };
+        title.AddThemeFontSizeOverride("font_size", 42);
+        root.AddChild(title);
+
+        Label subtitle = new Label
+        {
+            Text = "Age of Empires II's economy, ages and counter system, transplanted into 1914-1918.\n" +
+                   "SimCore " + SimInfo.Version + "  (state v" + SimInfo.StateVersion + ")",
+        };
+        root.AddChild(subtitle);
+
+        root.AddChild(new HSeparator());
+
+        if (_data == null)
+        {
+            _status = new Label { Text = "CONTENT ERROR\n" + error, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+            _status.CustomMinimumSize = new Vector2(900, 300);
+            root.AddChild(_status);
+            return;
+        }
+
+        _mapOption = AddOption(root, "Map");
+        for (int i = 0; i < _data.MapScripts.Length; i++) _mapOption.AddItem(_data.MapScripts[i].Id);
+        if (_mapOption.ItemCount > 0) _mapOption.Selected = 0;
+
+        _sizeOption = AddOption(root, "Size");
+        _sizeOption.AddItem("Small (112)");
+        _sizeOption.AddItem("Medium (144)");
+        _sizeOption.AddItem("Large (188)");
+        _sizeOption.AddItem("Huge (220)");
+        _sizeOption.Selected = 1;
+
+        _factionA = AddOption(root, "You");
+        _factionB = AddOption(root, "Opponent");
+        for (int i = 0; i < _data.Factions.Length; i++)
+        {
+            _factionA.AddItem(_data.Factions[i].Id);
+            _factionB.AddItem(_data.Factions[i].Id);
+        }
+        if (_factionA.ItemCount > 0) _factionA.Selected = 0;
+        if (_factionB.ItemCount > 1) _factionB.Selected = 1;
+
+        _difficulty = AddOption(root, "AI difficulty");
+        _difficulty.AddItem("Sergeant");
+        _difficulty.AddItem("Lieutenant");
+        _difficulty.AddItem("Captain");
+        _difficulty.AddItem("General");
+        _difficulty.AddItem("Marshal (receives supplies bonus)");
+        _difficulty.Selected = 2;
+
+        HBoxContainer seedRow = new HBoxContainer();
+        seedRow.AddChild(new Label { Text = "Seed  " });
+        _seed = new SpinBox { MinValue = 0, MaxValue = 999999999, Value = 20260824, Step = 1 };
+        seedRow.AddChild(_seed);
+        root.AddChild(seedRow);
+
+        _monument = new CheckBox { Text = "Armistice Monument victory", ButtonPressed = true };
+        _supply = new CheckBox { Text = "Supply Control victory", ButtonPressed = true };
+        _revealMap = new CheckBox { Text = "Reveal map", ButtonPressed = false };
+        root.AddChild(_monument);
+        root.AddChild(_supply);
+        root.AddChild(_revealMap);
+
+        root.AddChild(new HSeparator());
+
+        Button start = new Button { Text = "Start skirmish" };
+        start.CustomMinimumSize = new Vector2(220, 40);
+        start.Pressed += OnStart;
+        root.AddChild(start);
+
+        Button quit = new Button { Text = "Quit" };
+        quit.CustomMinimumSize = new Vector2(220, 32);
+        quit.Pressed += () => GetTree().Quit();
+        root.AddChild(quit);
+
+        _status = new Label
+        {
+            Text = "Content loaded: " + _data.DefCount + " defs, " + _data.TechCount + " techs, " +
+                   _data.Factions.Length + " factions.  Checksum " + _data.DataChecksum.ToString("X16") + "\n" +
+                   "Controls: WASD/edge pan, wheel zoom, left-drag select, right-click orders, " +
+                   "Q attack-move, P patrol, N stop, H hold, G dig in, C whistle charge, " +
+                   "Ctrl+0-9 control groups, . idle worker, F10 pause, F5 save, F1 menu.",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        _status.CustomMinimumSize = new Vector2(900, 90);
+        root.AddChild(_status);
+    }
+
+    private static OptionButton AddOption(VBoxContainer parent, string label)
+    {
+        HBoxContainer row = new HBoxContainer();
+        Label caption = new Label { Text = label };
+        caption.CustomMinimumSize = new Vector2(140, 0);
+        row.AddChild(caption);
+
+        OptionButton option = new OptionButton();
+        option.CustomMinimumSize = new Vector2(260, 0);
+        row.AddChild(option);
+
+        parent.AddChild(row);
+        return option;
+    }
+
+    private void OnStart()
+    {
+        if (_data == null) return;
+
+        int[] sizes = { 112, 144, 188, 220 };
+
+        MatchSetup setup = new MatchSetup
+        {
+            MapId = _mapOption.ItemCount > 0 ? _mapOption.GetItemText(_mapOption.Selected) : "picardy",
+            MapSize = sizes[Mathf.Clamp(_sizeOption.Selected, 0, sizes.Length - 1)],
+            Seed = (ulong)_seed.Value,
+            LocalPlayer = 0,
+            Factions = new[]
+            {
+                _factionA.GetItemText(_factionA.Selected),
+                _factionB.GetItemText(_factionB.Selected),
+            },
+            IsAi = new[] { false, true },
+            Difficulty = new[] { AiDifficulty.Captain, (AiDifficulty)Mathf.Clamp(_difficulty.Selected, 0, 4) },
+            VictoryConquest = true,
+            VictoryMonument = _monument.ButtonPressed,
+            VictorySupplyControl = _supply.ButtonPressed,
+            RevealMap = _revealMap.ButtonPressed,
+        };
+
+        MatchScene.PendingSetup = setup;
+        GetTree().ChangeSceneToFile("res://scenes/Match.tscn");
+    }
+}

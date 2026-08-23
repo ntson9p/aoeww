@@ -6,7 +6,9 @@
     <RootNamespace>Entrenched.Game</RootNamespace>
     <!-- Presentation may use engine types and floating point freely. It only READS sim
          state (through snapshots) and WRITES Commands. -->
-    <Nullable>disable</Nullable>
+    <!-- 'annotations' lets presentation code use the ? syntax without inheriting the sim's
+         strict null-state analysis over Godot's API surface. -->
+    <Nullable>annotations</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
