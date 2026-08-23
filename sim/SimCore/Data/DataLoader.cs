@@ -257,6 +257,7 @@ public static class DataLoader
         d.UpgradeToId = JsonHelp.GetString(el, "upgradeTo");
         d.Tier = JsonHelp.GetInt(el, "tier", 0);
         d.TargetPriority = JsonHelp.GetInt(el, "targetPriority", 100);
+        d.BudgetException = JsonHelp.GetString(el, "budgetException");
 
         JsonHelp.ReadClassTable(el, "armor", d.Armor, d.HasArmorClass, errors, ctx);
         // AoE2 rule: every def lists the two base channels so that base damage always applies.

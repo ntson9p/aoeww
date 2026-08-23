@@ -235,6 +235,14 @@ public sealed class EntityDef
     /// <summary>Villager-second cost, precomputed for AI power estimates and the M11 linter.</summary>
     public int VsValue;
 
+    /// <summary>
+    /// A written reason this def sits off its role's cost curve (M11-T2). Empty for almost
+    /// everything. The linter blocks a large deviation UNLESS one of these is present, so the
+    /// field is the difference between a justified outlier and a silenced one — which is why it
+    /// holds a sentence rather than a boolean.
+    /// </summary>
+    public string BudgetException = "";
+
     public bool IsPersonnel => (Flags & DefFlag.Personnel) != 0;
     public bool IsMilitary => (Flags & DefFlag.Military) != 0;
     public bool IsBuilding => Kind == EntityKind.Building;

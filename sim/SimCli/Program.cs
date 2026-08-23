@@ -66,6 +66,7 @@ public static class Program
         Console.WriteLine("  hash <save>                     print the state hash of a save file");
         Console.WriteLine("  perf [--ticks N] [--units N]    per-phase timing and per-tick allocation");
         Console.WriteLine("  validate [--data DIR] [--mods a;b]  load and validate content (+ mod overlays)");
+        Console.WriteLine("        add --no-lint-fail to report power-budget outliers without failing");
         Console.WriteLine("  pin [--write]                   print (or record) the pinned constants");
         Console.WriteLine("  ai-battle --p1 <faction:difficulty> --p2 <...> [--games N] [--map ID]");
         Console.WriteLine("  diff <a.state> <b.state>        first differing field between two saves");
@@ -454,7 +455,7 @@ public static class Program
         Console.WriteLine("  maps      " + data.MapScripts.Length);
         Console.WriteLine("  checksum  " + data.DataChecksum.ToString("X16"));
 
-        PowerBudgetLint(data);
+        int lintFailures = PowerBudgetLint(data);
 
         int campaignErrors = ValidateCampaigns(new FileDataProvider(dir), data);
         if (campaignErrors > 0)
@@ -463,38 +464,157 @@ public static class Program
             return 1;
         }
 
+        // The linter is CI-blocking by design (plan M11-T2): a silently suppressed outlier is
+        // the failure mode it exists to prevent. --no-lint-fail is for the one case where the
+        // curve itself is being re-fitted and the numbers are known to be in flux.
+        if (lintFailures > 0 && !Flag(args, "--no-lint-fail"))
+        {
+            Console.WriteLine("FAIL " + lintFailures + " unit(s) off the cost curve without a budgetException");
+            return 1;
+        }
+
         Console.WriteLine("PASS");
         return 0;
     }
 
     /// <summary>
-    /// The M11 power-budget linter, in its first form: it lints PRICING SANITY, not balance.
-    /// A unit far off the cost-per-power curve for its role is usually a typo, not a design.
+    /// The power-budget linter (M11-T2). It lints PRICING SANITY, not balance: the matrix does
+    /// balance, and this catches the typo that made a unit cost a tenth of what it should.
+    ///
+    /// The "curve" is the MEDIAN power-per-cost index of the unit's own role class. Fitting to
+    /// the shipped data rather than to a hand-written table means the reference moves when the
+    /// designer moves a whole class on purpose, and stays put when one unit drifts — which is
+    /// exactly the difference the linter is trying to detect. The median rather than the mean,
+    /// because one badly mispriced unit would drag a mean far enough to hide itself.
+    ///
+    /// Deviation over 20% warns; over 40% fails the build UNLESS the def carries a written
+    /// `budgetException`. A flagged-and-justified outlier (the Railway Gun) is fine; a silently
+    /// suppressed one is not, which is why the exception field holds a sentence.
     /// </summary>
-    private static void PowerBudgetLint(GameData data)
+    private static int PowerBudgetLint(GameData data)
     {
-        int flagged = 0;
+        const int WarnPercent = 20;
+        const int FailPercent = 40;
+
+        // Index per def, and the budget CLASS each belongs to. Classes are coarser than roles
+        // on purpose: a class with two members cannot have a median that means anything, and
+        // most roles in this roster have two members.
+        int[] index = new int[data.DefCount];
+        int[] budgetClass = new int[data.DefCount];
+        for (int i = 0; i < data.DefCount; i++) { index[i] = -1; budgetClass[i] = -1; }
+
         for (int i = 0; i < data.DefCount; i++)
         {
             EntityDef def = data.Def(i);
             if (def.Kind != EntityKind.Unit || !def.IsMilitary) continue;
             if (def.Weapon == null || def.VsValue <= 0) continue;
 
-            int dps = 0;
-            for (int c = 0; c < ArmorClasses.Count; c++) dps += def.Weapon.Attacks[c];
+            int damage = 0;
+            for (int c = 0; c < ArmorClasses.Count; c++) damage += def.Weapon.Attacks[c];
+            if (damage <= 0) continue;
+
             int cooldown = SimMath.Max(1, def.Weapon.CooldownTicks);
-            int power = dps * SimConstants.SIM_TPS / cooldown * def.Hp / 10;
+
+            // Power is sustained damage times durability: the two things a cost has to buy.
+            int power = damage * SimConstants.SIM_TPS / cooldown * def.Hp / 10;
             if (power <= 0) continue;
 
-            int perVs = power * 100 / def.VsValue;
-            if (perVs < 20 || perVs > 400)
+            int cls = BudgetClassOf(def.Role);
+            if (cls < 0) continue;
+
+            index[i] = power * 100 / def.VsValue;
+            budgetClass[i] = cls;
+        }
+
+        int warnings = 0, failures = 0, linted = 0;
+
+        for (int r = 0; r < BudgetClassNames.Length; r++)
+        {
+            List<int> sample = new List<int>();
+            for (int i = 0; i < data.DefCount; i++)
+                if (budgetClass[i] == r && index[i] > 0) sample.Add(index[i]);
+
+            if (sample.Count == 0) continue;
+            if (sample.Count < 3)
             {
-                Console.WriteLine("LINT  " + def.Id + ": power/cost index " + perVs +
-                                  " is far off the band (VS " + def.VsValue + ")");
-                flagged++;
+                // Two points do not make a curve, and calling one of them an outlier would be
+                // arithmetic rather than analysis.
+                Console.WriteLine("  lint: " + BudgetClassNames[r] + " has only " + sample.Count +
+                                  " comparable unit(s); no curve fitted");
+                continue;
+            }
+
+            sample.Sort();
+            int median = sample[sample.Count / 2];
+            if (median <= 0) continue;
+
+            for (int i = 0; i < data.DefCount; i++)
+            {
+                if (budgetClass[i] != r || index[i] <= 0) continue;
+                linted++;
+
+                int deviation = SimMath.Abs(index[i] - median) * 100 / median;
+                if (deviation < WarnPercent) continue;
+
+                EntityDef def = data.Def(i);
+                string line = def.Id + ": power/cost " + index[i] + " vs " + BudgetClassNames[r] +
+                              " median " + median + " (" + deviation + "% off)";
+
+                if (deviation >= FailPercent && def.BudgetException.Length == 0)
+                {
+                    Console.WriteLine("LINT-FAIL " + line);
+                    Console.WriteLine("          add a budgetException saying WHY, or fix the cost");
+                    failures++;
+                }
+                else if (deviation >= FailPercent)
+                {
+                    Console.WriteLine("LINT-OK   " + line + " — " + def.BudgetException);
+                }
+                else
+                {
+                    Console.WriteLine("LINT-WARN " + line);
+                    warnings++;
+                }
             }
         }
-        Console.WriteLine("  power-budget lint: " + flagged + " unit(s) flagged (warning only)");
+
+        Console.WriteLine("  power-budget lint: " + linted + " unit(s) checked, " +
+                          warnings + " warning(s), " + failures + " failure(s)");
+        return failures;
+    }
+
+    private static readonly string[] BudgetClassNames =
+    {
+        "infantry", "support weapon", "mounted", "armour", "artillery",
+    };
+
+    /// <summary>
+    /// Which cost curve a role is judged against, or -1 for roles that have no comparable peers
+    /// (workers, medics, balloons — nothing to compare a supply truck's power to).
+    /// </summary>
+    private static int BudgetClassOf(UnitRole role)
+    {
+        switch (role)
+        {
+            case UnitRole.Infantry:
+            case UnitRole.Grenadier:
+            case UnitRole.Sniper:
+                return 0;
+            case UnitRole.MachineGun:
+            case UnitRole.AntiTank:
+            case UnitRole.Mortar:
+                return 1;
+            case UnitRole.Cavalry:
+            case UnitRole.ArmoredCar:
+                return 2;
+            case UnitRole.Tank:
+                return 3;
+            case UnitRole.Artillery:
+            case UnitRole.RailwayGun:
+                return 4;
+            default:
+                return -1;
+        }
     }
 
     // ------------------------------------------------------------------ pin ---

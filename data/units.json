@@ -224,6 +224,7 @@
       "flags": ["Military", "SuppressionImmune", "AreaWeapon"],
       "building": "artillery_park", "trainTicks": 2400, "cost": { "wood": 200, "steel": 400, "fuel": 50 },
       "targetPriority": 45,
+      "budgetException": "Siege piece, not a field weapon: 300-tick setup, 8-tile minimum range and Phase 4 gating are what it is priced against, and none of those are in the power index.",
       "deploy": { "setupTicks": 300, "packTicks": 300 },
       "weapon": { "range": "24", "minRange": "8", "windupTicks": 30, "cooldownTicks": 200,
                   "projectile": "shell_rail", "accuracy": 50, "indirect": true,

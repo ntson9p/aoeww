@@ -111,7 +111,7 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 
 ## M11 — Balance & release
 - [x] M11-T1 — Balance matrix nightly + report — (2026-08-24, Opus 5, `tools/balance_matrix.ps1` discovers factions and maps from data/ and feeds balance_report.py; NEVER RUN)
-- [~] M11-T2 — Power-budget linter in validate — (2026-08-24, Opus 5, first form: flags power/cost outliers as a warning)
+- [x] M11-T2 — Power-budget linter in validate — (2026-08-24, Opus 5, median curve fitted per budget class, 20% warns / 40% blocks unless the def carries a written budgetException; `--no-lint-fail` escape hatch)
 - [~] M11-T3 — Soak & hardening (24h, save fuzz, attract mode) — (2026-08-24, Opus 5, `simcli soak` (paired-seed + save/load twins + heap watch) and the Godot attract mode exist; NO RUN HAS HAPPENED)
 - [x] M11-T4 — Options/accessibility complete — (2026-08-24, Opus 5, data-driven rebindable hotkeys, 3 colourblind palettes, UI scale, edge pan, content toggle, subtitles; screen-reader labels are tooltips only)
 - [~] M11-T5 — Steam checklist + AI disclosure (from provenance log) — (2026-08-24, Opus 5, `tools/release.ps1` + docs/AI-DISCLOSURE.md; store assets and the EA decision gate are human work)
