@@ -23,6 +23,8 @@ public enum NetMessage : byte
     Resume = 13,
     Chat = 14,
     PeerDropped = 15,
+    /// <summary>The host's scenario file, sent to a client that has just been welcomed (M9-T5).</summary>
+    ScenarioBlob = 16,
 }
 
 /// <summary>
@@ -190,6 +192,30 @@ public static class NetProtocol
             return ms.ToArray();
         }
     }
+
+    // -------------------------------------------------------------- scenario ---
+
+    /// <summary>
+    /// The host's scenario, verbatim (M9-T5). Sharing v1 is a file, so transferring one is
+    /// sending the file: the client parses the same bytes and therefore computes the same
+    /// scenario checksum, which is what makes the two Sims identical at tick 0.
+    ///
+    /// Sent once per client, right after Welcome, on the reliable channel. A mission is tens of
+    /// kilobytes and the lobby is not a hot path.
+    /// </summary>
+    public static byte[] ScenarioBlob(string json)
+    {
+        using (MemoryStream ms = new MemoryStream())
+        using (BinaryWriter w = new BinaryWriter(ms, Encoding.UTF8, true))
+        {
+            w.Write((byte)NetMessage.ScenarioBlob);
+            w.Write(json);
+            w.Flush();
+            return ms.ToArray();
+        }
+    }
+
+    public static string ReadScenarioBlob(BinaryReader r) => r.ReadString();
 
     public static byte[] Simple(NetMessage type, int a, long b)
     {

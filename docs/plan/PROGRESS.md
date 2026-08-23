@@ -91,7 +91,7 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 - [x] M8-T3 — Wire protocol + handshake gates — (2026-08-24, Opus 5, reuses CommandSerializer verbatim)
 - [x] M8-T4 — Lockstep scheduler (delay adapt, stalls, pause, drop) — (2026-08-24, Opus 5, scheduled SetDelay, exactly-once bundles)
 - [x] M8-T5 — Desync detection + forensics dumps + simcli diff — (2026-08-24, Opus 5)
-- [~] M8-T6 — Lobby, direct IP, scenario transfer — (2026-08-24, Opus 5, lobby + handshake gate + renumbering + the direct-IP screen and the lockstep handover; SCENARIO TRANSFER still missing)
+- [x] M8-T6 — Lobby, direct IP, scenario transfer — (2026-08-24, Opus 5, lobby + handshake gate + renumbering + direct-IP screen + lockstep handover + scenario transfer; NetVersion bumped to 2)
 - [x] M8-T7 — Observers + MP auto-replays — (2026-08-24, Opus 5, observers are clients with nothing to say; bundles ARE the replay body)
 - [~] M8-T8 — Loopback test suite (8 clients, loss/jitter, forced desync) — (2026-08-24, Opus 5, written, never run)
 - [x] M8-T9 — Anti-cheat measures as specced (stamping/validation/dumps) — (2026-08-24, Opus 5, host stamping + in-sim validation + desync + replays)
@@ -101,7 +101,7 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 - [~] M9-T2 — Editor shell (paint/place/inspect/undo/playtest) — (2026-08-24, Opus 5, full shell written; NEVER OPENED — no Godot run this session)
 - [x] M9-T3 — Trigger runtime + schema-generated UI — (2026-08-24, Opus 5, runtime + TriggerSchema table + generated forms; a test demands a schema row per enum member)
 - [x] M9-T4 — Mod overlays + validate --mods — (2026-08-24, Opus 5, per-id merge + the in-game mods panel: order, on/off, live checksum)
-- [~] M9-T5 — .ewscn sharing + lobby transfer — (2026-08-24, Opus 5, export/import + generated preview done; LOBBY TRANSFER still needs the LiteNetLib transport)
+- [x] M9-T5 — .ewscn sharing + lobby transfer — (2026-08-24, Opus 5, export/import + generated preview + the host sends the scenario file to every client after Welcome)
 
 ## M10 — Campaigns
 - [x] M10-T1 — Campaign framework + slides + profile saves — (2026-08-24, Opus 5, CampaignLoader + campaign select + slide/briefing player + profile.json + locale lookup + mission overlay; NEVER RUN)

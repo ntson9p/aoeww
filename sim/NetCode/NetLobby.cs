@@ -39,6 +39,13 @@ public sealed class NetLobby
     public MatchConfig Config = new();
     public string LocalName = "player";
 
+    /// <summary>
+    /// The scenario the match will run, as the raw file (M9-T5). Set on the HOST; clients
+    /// receive it and both sides parse the same bytes, so both compute the same scenario
+    /// checksum and start from the same forces. Empty means a generated map.
+    /// </summary>
+    public string ScenarioJson = "";
+
     /// <summary>Assigned by the host on Welcome. -1 means observer; -2 means not yet answered.</summary>
     public int LocalPlayerId { get; private set; } = -2;
 
@@ -141,6 +148,14 @@ public sealed class NetLobby
 
         _transport.Send(peer, NetProtocol.Welcome(playerId, playerId < 0 ? "observer" : ""), NetChannel.Ordered);
         Log("peer " + peer + " joined as " + (playerId < 0 ? "an observer" : "player " + playerId));
+
+        // The scenario goes out immediately after the welcome, so a client cannot reach the
+        // start message without the file the start message assumes it has.
+        if (ScenarioJson.Length > 0)
+        {
+            _transport.Send(peer, NetProtocol.ScenarioBlob(ScenarioJson), NetChannel.Ordered);
+            Log("sent the scenario to peer " + peer + " (" + ScenarioJson.Length + " bytes)");
+        }
 
         BroadcastLobbyState();
         Raise(OnLobbyChanged);
@@ -285,6 +300,15 @@ public sealed class NetLobby
                 case NetMessage.Hello:
                     if (_isHost) HandleHello(fromPeer, r);
                     break;
+
+                case NetMessage.ScenarioBlob:
+                {
+                    if (_isHost) break;              // the host already has it
+                    ScenarioJson = NetProtocol.ReadScenarioBlob(r);
+                    Log("received the host scenario (" + ScenarioJson.Length + " bytes)");
+                    Raise(OnLobbyChanged);
+                    break;
+                }
 
                 case NetMessage.Welcome:
                 {

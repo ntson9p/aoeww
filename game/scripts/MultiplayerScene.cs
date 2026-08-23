@@ -33,6 +33,7 @@ public partial class MultiplayerScene : Control
     private OptionButton _map = null!;
     private OptionButton _size = null!;
     private SpinBox _seed = null!;
+    private OptionButton _scenario = null!;
     private ItemList _slots = null!;
     private Label _status = null!;
     private Button _start = null!;
@@ -89,6 +90,13 @@ public partial class MultiplayerScene : Control
         _faction = new OptionButton();
         for (int i = 0; i < _data.Factions.Length; i++) _faction.AddItem(_data.Factions[i].Id);
         if (_faction.ItemCount > 0) _faction.Selected = 0;
+        _faction.ItemSelected += choice =>
+        {
+            // Only the host writes slots; a client picking a faction is a request the host has
+            // to grant, and the lobby protocol does not have that message yet.
+            if (_lobby == null || _transport == null || !_transport.IsHost) return;
+            _lobby.SetSlot(_lobby.LocalPlayerId, (int)choice, _lobby.LocalPlayerId);
+        };
         _setup.AddChild(Row("Faction", _faction));
 
         _map = new OptionButton();
@@ -103,6 +111,15 @@ public partial class MultiplayerScene : Control
 
         _seed = new SpinBox { MinValue = 0, MaxValue = 999999999, Step = 1, Value = 20260824 };
         _setup.AddChild(Row("Seed (host)", _seed));
+
+        // A scenario transfers as a FILE (M9-T5): the host sends the bytes and the client parses
+        // the same bytes, so both sides compute the same scenario checksum.
+        _scenario = new OptionButton();
+        _scenario.AddItem("(generated map)");
+        List<string> scenarios = ScenarioFiles.ListScenarios();
+        for (int i = 0; i < scenarios.Count; i++) _scenario.AddItem(scenarios[i]);
+        _scenario.Selected = 0;
+        _setup.AddChild(Row("Scenario (host)", _scenario));
 
         HBoxContainer buttons = new HBoxContainer();
         buttons.AddChild(NewButton("Host", OnHost));
@@ -147,7 +164,9 @@ public partial class MultiplayerScene : Control
 
         _transport = transport;
         StartLobby(true);
-        _status.Text = "Listening on port " + (int)_port.Value + ". Waiting for players.";
+
+        string scenarioNote = LoadHostScenario();
+        _status.Text = "Listening on port " + (int)_port.Value + ". Waiting for players." + scenarioNote;
         _start.Disabled = false;
     }
 
@@ -172,6 +191,51 @@ public partial class MultiplayerScene : Control
         };
 
         _status.Text = "Connecting to " + _address.Text + ":" + (int)_port.Value + "...";
+    }
+
+    /// <summary>
+    /// Reads the chosen scenario into the lobby. It is validated HERE, before anyone joins: a
+    /// scenario that fails to load is a lobby that would collapse at the start message, and the
+    /// host is the only person who can do anything about it.
+    /// </summary>
+    private string LoadHostScenario()
+    {
+        if (_lobby == null || _data == null) return "";
+        if (_scenario.Selected <= 0) return "";
+
+        string name = _scenario.GetItemText(_scenario.Selected);
+        string path = System.IO.Path.Combine(ScenarioFiles.ScenarioDirectory(), name);
+        if (!name.EndsWith(ScenarioFiles.PackageExtension, System.StringComparison.Ordinal))
+            path += ScenarioFiles.Extension;
+
+        string json;
+        if (name.EndsWith(ScenarioFiles.PackageExtension, System.StringComparison.Ordinal))
+        {
+            // A package is a zip. Unpack it and re-serialise, so what goes on the wire is always
+            // plain scenario JSON and the client needs no unpacking code at all.
+            string importError;
+            ScenarioDoc? imported = ScenarioFiles.Import(path, _data, out importError);
+            if (imported == null) return "  Scenario not loaded: " + importError;
+            json = ScenarioWriter.Write(imported, _data);
+        }
+        else
+        {
+            try
+            {
+                json = System.IO.File.ReadAllText(path);
+            }
+            catch (System.IO.IOException ex)
+            {
+                return "  Scenario not loaded: " + ex.Message;
+            }
+        }
+
+        ScenarioDoc doc = ScenarioLoader.Load(json, _data);
+        if (!doc.Ok)
+            return "  Scenario not loaded: " + (doc.Errors.Count > 0 ? doc.Errors[0] : "unknown error");
+
+        _lobby.ScenarioJson = json;
+        return "  Scenario: " + doc.Id + " (" + doc.Entities.Count + " placed units).";
     }
 
     private void StartLobby(bool isHost)
@@ -244,7 +308,32 @@ public partial class MultiplayerScene : Control
             if (slot.PlayerId >= 0) scheduler.MapPeerToPlayer(slot.PeerId, slot.PlayerId);
         }
 
+        // A scenario supplies the WORLD (map, forces, triggers); the lobby supplies the SEATS.
+        // Keeping the scenario's own player setups preserves what the mission was designed
+        // around - factions, teams, who starts where - and the lobby only decides which of
+        // those seats a human is sitting in.
+        ScenarioDoc? doc = null;
+        if (_lobby.ScenarioJson.Length > 0)
+        {
+            doc = ScenarioLoader.Load(_lobby.ScenarioJson, _data);
+            if (!doc.Ok)
+            {
+                _status.Text = "Scenario failed to load: " +
+                               (doc.Errors.Count > 0 ? doc.Errors[0] : "unknown error");
+                return;
+            }
+
+            int humans = 0;
+            for (int i = 0; i < _lobby.Slots.Count; i++)
+                if (_lobby.Slots[i].PlayerId >= 0) humans++;
+
+            config = doc.Config;
+            for (int i = 0; i < config.Players.Length; i++)
+                config.Players[i].IsAi = i >= humans;
+        }
+
         Sim sim = new Sim(_data, config);
+        if (doc != null) ScenarioLoader.ApplyTo(sim, _data, doc);
         scheduler.AttachSim(sim, _data, _lobby.LocalPlayerId);
         scheduler.RecordReplay(config, _data.DataChecksum);   // every multiplayer game auto-records
 
