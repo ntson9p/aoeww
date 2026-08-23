@@ -32,11 +32,16 @@ SimCore (no Godot refs, no floats, fixed-point Fix64, tick-based) simulates ever
 
 ## Current status
 
-**First implementation pass is done (2026-08-24) but has NEVER BEEN COMPILED** — that session
-ran under an explicit no-build constraint. M1-M9 are written: the deterministic sim core, map
-and movement, combat, economy, the Godot presentation layer, the in-sim AI, lockstep multiplayer
-over a loopback transport, and the scenario/trigger runtime, plus the full German and French
-rosters in `data/`.
+**The implementation is written end to end (2026-08-24) and has NEVER BEEN COMPILED** — that
+session ran under an explicit no-build constraint. Every task in the plan is now done or
+partially done except two that need a human: the M6-T9 vertical slice gate, and 12-T3 3D
+sourcing validation.
+
+Written: the deterministic sim core, map and movement, combat, economy, the Godot presentation
+layer, the in-sim AI, lockstep multiplayer over both a loopback and a real TCP transport, the
+scenario editor and trigger runtime, three campaigns totalling 16 missions, options and
+accessibility, and the asset-pipeline tooling. `data/` carries the full German and French
+rosters.
 
 **Before doing anything else: run `powershell -File tools/gate.ps1` and get it green.**
 Then `dotnet run --project sim/SimCli -- pin --write` to record the golden hash and the RNG
@@ -47,4 +52,8 @@ the compile errors probably are, and what to do next. `docs/plan/PROGRESS.md` ma
 box as provisional until the gate passes.
 
 The next real milestone is **M6-T9, the Vertical Slice gate** (`docs/SLICE-REVIEW.md`) — a human
-protocol, and nothing in M7/M8 should be polished until its Q1 is a clear yes.
+protocol, and nothing else should be polished until its Q1 is a clear yes.
+
+The single most valuable thing after the gate: **play tutorial mission 2 (Le Cateau) at two
+difficulties.** It is the first content whose *feel* is a design claim rather than a mechanical
+one, and fifteen other missions are built on top of that claim.

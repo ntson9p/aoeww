@@ -47,9 +47,10 @@ godot --headless --path game --quit          # presentation smoke test
 
 ## Current status
 
-See `docs/plan/PROGRESS.md`. Short version: M1-M9 are written but the first implementation pass
-was made under a no-build constraint, so **nothing has been compiled yet**. Getting the gate
-green is job one; `docs/AGENT-REPORT.md` has the punch list.
+See `docs/plan/PROGRESS.md`. Short version: the whole plan is written — sim, presentation, AI,
+multiplayer, editor, three campaigns, tooling — but it was all written under a no-build
+constraint, so **nothing has been compiled yet**. Getting the gate green is job one;
+`docs/AGENT-REPORT.md` has the punch list, and its last section is the current state.
 
 ## Two rules that are not negotiable
 
