@@ -40,10 +40,19 @@ public partial class SimRunner : Node
     public event System.Action<RenderSnapshot>? Ticked;
 
     public void Initialize(GameData data, MatchConfig config, int localPlayer)
+        => Initialize(data, config, localPlayer, null);
+
+    /// <summary>
+    /// A scenario is applied to the fresh Sim BEFORE the first snapshot, so tick 0 already has
+    /// the placed forces, the painted terrain and the trigger definitions attached. Playtesting
+    /// from the editor always comes through here, never through a Sim someone kept around.
+    /// </summary>
+    public void Initialize(GameData data, MatchConfig config, int localPlayer, ScenarioDoc? scenario)
     {
         Data = data;
         LocalPlayer = localPlayer;
         Sim = new Sim(data, config);
+        if (scenario != null) ScenarioLoader.ApplyTo(Sim, data, scenario);
         _front.CaptureFrom(Sim, Data, LocalPlayer, null);
         _back.CaptureFrom(Sim, Data, LocalPlayer, null);
     }

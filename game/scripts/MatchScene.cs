@@ -13,6 +13,12 @@ public partial class MatchScene : Node2D
     /// <summary>Set by the skirmish setup screen before the scene is entered.</summary>
     public static MatchSetup PendingSetup = MatchSetup.Default();
 
+    /// <summary>Set instead of PendingSetup when a scenario or a campaign mission is being played.</summary>
+    public static ScenarioDoc? PendingScenario;
+
+    /// <summary>Playtest came from the editor: Esc and F1 go back to the document, not the menu.</summary>
+    public static bool ReturnToEditor;
+
     private SimRunner _runner = null!;
     private CameraController _camera = null!;
     private WorldRenderer _world = null!;
@@ -31,11 +37,13 @@ public partial class MatchScene : Node2D
             return;
         }
 
-        MatchConfig config = PendingSetup.BuildConfig(data);
+        ScenarioDoc? scenario = PendingScenario;
+        MatchConfig config = scenario != null ? scenario.Config : PendingSetup.BuildConfig(data);
+        int localPlayer = scenario != null ? 0 : PendingSetup.LocalPlayer;
 
         _runner = new SimRunner { Name = "SimRunner" };
         AddChild(_runner);
-        _runner.Initialize(data, config, PendingSetup.LocalPlayer);
+        _runner.Initialize(data, config, localPlayer, scenario);
 
         _camera = new CameraController { Name = "Camera" };
         AddChild(_camera);
@@ -65,10 +73,10 @@ public partial class MatchScene : Node2D
 
         _runner.Ticked += OnTicked;
 
-        if (PendingSetup.StressUnitsPerPlayer > 0) SpawnStressArmies(data, config);
+        if (scenario == null && PendingSetup.StressUnitsPerPlayer > 0) SpawnStressArmies(data, config);
 
         // Open on the local player's home so the first frame is not an empty corner of the map.
-        _camera.CenterOn(FindHome(data, _runner.Sim.State, PendingSetup.LocalPlayer));
+        _camera.CenterOn(FindHome(data, _runner.Sim.State, localPlayer));
 
         GD.Print("Match started: " + config.MapWidth + "x" + config.MapHeight +
                  ", " + config.PlayerCount + " players, seed " + config.Seed +
@@ -158,9 +166,13 @@ public partial class MatchScene : Node2D
             _runner.SaveTo(path);
             _hud.Flash("Saved to " + path);
         }
-        else if (key.Keycode == Key.F1)
+        else if (key.Keycode == Key.F1 || (key.Keycode == Key.Escape && ReturnToEditor))
         {
-            GetTree().ChangeSceneToFile("res://scenes/MainMenu.tscn");
+            // A playtest is a throwaway sim; the document it came from is what survives.
+            bool toEditor = ReturnToEditor;
+            PendingScenario = null;
+            ReturnToEditor = false;
+            GetTree().ChangeSceneToFile(toEditor ? "res://scenes/Editor.tscn" : "res://scenes/MainMenu.tscn");
         }
     }
 }
