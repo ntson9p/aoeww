@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+
+# Godot 4
+.godot/
+game/.godot/
+*.translation
+
+# Tooling / runtime output
+desyncs/
+out/
+*.tmp
+*.log
+*.blend1
+
+# OS
+Thumbs.db
+.DS_Store

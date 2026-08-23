@@ -1,0 +1,36 @@
+; Engine configuration file.
+; Entrenched — presentation project. Renders SimCore state, submits Commands. Nothing else.
+
+config_version=5
+
+[application]
+
+config/name="Entrenched"
+config/description="AoE2-style RTS set in the Great War. Presentation layer only; the game lives in SimCore."
+run/main_scene="res://scenes/Boot.tscn"
+config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+config/icon="res://icon.svg"
+
+[dotnet]
+
+project/assembly_name="Entrenched.Game"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+textures/canvas_textures/default_texture_filter=0
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false

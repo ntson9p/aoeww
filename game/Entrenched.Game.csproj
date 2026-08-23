@@ -1,0 +1,17 @@
+<Project Sdk="Godot.NET.Sdk/4.7.0">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Entrenched.Game</RootNamespace>
+    <!-- Presentation may use engine types and floating point freely. It only READS sim
+         state (through snapshots) and WRITES Commands. -->
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\sim\SimCore\SimCore.csproj" />
+  </ItemGroup>
+
+</Project>

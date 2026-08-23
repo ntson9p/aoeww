@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Entrenched.Sim</RootNamespace>
+    <AssemblyName>SimCore</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- THE GAME. Pure C#. No engine references, ever. No package references either:
+         the core stays dependency-free so it can be embedded anywhere. -->
+  </PropertyGroup>
+
+</Project>
