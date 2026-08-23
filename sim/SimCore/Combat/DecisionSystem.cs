@@ -26,13 +26,17 @@ public static class DecisionSystem
 
             if (!e.GarrisonedIn.IsNone) continue;
 
+            // Staggered by slot, never by anything time-derived. Re-pathing while chasing is
+            // gated on the same beat so a moving target cannot make one unit flood the path queue.
+            bool scanTick = (s.Tick % SimConstants.SCAN_PERIOD) == (slot % SimConstants.SCAN_PERIOD);
+
             // Manual targets survive until they become illegal.
             if (c.TargetIsManual)
             {
                 Entity target;
                 if (s.TryGetAlive(c.Target, out target))
                 {
-                    MaintainEngagement(s, d, e, c, target);
+                    MaintainEngagement(s, d, e, c, target, scanTick);
                     continue;
                 }
                 if (c.HasGroundTarget) continue;
@@ -41,8 +45,6 @@ public static class DecisionSystem
             }
 
             if (e.Stance == Stance.NoAttack) { c.Target = EntityId.None; continue; }
-
-            bool scanTick = (s.Tick % SimConstants.SCAN_PERIOD) == (slot % SimConstants.SCAN_PERIOD);
 
             // Drop an auto-target that has died or slipped out of the envelope.
             if (!c.Target.IsNone)
@@ -55,7 +57,7 @@ public static class DecisionSystem
                 }
                 else
                 {
-                    MaintainEngagement(s, d, e, c, current);
+                    MaintainEngagement(s, d, e, c, current, scanTick);
                     continue;
                 }
             }
@@ -81,7 +83,7 @@ public static class DecisionSystem
     }
 
     /// <summary>Chase (or refuse to chase) an acquired target according to stance.</summary>
-    private static void MaintainEngagement(SimState s, GameData d, Entity e, CombatState c, Entity target)
+    private static void MaintainEngagement(SimState s, GameData d, Entity e, CombatState c, Entity target, bool mayRepath)
     {
         EntityDef def = d.Def(e.DefId);
         if (def.Weapon == null) return;
@@ -116,7 +118,7 @@ public static class DecisionSystem
         {
             MoveState m = MoveOrders.EnsureMove(e);
             bool needsNewPath = m.Kind != MoveKind.Engage
-                                || FixVec2.DistanceSquared(m.FinalGoal, target.Pos) > Fix64.One;
+                                || (mayRepath && FixVec2.DistanceSquared(m.FinalGoal, target.Pos) > Fix64.One);
             if (needsNewPath)
             {
                 FixVec2 anchor = m.LeashAnchor;

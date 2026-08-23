@@ -163,10 +163,26 @@ public static class MovementSystem
             if ((def.Flags & DefFlag.CrushesWire) != 0)
             {
                 int ntx = next.TileX, nty = next.TileY;
-                if (map.HasFlag(ntx, nty, TileFlag.Wire) && (ntx != tx || nty != ty))
+                bool enteredNewTile = ntx != tx || nty != ty;
+
+                if (map.HasFlag(ntx, nty, TileFlag.Wire) && enteredNewTile)
                 {
                     map.SetFlags(ntx, nty, TileFlag.None, TileFlag.Wire);
                     s.Events.Emit(SimEventKind.Impact, next, 0, 0, 1);
+                }
+
+                // Crossing a trench costs the SEGMENT, once per tile entered — that is a tank's
+                // job (DESIGN 8.4), and it is why an unsupported trench line loses to armour.
+                if (enteredNewTile && map.HasFlag(ntx, nty, TileFlag.TrenchLine)
+                    && !map.HasFlag(ntx, nty, TileFlag.Crossing))
+                {
+                    int occupant = map.OccupantSlot[nty * map.W + ntx];
+                    if (occupant >= 0 && occupant < s.Entities.Count)
+                    {
+                        Entity? segment = s.Entities[occupant];
+                        if (segment != null && segment.IsAlive && s.IsEnemy(e.PlayerId, segment.PlayerId))
+                            DamageCalc.ApplyDamage(s, d, segment, SimConstants.TANK_TRENCH_CRUSH_DAMAGE, e.PlayerId);
+                    }
                 }
             }
 

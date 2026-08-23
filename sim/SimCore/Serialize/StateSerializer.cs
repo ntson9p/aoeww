@@ -306,6 +306,8 @@ public static class StateSerializer
             w.Write(c.Repairing);
             w.Write(c.CarriedResource);
             w.Write(c.IdleTicks);
+            w.Write(c.WireCutProgress);
+            w.Write(c.WireCutTile);
         }
 
         w.Write((byte)(e.Building != null ? 1 : 0));
@@ -859,6 +861,8 @@ public static class StateSerializer
             c.Repairing = r.ReadBoolean();
             c.CarriedResource = r.ReadInt32();
             c.IdleTicks = r.ReadInt32();
+            c.WireCutProgress = r.ReadInt32();
+            c.WireCutTile = r.ReadInt32();
             e.Econ = c;
         }
 

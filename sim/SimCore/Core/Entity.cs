@@ -10,7 +10,11 @@ public sealed class Entity
 {
     public EntityId Id;
 
-    /// <summary>Owning player index, or <see cref="SimState.NEUTRAL_PLAYER"/> for gaia/neutral things.</summary>
+    /// <summary>
+    /// Owning player index. Neutral things (resource nodes, Rail Junctions, scenery) belong to
+    /// Gaia, which is a REAL player at index <c>SimState.GaiaPlayerIndex</c> rather than an
+    /// owner id of -1 — that removes every negative-owner special case from the systems.
+    /// </summary>
     public int PlayerId;
 
     public int DefId;

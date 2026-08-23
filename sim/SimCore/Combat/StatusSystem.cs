@@ -39,6 +39,9 @@ public static class StatusSystem
                     RunMedic(s, d, e);
                     break;
                 case UnitRole.Engineer:
+                    RunWireCut(s, d, e);
+                    RunRepair(s, d, e, def);
+                    break;
                 case UnitRole.Laborer:
                     RunRepair(s, d, e, def);
                     break;
@@ -143,6 +146,45 @@ public static class StatusSystem
             target.Hp++;
         }
         if (target.Hp >= maxHp) { ec.Repairing = false; ec.WorkTarget = EntityId.None; ec.Carried = Fix64.Zero; }
+    }
+
+    // ------------------------------------------------------------ wire cutting ---
+
+    /// <summary>
+    /// Engineers clear a wire tile with a 60-tick channel (M4-T6). Wire is cheap, spammable and
+    /// counterable — this is the cheap counter; artillery is the expensive one.
+    /// </summary>
+    private static void RunWireCut(SimState s, GameData d, Entity engineer)
+    {
+        EconState? ec = engineer.Econ;
+        if (ec == null || ec.WireCutTile < 0) return;
+
+        MapGrid map = s.Map;
+        if (ec.WireCutTile >= map.W * map.H) { ec.WireCutTile = -1; return; }
+
+        int tx = ec.WireCutTile % map.W;
+        int ty = ec.WireCutTile / map.W;
+
+        // Somebody else (or a shell) already cleared it.
+        if (!map.HasFlag(tx, ty, TileFlag.Wire)) { ec.WireCutTile = -1; ec.WireCutProgress = 0; return; }
+
+        if (engineer.Pos.TileX != tx || engineer.Pos.TileY != ty)
+        {
+            ec.WireCutProgress = 0;
+            if (engineer.Move == null || engineer.Move.Kind == MoveKind.None)
+                MoveOrders.OrderSingleMove(s, d, engineer, FixVec2.TileCenter(tx, ty), MoveKind.Move);
+            return;
+        }
+
+        if (engineer.Move != null) engineer.Move.Clear();
+
+        ec.WireCutProgress++;
+        if (ec.WireCutProgress < SimConstants.WIRE_CUT_TICKS) return;
+
+        map.SetFlags(tx, ty, TileFlag.None, TileFlag.Wire);
+        ec.WireCutTile = -1;
+        ec.WireCutProgress = 0;
+        s.Events.Emit(SimEventKind.Impact, engineer.Pos, engineer.Id.Slot, 0, 2);
     }
 
     private static void HealGarrison(SimState s, GameData d, Entity building)

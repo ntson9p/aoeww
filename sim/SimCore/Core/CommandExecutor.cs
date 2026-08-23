@@ -128,9 +128,22 @@ public static class CommandExecutor
     private static void DoDelete(SimState s, GameData d, DeleteCommand cmd)
     {
         List<int> slots = Own(s, cmd);
+        Player p = s.Players[cmd.PlayerId];
+
         for (int i = 0; i < slots.Count; i++)
         {
             Entity e = s.Entities[slots[i]]!;
+
+            // Cancelling a foundation refunds: in full before any work went in, half afterwards.
+            // Integer halves round DOWN, so a cancel loop can never mint resources.
+            if (e.Building != null && !e.Building.Complete)
+            {
+                int percent = e.Building.BuildProgressTicks > 0
+                            ? SimConstants.REFUND_AFTER_START_PCT
+                            : SimConstants.REFUND_BEFORE_START_PCT;
+                p.Refund(e.Building.PaidCost, percent);
+            }
+
             e.Hp = 0;
             e.PendingDestroy = true;
         }
@@ -357,6 +370,11 @@ public static class CommandExecutor
                     if ((def.Flags & DefFlag.CanCutWire) == 0) continue;
                     int tx = cmd.Point.TileX, ty = cmd.Point.TileY;
                     if (!s.Map.HasFlag(tx, ty, TileFlag.Wire)) continue;
+                    if (e.Econ == null) e.Econ = new EconState { CarryCap = def.CarryCap };
+                    e.Econ.WireCutTile = ty * s.Map.W + tx;
+                    e.Econ.WireCutProgress = 0;
+                    e.Econ.Repairing = false;
+                    e.Econ.WorkTarget = EntityId.None;
                     MoveOrders.OrderSingleMove(s, d, e, FixVec2.TileCenter(tx, ty), MoveKind.Move);
                     break;
                 }
@@ -454,6 +472,23 @@ public static class CommandExecutor
         int oy = cmd.TileY;
 
         if (!map.FootprintFree(ox, oy, w, h, MoveDomain.Foot, true)) { Drop("build: footprint blocked"); return; }
+
+        // Trench drag-build sends one command per segment, so the server-side cap is expressed as
+        // a limit on OUTSTANDING foundations rather than on the size of one command.
+        if (def.Role == UnitRole.Trench || def.Role == UnitRole.Crossing)
+        {
+            int pending = 0;
+            for (int slot = 0; slot < s.Entities.Count; slot++)
+            {
+                Entity? existing = s.Entities[slot];
+                if (existing == null || !existing.IsAlive) continue;
+                if (existing.PlayerId != cmd.PlayerId) continue;
+                if (existing.Building == null || existing.Building.Complete) continue;
+                UnitRole role = d.Def(existing.DefId).Role;
+                if (role == UnitRole.Trench || role == UnitRole.Crossing) pending++;
+            }
+            if (pending >= SimConstants.TRENCH_DRAG_CAP) { Drop("build: too many trench foundations pending"); return; }
+        }
 
         // AoE2 rule: you may only build where you have explored.
         Player p = s.Players[cmd.PlayerId];

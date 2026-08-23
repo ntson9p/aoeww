@@ -175,6 +175,10 @@ public sealed class EconState
 
     /// <summary>Idle tracking for the UI idle-Laborer button and the AI's re-tasking pass.</summary>
     public int IdleTicks;
+
+    /// <summary>Engineer wire-cutting channel: ticks spent, and the tile being cut (-1 when idle).</summary>
+    public int WireCutProgress;
+    public int WireCutTile = -1;
 }
 
 /// <summary>M5 — construction progress and footprint bookkeeping.</summary>

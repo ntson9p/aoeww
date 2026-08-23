@@ -134,7 +134,21 @@ public static class CombatSystem
         int elevationDelta = ps.ElevationAtFire - s.Map.ElevationAt(target.Pos.TileX, target.Pos.TileY);
         int dmg = DamageCalc.Damage(s, d, ps.Attack, target, elevationDelta);
         dmg = TrenchSystem.ApplyRearArc(d, target, ShooterPos(s, ps, p.Pos), dmg);
+
+        bool wasAlive = target.IsAlive;
+        FixVec2 where = target.Pos;
         DamageCalc.ApplyDamage(s, d, target, dmg, p.PlayerId);
+
+        // A sniper kill is a one-time morale ping on the victim's comrades, not on everyone.
+        if (wasAlive && !target.IsAlive)
+        {
+            Entity shooter;
+            if (s.TryGet(ps.Shooter, out shooter) && d.Def(shooter.DefId).Role == UnitRole.Sniper)
+            {
+                Suppression.ApplyPulse(s, d, where, SimConstants.SUPP_SNIPER_PING_RADIUS,
+                                       SimConstants.SUPP_GAIN_SNIPER_KILL, where, p.PlayerId);
+            }
+        }
 
         if (target.Garrison != null && target.Garrison.Occupants.Count > 0
             && DamageCalc.HasFortificationBonus(ps.Attack))

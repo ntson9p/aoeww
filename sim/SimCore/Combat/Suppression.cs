@@ -18,6 +18,14 @@ public static class Suppression
     /// the suppressor may die, but where the fire came from is still a place to crawl away from.
     /// </summary>
     public static void ApplyPulse(SimState s, GameData d, FixVec2 center, Fix64 radius, int amount, FixVec2 sourcePos)
+        => ApplyPulse(s, d, center, radius, amount, sourcePos, -1);
+
+    /// <summary>
+    /// <paramref name="hostileToPlayer"/> restricts the pulse to that player's ENEMIES. Used by
+    /// the sniper morale ping, which rattles the dead man's comrades and nobody else.
+    /// </summary>
+    public static void ApplyPulse(SimState s, GameData d, FixVec2 center, Fix64 radius, int amount,
+                                  FixVec2 sourcePos, int hostileToPlayer)
     {
         if (amount <= 0) return;
         Fix64 radiusSq = radius * radius;
@@ -34,6 +42,7 @@ public static class Suppression
                     Entity? e = s.Entities[slot];
                     if (e == null || !e.IsAlive) continue;
                     if (FixVec2.DistanceSquared(e.Pos, center) > radiusSq) continue;
+                    if (hostileToPlayer >= 0 && !s.IsEnemy(hostileToPlayer, e.PlayerId)) continue;
                     Add(s, d, e, amount, sourcePos);
                 }
             }
