@@ -201,3 +201,110 @@ If a pillar test fails tomorrow, read its message before touching its threshold.
 of `PillarTest_PinAndFlank_FrontalAssaultStalls` is that suppression stops an attack *without
 deleting the army*; if it fails because the attackers all died, the fix is in the data, not the
 assertion.
+
+---
+
+## 9. Second block of work — M9 editor, M10 campaign, M11 polish
+
+Everything in §§1–8 above still holds. This section covers what was added after it, in the same
+no-build conditions. Commits, newest last:
+
+| Commit | What |
+|---|---|
+| `phaseDelta effect` | A faction bonus can move *availability*, not just numbers. Germany's DESIGN §9 "Gas Shells one phase early" is now in the data instead of quietly missing. Plus `simcli scenario`. |
+| `M9-T1` | Painted tile maps (RLE + Base64), a scenario **writer**, and `TriggerSchema` — the table that says what each trigger parameter means. |
+| `M9-T2/T5` | The scenario editor: paint, place, inspect, areas, triggers, undo, playtest, save, `.ewscn` export/import. |
+| `M9 review pass` | Four bugs found by reading the editor back. |
+| `M10-T1/T2/T3` | Campaign framework, locale lookup, profile saves, mission overlay, and the three missing tutorial missions. |
+| `M11-T4` | Options and accessibility: data-driven rebindable hotkeys, colourblind palettes, UI scale, content toggle. |
+| `M11-T1/T3/T5/T6` | `simcli soak`, `simcli locale`, attract mode, `tools/balance_matrix.ps1`, `docs/AI-DISCLOSURE.md`, `docs/LOCALIZATION.md`. |
+| `Resume from a save` | F5 has written quicksaves since M2 and nothing could read one back. Now it can. |
+
+### New commands worth running early
+
+| Command | Why |
+|---|---|
+| `dotnet run --project sim/SimCli -- locale` | Fails on any locale key the game would show but the file lacks. Cheap, and it exercises the campaign + scenario + schema walk. |
+| `dotnet run --project sim/SimCli -- soak --matches 4 --cap 10` | Short version of the soak. Every match runs three ways at once (reference, paired-seed twin, save/load twin), so this is also the fastest way to find a save-format bug. |
+| `dotnet run --project sim/SimCli -- scenario data/scenarios/tutorial_02_le_cateau.json --ticks 4000` | Runs a mission headlessly. It warns if no trigger ever fires, which is almost always what a broken mission looks like. |
+| `powershell -File tools/balance_matrix.ps1 -Games 5` | Smoke-sized matrix. Use `-Games 40` for the real nightly. |
+
+### Bugs found and fixed while writing this block
+
+These are worth reading, because each one was a real defect that reading found and no test would
+have caught until much later:
+
+1. **`IssueGarrison` addressed its holder by raw slot and generation.** A scenario author cannot
+   possibly know a runtime `EntityId`, and one that guessed would break on any edit that changed
+   spawn order. It takes a **tag** now.
+2. **`SetGameSpeed` and `EndMatchToSlide` emitted the wrong presentation events** (`PlayMusic`
+   and `Victory`). The second one would have shown a victory banner at the end of a *losing*
+   mission.
+3. **Trigger parameters could only be raw def ids.** Def ids come from an ordinal sort across all
+   content, so they move whenever content is added — a mission storing the number would silently
+   start spawning something else. Def and tech parameters can now be written as names in both
+   directions, which is also what made hand-authoring the tutorial missions possible at all.
+4. **The editor's inspector "Facing" box aliased the placement "Facing" box.** Selecting a unit
+   silently changed the tool's placement facing.
+5. **Editor validation ran on every mouse-motion event** — it walks every entity and trigger.
+6. **An area dragged off the edge of the map was stored out of bounds**, where it would silently
+   never contain anything: the hardest kind of broken trigger to find.
+7. **The Area tool opened an empty undo step on a right-click.**
+
+### Decisions in this block (full reasoning in `docs/DECISIONS.md`)
+
+- **Editor undo is snapshot-based** — every step is the document written out as scenario JSON,
+  and undo reloads it. An inverse-operation stack needs a correct inverse for every tool forever,
+  and one wrong inverse corrupts a mission silently. This costs a few KB per step and it
+  exercises the save path on *every* edit.
+- **The editor draws the document, not a paused Sim.** Painting terrain into a live sim would
+  make the editor a second, weaker authority over sim state.
+- **Campaigns live outside `GameData`** and outside the data checksum: nothing in a campaign
+  reaches the simulation, and a rewritten briefing must not churn the checksum the multiplayer
+  handshake compares.
+- **Difficulty is data.** The chosen rank is written onto the AI players and nothing else;
+  missions get harder because their own triggers ask "Difficulty is General?". A test fails any
+  mission that hands an AI player resources from a difficulty-gated trigger.
+- **The tutorial missions use a blank map with hand-placed resource nodes.** A generated map puts
+  trees wherever the seed decides, and a teaching mission needs the lesson in a known place.
+
+### Where the compile errors probably are, in this block
+
+Ranked by how much of it is Godot API surface I could not check against a compiler:
+
+1. **`game/scripts/editor/*` and `game/scripts/campaign/*`** — the largest new Godot surface.
+   Watch for: `ItemList.SetItemDisabled` / `IsItemDisabled`, `TabContainer` child naming,
+   `Control.LayoutPreset.*Wide` plus offsets, `Image.CreateEmpty` / `SavePngToBuffer`,
+   `OS.GetSystemDir`, and `ScrollContainer` sizing.
+2. **`game/scripts/OptionsScene.cs`** — `Window.ContentScaleFactor`, `AudioServer.GetBusIndex`,
+   `Mathf.LinearToDb`, `_UnhandledKeyInput`.
+3. **`sim/SimCli/Program.cs`** — the two new verbs are plain C# but they are long, and `Soak`
+   uses `Sim.Load(data, stream)` and `MatchConfig.Clone()`.
+4. **`sim/SimCore/Data/ScenarioWriter.cs`** — hand-built JSON with a lot of escaped quotes.
+
+A syntax check I *could* run found every C# file in the repo balanced on braces and parentheses,
+and every static member reference among the new types resolving to a real declaration. That is
+not a compiler, but it rules out the whole class of "I mistyped a member name" errors.
+
+### Still not done, and why
+
+| Item | Status |
+|---|---|
+| M8-T2 LiteNetLib transport | Still only `LoopbackTransport`. Adding an unverifiable NuGet dependency in a no-build session risks the whole restore. ~150 lines behind `ITransport`. |
+| M9-T5 lobby scenario transfer | The `.ewscn` file format and export/import exist; the lobby half needs the real transport. |
+| M10-T3 Verdun + Kaiserschlacht | 12 of 16 missions unwritten. The tutorial 4 are done and CI-validated. This is content authoring, and it wants a playable build first — every mission below is a guess until someone plays one. |
+| M10-T4 tone checklist pass | The four tutorial missions were written against the DESIGN §15 rules, but the pass itself is a human review. |
+| M11-T2 power-budget linter | Exists in first form (flags outliers as warnings). The `budget_exception` field and CI-blocking severities are not wired. |
+| M11-T4 screen-reader labels | Every control carries a tooltip that doubles as its description. Godot 4.7's accessibility API needs verifying against a running editor before being wired; guessing at an API name in a no-build session would be worse than the gap. |
+| M12 asset pipeline | Untouched. It needs Blender and a running exporter. |
+| Britain and Russia | Beta scope. Half-expressing their DESIGN §9 bonuses would leave content that contradicts the spec. |
+
+### The one thing I would most like checked by a human
+
+**Play tutorial mission 2 (Le Cateau) at Sergeant and at General.** It is the first piece of
+content in this repository whose *feel* is a design claim rather than a mechanical one: it
+asserts that a machine gun in a trench, against scripted waves, produces the suppression-led
+firefight the whole game is built around. Every number in it — the 3,600-tick countdown, the
+400-tick wave interval, four riflemen per wave — is a guess made without ever seeing the game
+run. If the pillar does not read there, it does not read anywhere, and that is worth knowing
+before twelve more missions are written on top of it.
