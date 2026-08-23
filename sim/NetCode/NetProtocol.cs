@@ -70,13 +70,20 @@ public static class NetProtocol
 
     // ---------------------------------------------------------------- Welcome ---
 
-    public static byte[] Welcome(int assignedPlayerId, string reason)
+    /// <summary>
+    /// The host's answer to a Hello. It carries the client's PEER id as well as its player id,
+    /// because on a real socket transport a client has no way to learn the id the host filed it
+    /// under — and without it, a lobby renumbering (someone leaves, seats close up) would leave
+    /// that client unable to recognise its own row and holding a stale player id into the match.
+    /// </summary>
+    public static byte[] Welcome(int assignedPlayerId, int peerId, string reason)
     {
         using (MemoryStream ms = new MemoryStream())
         using (BinaryWriter w = new BinaryWriter(ms, Encoding.UTF8, true))
         {
             w.Write((byte)NetMessage.Welcome);
             w.Write(assignedPlayerId);      // negative means rejected
+            w.Write(peerId);
             w.Write(reason);
             w.Flush();
             return ms.ToArray();

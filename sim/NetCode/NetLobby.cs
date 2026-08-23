@@ -46,6 +46,14 @@ public sealed class NetLobby
     /// </summary>
     public string ScenarioJson = "";
 
+    /// <summary>
+    /// The peer id the host filed this endpoint under, learned from Welcome. The loopback
+    /// transport knows its own id; a socket transport does not, and the client has to be told.
+    /// </summary>
+    private int _localPeerId = -1;
+
+    private int LocalPeerId => _localPeerId >= 0 ? _localPeerId : _transport.LocalPeerId;
+
     /// <summary>Assigned by the host on Welcome. -1 means observer; -2 means not yet answered.</summary>
     public int LocalPlayerId { get; private set; } = -2;
 
@@ -130,7 +138,7 @@ public sealed class NetLobby
         if (reason.Length > 0)
         {
             Log("rejecting peer " + peer + ": " + reason);
-            _transport.Send(peer, NetProtocol.Welcome(-2, reason), NetChannel.Ordered);
+            _transport.Send(peer, NetProtocol.Welcome(-2, peer, reason), NetChannel.Ordered);
             _transport.Disconnect(peer);
             return;
         }
@@ -146,7 +154,7 @@ public sealed class NetLobby
             Difficulty = AiDifficulty.Captain,
         });
 
-        _transport.Send(peer, NetProtocol.Welcome(playerId, playerId < 0 ? "observer" : ""), NetChannel.Ordered);
+        _transport.Send(peer, NetProtocol.Welcome(playerId, peer, playerId < 0 ? "observer" : ""), NetChannel.Ordered);
         Log("peer " + peer + " joined as " + (playerId < 0 ? "an observer" : "player " + playerId));
 
         // The scenario goes out immediately after the welcome, so a client cannot reach the
@@ -228,7 +236,7 @@ public sealed class NetLobby
         }
         BroadcastLobbyState();
         for (int i = 0; i < _slots.Count; i++)
-            if (_slots[i].PeerId == _transport.LocalPeerId) LocalPlayerId = _slots[i].PlayerId;
+            if (_slots[i].PeerId == LocalPeerId) LocalPlayerId = _slots[i].PlayerId;
 
         List<PlayerSetup> setups = new List<PlayerSetup>();
         for (int i = 0; i < _slots.Count; i++)
@@ -313,7 +321,15 @@ public sealed class NetLobby
                 case NetMessage.Welcome:
                 {
                     int assigned = r.ReadInt32();
+                    int assignedPeer = r.ReadInt32();
                     string reason = r.ReadString();
+
+                    // Remember the peer id the host filed us under: it is how we find our own
+                    // row after a renumbering, and a socket transport cannot tell us itself.
+                    _localPeerId = assignedPeer;
+                    TcpTransport? tcp = _transport as TcpTransport;
+                    if (tcp != null) tcp.SetLocalPeerId(assignedPeer);
+
                     if (assigned == -2)
                     {
                         RejectionReason = reason;
@@ -350,7 +366,7 @@ public sealed class NetLobby
                     // Our own id can be renumbered when the lobby changes, so re-read it here
                     // rather than trusting the one Welcome handed out.
                     for (int i = 0; i < _slots.Count; i++)
-                        if (_slots[i].PeerId == _transport.LocalPeerId) LocalPlayerId = _slots[i].PlayerId;
+                        if (_slots[i].PeerId == LocalPeerId) LocalPlayerId = _slots[i].PlayerId;
 
                     Raise(OnLobbyChanged);
                     break;
