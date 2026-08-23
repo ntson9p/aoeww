@@ -112,6 +112,13 @@ public static class MovementSystem
                 continue;
             }
 
+            // Attack-move HALTS to fight and resumes when the fight is over (the AoE2 contract).
+            // No extra state is needed: the order and its waypoints stay intact while the unit
+            // stands, so it walks on by itself once the target is gone. Without this, an
+            // attack-moving wave strolls straight through an MG arc while trading shots, and the
+            // whole "position beats mass" pillar quietly stops working.
+            if (m.Kind == MoveKind.AttackMove && HasTargetInRange(s, d, e)) continue;
+
             Fix64 step = EffStats.SpeedPerTick(s, d, e);
             if (m.GroupSpeedCap.Raw > 0 && m.GroupSpeedCap < step) step = m.GroupSpeedCap;
             if (step.Raw <= 0) continue;
@@ -199,6 +206,18 @@ public static class MovementSystem
 
             UpdateStuckWatchdog(s, d, e, m, step);
         }
+    }
+
+    private static bool HasTargetInRange(SimState s, GameData d, Entity e)
+    {
+        CombatState? c = e.Combat;
+        if (c == null) return false;
+        if (e.Stance == Stance.NoAttack) return false;
+
+        Entity target;
+        if (!s.TryGetAlive(c.Target, out target)) return false;
+
+        return Targeting.EdgeDistance(d, e, target) <= EffStats.Range(s, d, e);
     }
 
     private static FixVec2 ComputeDesiredPoint(SimState s, GameData d, Entity e, MoveState m,

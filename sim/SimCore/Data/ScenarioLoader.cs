@@ -302,17 +302,22 @@ public static class ScenarioLoader
             EntityDef def = data.Def(placed.DefId);
             EntityId id;
 
+            // A scenario file is authored content and can name any tile it likes; clamp rather
+            // than trust, because an off-map entity would index the tile arrays out of range.
+            int tileX = SimMath.Clamp(placed.TileX, 0, s.Map.W - 1);
+            int tileY = SimMath.Clamp(placed.TileY, 0, s.Map.H - 1);
+
             if (def.Kind == EntityKind.Building)
             {
-                id = EntitySetup.SpawnBuilding(s, data, placed.DefId, owner, placed.TileX, placed.TileY, false, placed.Facing4);
+                id = EntitySetup.SpawnBuilding(s, data, placed.DefId, owner, tileX, tileY, false, placed.Facing4);
             }
             else if (def.Kind == EntityKind.ResourceNode)
             {
-                id = EntitySetup.SpawnNode(s, data, placed.DefId, placed.TileX, placed.TileY);
+                id = EntitySetup.SpawnNode(s, data, placed.DefId, tileX, tileY);
             }
             else
             {
-                id = s.SpawnEntity(placed.DefId, owner, FixVec2.TileCenter(placed.TileX, placed.TileY));
+                id = s.SpawnEntity(placed.DefId, owner, FixVec2.TileCenter(tileX, tileY));
                 if (!id.IsNone)
                 {
                     EntitySetup.InitializeUnit(s, data, s.Entities[id.Slot]!, def);

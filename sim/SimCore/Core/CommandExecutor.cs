@@ -95,26 +95,33 @@ public static class CommandExecutor
         EntityDef def = d.Def(cmd.DefId);
         int count = SimMath.Clamp(cmd.Count, 1, 64);
 
+        // Dev-gated, but still clamped: an entity outside the map would index the tile arrays
+        // out of range, and the sim never throws.
+        FixVec2 origin = FixVec2.TileCenter(SimMath.Clamp(cmd.Pos.TileX, 0, s.Map.W - 1),
+                                            SimMath.Clamp(cmd.Pos.TileY, 0, s.Map.H - 1));
+
         for (int i = 0; i < count; i++)
         {
             if (def.Kind == EntityKind.Building)
             {
-                EntitySetup.SpawnBuilding(s, d, cmd.DefId, owner, cmd.Pos.TileX, cmd.Pos.TileY, false, 0);
+                EntitySetup.SpawnBuilding(s, d, cmd.DefId, owner, origin.TileX, origin.TileY, false, 0);
                 continue;
             }
             if (def.Kind == EntityKind.ResourceNode)
             {
-                EntitySetup.SpawnNode(s, d, cmd.DefId, cmd.Pos.TileX, cmd.Pos.TileY);
+                EntitySetup.SpawnNode(s, d, cmd.DefId, origin.TileX, origin.TileY);
                 continue;
             }
 
             // Units spread over a deterministic ring so a stack of 20 does not start coincident.
             int ring = i == 0 ? 0 : 1 + (i - 1) / 8;
             int step = i == 0 ? 0 : (i - 1) % 8;
-            FixVec2 pos = cmd.Pos;
+            FixVec2 pos = origin;
             if (ring > 0)
                 pos = pos + new FixVec2(Fix64.FromInt(MapGrid.NeighborDx[step] * ring),
                                         Fix64.FromInt(MapGrid.NeighborDy[step] * ring));
+            pos = new FixVec2(Fix64.Clamp(pos.X, Fix64.Zero, Fix64.FromInt(s.Map.W) - Fix64.Epsilon),
+                              Fix64.Clamp(pos.Y, Fix64.Zero, Fix64.FromInt(s.Map.H) - Fix64.Epsilon));
 
             EntityId id = s.SpawnEntity(cmd.DefId, owner, pos);
             if (id.IsNone) return;
