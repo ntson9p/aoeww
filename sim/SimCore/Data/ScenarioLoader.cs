@@ -15,13 +15,42 @@ public struct PlacedEntity
     public int Tag;
 }
 
+/// <summary>
+/// Hand-painted tile layers (M9-T1). Present only for an editor map; a generator map leaves
+/// this null and the map script produces the terrain instead.
+/// </summary>
+public sealed class ScenarioTiles
+{
+    public int W;
+    public int H;
+    public byte[] Terrain = System.Array.Empty<byte>();
+    public byte[] Flags = System.Array.Empty<byte>();
+    public sbyte[] Elevation = System.Array.Empty<sbyte>();
+
+    public ScenarioTiles() { }
+
+    public ScenarioTiles(int w, int h)
+    {
+        W = w; H = h;
+        Terrain = new byte[w * h];
+        Flags = new byte[w * h];
+        Elevation = new sbyte[w * h];
+    }
+}
+
 /// <summary>Everything a scenario file produces: config, triggers, and the pre-placed forces.</summary>
 public sealed class ScenarioDoc
 {
     public string Id = "";
+    public string NameKey = "";
+    public string Author = "";
     public MatchConfig Config = new();
     public Scenario Scenario = new();
     public List<PlacedEntity> Entities = new();
+
+    /// <summary>Explicit painted terrain, or null when <see cref="MatchConfig.MapScriptId"/> generates it.</summary>
+    public ScenarioTiles? Tiles;
+
     public List<string> Errors = new();
     public bool Ok => Errors.Count == 0;
 }
@@ -54,6 +83,8 @@ public static class ScenarioLoader
         {
             JsonElement root = parsed.RootElement;
             doc.Id = JsonHelp.GetString(root, "id", "scenario");
+            doc.NameKey = JsonHelp.GetString(root, "nameKey");
+            doc.Author = JsonHelp.GetString(root, "author");
             doc.Scenario.Id = doc.Id;
 
             ReadMap(root, data, doc);
@@ -82,6 +113,46 @@ public static class ScenarioLoader
         doc.Config.MapScriptId = script.Length == 0 ? -1 : data.MapScriptIdOf(script);
         if (script.Length > 0 && doc.Config.MapScriptId < 0)
             doc.Errors.Add("scenario references unknown map script '" + script + "'");
+
+        ReadTiles(map, doc);
+    }
+
+    /// <summary>
+    /// Explicit tile layers, Base64 over run-length pairs. A malformed layer is a load ERROR,
+    /// never a silent half-painted map: the map is part of the determinism contract, so a
+    /// scenario that cannot reproduce its terrain byte-for-byte must refuse to start.
+    /// </summary>
+    private static void ReadTiles(JsonElement map, ScenarioDoc doc)
+    {
+        JsonElement tiles;
+        if (!JsonHelp.TryProp(map, "tiles", out tiles) || tiles.ValueKind != JsonValueKind.Object) return;
+
+        int w = doc.Config.MapWidth, h = doc.Config.MapHeight;
+        int count = w * h;
+        ScenarioTiles painted = new ScenarioTiles { W = w, H = h };
+
+        byte[] terrain;
+        if (!RleCodec.TryDecode(JsonHelp.GetString(tiles, "terrain"), count, out terrain))
+        {
+            doc.Errors.Add("scenario tile layer 'terrain' is malformed or is not " + count + " tiles");
+            return;
+        }
+        painted.Terrain = terrain;
+
+        byte[] flags;
+        if (RleCodec.TryDecode(JsonHelp.GetString(tiles, "flags"), count, out flags)) painted.Flags = flags;
+        else painted.Flags = new byte[count];
+
+        sbyte[] elevation;
+        if (RleCodec.TryDecodeSigned(JsonHelp.GetString(tiles, "elevation"), count, out elevation))
+            painted.Elevation = elevation;
+        else painted.Elevation = new sbyte[count];
+
+        // A painted map that also names a generator would be ambiguous about which one wins.
+        if (doc.Config.MapScriptId >= 0)
+            doc.Errors.Add("scenario has both painted tiles and map script — pick one");
+
+        doc.Tiles = painted;
     }
 
     private static void ReadPlayers(JsonElement root, GameData data, ScenarioDoc doc)
@@ -291,6 +362,8 @@ public static class ScenarioLoader
         SimState s = sim.State;
         s.Scenario = doc.Scenario;
 
+        PaintTiles(s, doc);
+
         for (int i = 0; i < doc.Entities.Count; i++)
         {
             PlacedEntity placed = doc.Entities[i];
@@ -337,5 +410,28 @@ public static class ScenarioLoader
         // Refresh vision so a scripted opening is not blind for its first four ticks.
         for (int p = 0; p < s.Config.PlayerCount; p++) VisionSystem.StampPlayer(s, data, p);
         s.Spatial.Rebuild(s);
+    }
+
+    /// <summary>
+    /// Overwrites the generated map with the authored one. Runs BEFORE placement, because a
+    /// building stamps its footprint into the grid and would be wiped by a later repaint.
+    /// One MapVersion bump at the end invalidates every cached flow field exactly once.
+    /// </summary>
+    private static void PaintTiles(SimState s, ScenarioDoc doc)
+    {
+        ScenarioTiles? tiles = doc.Tiles;
+        if (tiles == null) return;
+        if (tiles.W != s.Map.W || tiles.H != s.Map.H) return;
+
+        int count = s.Map.TileCount;
+        if (tiles.Terrain.Length != count) return;
+
+        for (int i = 0; i < count; i++) s.Map.Terrain[i] = tiles.Terrain[i];
+        if (tiles.Flags.Length == count)
+            for (int i = 0; i < count; i++) s.Map.Flags[i] = tiles.Flags[i];
+        if (tiles.Elevation.Length == count)
+            for (int i = 0; i < count; i++) s.Map.Elevation[i] = tiles.Elevation[i];
+
+        s.Map.MapVersion++;
     }
 }

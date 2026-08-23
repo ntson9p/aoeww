@@ -36,6 +36,10 @@ public enum SimEventKind : byte
     WeatherTint = 39,
     Victory = 40,
     Defeat = 41,
+    /// <summary>A campaign mission ended and asked for slide A. Distinct from Victory on purpose.</summary>
+    EndSlide = 42,
+    /// <summary>Single-player campaign pacing: A is a speed percentage of normal.</summary>
+    GameSpeed = 43,
 }
 
 /// <summary>

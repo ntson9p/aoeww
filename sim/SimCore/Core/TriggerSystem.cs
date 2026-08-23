@@ -199,6 +199,22 @@ public static class TriggerSystem
 
     private static bool ValidPlayer(SimState s, int p) => p >= 0 && p < s.Config.PlayerCount;
 
+    /// <summary>First still-living entity carrying a tag, in tag insertion order (deterministic).</summary>
+    private static bool FirstAliveTagged(SimState s, int tag, out Entity found)
+    {
+        found = null!;
+        List<EntityId>? list = s.Tags.Get(tag);
+        if (list == null) return false;
+        for (int i = 0; i < list.Count; i++)
+        {
+            Entity e;
+            if (!s.TryGetAlive(list[i], out e)) continue;
+            found = e;
+            return true;
+        }
+        return false;
+    }
+
     private static int TagAliveCount(SimState s, int tag)
     {
         List<EntityId>? list = s.Tags.Get(tag);
@@ -351,8 +367,13 @@ public static class TriggerSystem
             {
                 List<EntityId>? list = s.Tags.Get(p.A);
                 if (list == null) return;
+
+                // The holder is addressed by TAG, never by slot/generation: a scenario author
+                // cannot know a runtime EntityId, and one that guessed would break on any edit
+                // that changed spawn order.
                 Entity holder;
-                if (!s.TryGetAlive(new EntityId(p.B, p.C), out holder)) return;
+                if (!FirstAliveTagged(s, p.B, out holder)) return;
+
                 for (int i = 0; i < list.Count; i++)
                 {
                     Entity e;
@@ -477,8 +498,8 @@ public static class TriggerSystem
             case EffectKind.CameraPanTo: s.Events.Emit(SimEventKind.CameraPan, p.Point, p.A, p.B, p.C); break;
             case EffectKind.CameraShake: s.Events.Emit(SimEventKind.CameraShake, p.Point, p.A, p.B, p.C); break;
             case EffectKind.SetWeatherTint: s.Events.Emit(SimEventKind.WeatherTint, p.Point, p.A, p.B, p.C); break;
-            case EffectKind.EndMatchToSlide: s.Events.Emit(SimEventKind.Victory, p.Point, p.A, p.B, p.C); break;
-            case EffectKind.SetGameSpeed: s.Events.Emit(SimEventKind.PlayMusic, p.Point, p.A, p.B, p.C); break;
+            case EffectKind.EndMatchToSlide: s.Events.Emit(SimEventKind.EndSlide, p.Point, p.A, p.B, p.C); break;
+            case EffectKind.SetGameSpeed: s.Events.Emit(SimEventKind.GameSpeed, p.Point, p.A, p.B, p.C); break;
         }
     }
 }
