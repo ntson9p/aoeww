@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.Json;
 using Entrenched.Sim;
 
 namespace Entrenched.Cli;
@@ -35,6 +36,8 @@ public static class Program
                 case "ai-battle": return AiBattle(args);
                 case "diff": return Diff(args);
                 case "scenario": return RunScenario(args);
+                case "soak": return Soak(args);
+                case "locale": return LocaleCheck(args);
                 case "version":
                     Console.WriteLine("SimCore " + SimInfo.Version + " (state v" + SimInfo.StateVersion +
                                       ", net v" + SimInfo.NetVersion + ")");
@@ -67,6 +70,9 @@ public static class Program
         Console.WriteLine("  ai-battle --p1 <faction:difficulty> --p2 <...> [--games N] [--map ID]");
         Console.WriteLine("  diff <a.state> <b.state>        first differing field between two saves");
         Console.WriteLine("  scenario <file> [--ticks N]     load and run a scenario headlessly");
+        Console.WriteLine("  soak [--matches N] [--minutes N] [--cap N] [--save-every N]");
+        Console.WriteLine("        looped AI battles with paired-seed and save/load twins (M11-T3)");
+        Console.WriteLine("  locale [--language en]          missing and unused locale keys (M11-T6)");
         Console.WriteLine("  version");
     }
 
@@ -617,6 +623,384 @@ public static class Program
         if (csvPath != null) { File.WriteAllText(csvPath, csv.ToString()); Console.WriteLine("csv: " + csvPath); }
 
         return desyncs == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The soak run (M11-T3): looped AI battles over rotating maps, factions and player counts,
+    /// with a paired-seed twin and a save/load fuzz twin on every match.
+    ///
+    /// The three failures it exists to catch are the three the plan names: a desync (the twin
+    /// hash diverges), a save/load bug (the fuzz twin diverges from the uninterrupted run), and
+    /// a leak (managed heap growth across matches). It reports every one of them and keeps
+    /// going, because a soak that stops at the first fault tells you about one fault.
+    ///
+    /// Duration is given in MATCHES, not hours: a run has to be reproducible, and a wall-clock
+    /// budget makes the workload depend on the machine that ran it. --minutes is available for
+    /// the overnight case and simply stops starting new matches once the budget is spent.
+    /// </summary>
+    private static int Soak(string[] args)
+    {
+        int matches = IntOption(args, "--matches", 20);
+        int budgetMinutes = IntOption(args, "--minutes", 0);
+        int capMinutes = IntOption(args, "--cap", 45);
+        int saveEverySeconds = IntOption(args, "--save-every", 30);
+        ulong seed0 = (ulong)IntOption(args, "--seed", 20260824);
+        bool quiet = Flag(args, "--quiet");
+
+        string dir = DataDirectory(args);
+        DataLoadResult content = DataLoader.Load(new FileDataProvider(dir));
+        if (!content.Ok)
+        {
+            for (int i = 0; i < content.Errors.Count; i++) Console.WriteLine("ERROR " + content.Errors[i]);
+            return 1;
+        }
+        GameData data = content.Data!;
+
+        if (data.Factions.Length == 0) { Console.WriteLine("FAIL no factions"); return 1; }
+        if (data.MapScripts.Length == 0) { Console.WriteLine("FAIL no map scripts"); return 1; }
+
+        AiDifficulty[] difficulties =
+        {
+            AiDifficulty.Sergeant, AiDifficulty.Captain, AiDifficulty.General, AiDifficulty.Marshal,
+        };
+        int[] sizes = { 112, 144, 188 };
+        int[] playerCounts = { 2, 4, 8 };
+
+        long startedMs = Environment.TickCount64;
+        long budgetMs = (long)budgetMinutes * 60L * 1000L;
+
+        int desyncs = 0, saveFaults = 0, exceptions = 0, played = 0;
+        long baselineBytes = 0;
+
+        Console.WriteLine("soak: " + matches + " matches, cap " + capMinutes + " min each" +
+                          (budgetMinutes > 0 ? ", wall budget " + budgetMinutes + " min" : ""));
+
+        for (int m = 0; m < matches; m++)
+        {
+            if (budgetMs > 0 && Environment.TickCount64 - startedMs > budgetMs)
+            {
+                Console.WriteLine("soak: wall-clock budget spent after " + played + " matches");
+                break;
+            }
+
+            ulong seed = seed0 + (ulong)(m * 7919);
+            int players = playerCounts[m % playerCounts.Length];
+            int size = sizes[(m / playerCounts.Length) % sizes.Length];
+            string mapId = data.MapScripts[m % data.MapScripts.Length].Id;
+
+            MatchConfig cfg = BuildSoakConfig(data, players, size, mapId, seed, difficulties, m);
+
+            try
+            {
+                SoakResult result = RunSoakMatch(data, cfg, capMinutes, saveEverySeconds);
+                played++;
+
+                if (result.Desync) desyncs++;
+                if (result.SaveFault) saveFaults++;
+
+                if (!quiet || result.Desync || result.SaveFault)
+                {
+                    Console.WriteLine("  match " + m + ": " + players + "p " + size + "^2 " + mapId +
+                                      " seed " + seed + " -> tick " + result.Ticks +
+                                      " hash " + result.Hash.ToString("X16") +
+                                      (result.Desync ? "  *** DESYNC ***" : "") +
+                                      (result.SaveFault ? "  *** SAVE/LOAD DIVERGED at tick " +
+                                                          result.SaveFaultTick + " ***" : ""));
+                }
+            }
+            catch (Exception ex)
+            {
+                exceptions++;
+                Console.WriteLine("  match " + m + ": *** EXCEPTION *** " + ex.GetType().Name + ": " + ex.Message);
+            }
+
+            // Managed heap after a full collect. The sim allocates during setup and should be
+            // flat between matches; a rising floor is the leak this run is looking for.
+            long bytes = GC.GetTotalMemory(true);
+            if (m == 0) baselineBytes = bytes;
+            if (!quiet)
+                Console.WriteLine("    heap " + (bytes / 1024) + " KB (" +
+                                  ((bytes - baselineBytes) / 1024) + " KB vs first match)");
+        }
+
+        long finalBytes = GC.GetTotalMemory(true);
+        long growthKb = (finalBytes - baselineBytes) / 1024;
+
+        Console.WriteLine();
+        Console.WriteLine("matches played  " + played);
+        Console.WriteLine("desyncs         " + desyncs);
+        Console.WriteLine("save faults     " + saveFaults);
+        Console.WriteLine("exceptions      " + exceptions);
+        Console.WriteLine("heap growth     " + growthKb + " KB");
+
+        bool leaking = played >= 4 && growthKb > 8192;
+        if (leaking) Console.WriteLine("WARN heap grew more than 8 MB across the run; check for retained state");
+
+        if (desyncs == 0 && saveFaults == 0 && exceptions == 0)
+        {
+            Console.WriteLine("PASS");
+            return 0;
+        }
+
+        Console.WriteLine("FAIL");
+        return 1;
+    }
+
+    private struct SoakResult
+    {
+        public int Ticks;
+        public ulong Hash;
+        public bool Desync;
+        public bool SaveFault;
+        public int SaveFaultTick;
+    }
+
+    /// <summary>
+    /// Runs one match three ways at once: the reference run, a paired-seed twin, and a twin that
+    /// is saved and reloaded every N seconds of game time. All three must agree tick for tick.
+    /// </summary>
+    private static SoakResult RunSoakMatch(GameData data, MatchConfig cfg, int capMinutes, int saveEverySeconds)
+    {
+        SoakResult result = default;
+        result.SaveFaultTick = -1;
+
+        int capTicks = capMinutes * SimConstants.TICKS_PER_MINUTE;
+        int saveEveryTicks = Math.Max(1, saveEverySeconds * SimConstants.SIM_TPS);
+
+        Sim reference = new Sim(data, cfg);
+        Sim fuzz = new Sim(data, cfg.Clone());
+
+        while (!reference.State.Victory.Decided && reference.State.Tick < capTicks)
+        {
+            reference.Tick();
+            fuzz.Tick();
+
+            if (fuzz.State.Tick % saveEveryTicks != 0) continue;
+
+            // Save, reload into a fresh Sim, and keep playing on the reloaded one. A save format
+            // bug shows up as a hash divergence within a few ticks of the reload, which is why
+            // the comparison happens every cycle rather than only at the end.
+            byte[] saved;
+            using (MemoryStream stream = new MemoryStream())
+            {
+                fuzz.Save(stream);
+                saved = stream.ToArray();
+            }
+
+            SimLoadResult loaded;
+            using (MemoryStream stream = new MemoryStream(saved)) loaded = Sim.Load(data, stream);
+
+            if (!loaded.Ok)
+            {
+                // A save that will not load is the same class of fault as one that loads wrong.
+                if (!result.SaveFault)
+                {
+                    result.SaveFault = true;
+                    result.SaveFaultTick = reference.State.Tick;
+                }
+                continue;
+            }
+
+            fuzz = loaded.Sim!;
+
+            if (fuzz.StateHash() == reference.StateHash()) continue;
+            if (!result.SaveFault)
+            {
+                result.SaveFault = true;
+                result.SaveFaultTick = reference.State.Tick;
+            }
+        }
+
+        Sim twin = new Sim(data, cfg.Clone());
+        while (twin.State.Tick < reference.State.Tick) twin.Tick();
+
+        result.Ticks = reference.State.Tick;
+        result.Hash = reference.StateHash();
+        result.Desync = twin.StateHash() != result.Hash;
+        return result;
+    }
+
+    private static MatchConfig BuildSoakConfig(GameData data, int players, int size, string mapId,
+                                               ulong seed, AiDifficulty[] difficulties, int rotation)
+    {
+        MatchConfig cfg = new MatchConfig
+        {
+            MapWidth = size,
+            MapHeight = size,
+            Seed = seed,
+            MapScriptId = data.MapScriptIdOf(mapId),
+            PopCap = 200,
+            VictoryConquest = true,
+            VictoryMonument = true,
+            VictorySupplyControl = true,
+        };
+
+        cfg.Players = new PlayerSetup[players];
+        for (int i = 0; i < players; i++)
+        {
+            PlayerSetup p = default;
+            p.FactionId = (rotation + i) % data.Factions.Length;
+            p.Team = i % 2;
+            p.ColorIndex = i;
+            p.IsAi = true;
+            p.AiDifficulty = difficulties[(rotation + i) % difficulties.Length];
+            cfg.Players[i] = p;
+        }
+        return cfg;
+    }
+
+    /// <summary>
+    /// The localization check (M11-T6): every key the game will ever show a player must exist in
+    /// the locale file, and every string in the locale file should be reachable.
+    ///
+    /// Missing keys are an ERROR because they reach the player as bracketed key names. Unused
+    /// keys are only a warning: a translator wants to know, but a string that is no longer shown
+    /// hurts nobody, and cutting it is a content decision rather than a build failure.
+    /// </summary>
+    private static int LocaleCheck(string[] args)
+    {
+        string dir = DataDirectory(args);
+        string language = Option(args, "--language") ?? "en";
+
+        DataLoadResult content = DataLoader.Load(new FileDataProvider(dir));
+        if (!content.Ok)
+        {
+            for (int i = 0; i < content.Errors.Count; i++) Console.WriteLine("ERROR " + content.Errors[i]);
+            return 1;
+        }
+        GameData data = content.Data!;
+        FileDataProvider provider = new FileDataProvider(dir);
+
+        HashSet<string> present = ReadLocaleKeys(dir, language);
+        if (present.Count == 0)
+        {
+            Console.WriteLine("FAIL data/locale/" + language + ".json has no strings");
+            return 1;
+        }
+
+        HashSet<string> required = new HashSet<string>();
+        List<string> errors = new List<string>();
+
+        for (int f = 0; f < data.Factions.Length; f++) required.Add(data.Factions[f].NameKey);
+
+        List<string> campaignErrors = new List<string>();
+        List<CampaignDef> campaigns = CampaignLoader.LoadAll(provider, campaignErrors);
+        for (int i = 0; i < campaignErrors.Count; i++) errors.Add(campaignErrors[i]);
+
+        for (int c = 0; c < campaigns.Count; c++)
+        {
+            CampaignDef campaign = campaigns[c];
+            required.Add(campaign.NameKey);
+            required.Add(campaign.DescriptionKey);
+
+            for (int m = 0; m < campaign.Missions.Count; m++)
+            {
+                MissionDef mission = campaign.Missions[m];
+                required.Add(mission.BriefingKey);
+                required.Add(mission.HistoricalKey);
+                required.Add("mission." + mission.Id + ".name");
+                for (int s = 0; s < mission.SlidesBefore.Count; s++) required.Add(mission.SlidesBefore[s]);
+                for (int s = 0; s < mission.SlidesAfter.Count; s++) required.Add(mission.SlidesAfter[s]);
+
+                string text;
+                if (!provider.TryRead(mission.ScenarioPath, out text)) continue;
+
+                ScenarioDoc doc = ScenarioLoader.Load(text, data);
+                CollectLocaleKeys(doc, required);
+            }
+        }
+
+        // Standalone scenarios ship with the game too, and their text has to be translated.
+        IReadOnlyList<string> scenarios = provider.ListJson("scenarios");
+        for (int i = 0; i < scenarios.Count; i++)
+        {
+            string text;
+            if (!provider.TryRead(scenarios[i], out text)) continue;
+            ScenarioDoc doc = ScenarioLoader.Load(text, data);
+            CollectLocaleKeys(doc, required);
+        }
+
+        List<string> missing = new List<string>();
+        foreach (string key in required)
+        {
+            if (key.Length == 0) continue;
+            if (!present.Contains(key)) missing.Add(key);
+        }
+        missing.Sort(StringComparer.Ordinal);
+
+        List<string> unused = new List<string>();
+        foreach (string key in present)
+            if (!required.Contains(key)) unused.Add(key);
+        unused.Sort(StringComparer.Ordinal);
+
+        Console.WriteLine("locale " + language + ": " + present.Count + " strings, " +
+                          required.Count + " keys referenced");
+
+        for (int i = 0; i < unused.Count; i++) Console.WriteLine("WARN  unused string '" + unused[i] + "'");
+        for (int i = 0; i < missing.Count; i++) Console.WriteLine("ERROR missing key '" + missing[i] + "'");
+        for (int i = 0; i < errors.Count; i++) Console.WriteLine("ERROR " + errors[i]);
+
+        if (missing.Count > 0 || errors.Count > 0)
+        {
+            Console.WriteLine("FAIL " + (missing.Count + errors.Count) + " problem(s)");
+            return 1;
+        }
+
+        Console.WriteLine("PASS");
+        return 0;
+    }
+
+    /// <summary>Locale keys a scenario will show, found through the trigger schema.</summary>
+    private static void CollectLocaleKeys(ScenarioDoc doc, HashSet<string> into)
+    {
+        for (int t = 0; t < doc.Scenario.Triggers.Count; t++)
+        {
+            TriggerDef trigger = doc.Scenario.Triggers[t];
+
+            for (int c = 0; c < trigger.Conditions.Count; c++)
+            {
+                TriggerSpec spec = TriggerSchema.Condition(trigger.Conditions[c].Kind);
+                AddLocaleParam(into, spec.A, trigger.Conditions[c].P.A);
+                AddLocaleParam(into, spec.B, trigger.Conditions[c].P.B);
+                AddLocaleParam(into, spec.C, trigger.Conditions[c].P.C);
+                AddLocaleParam(into, spec.D, trigger.Conditions[c].P.D);
+            }
+
+            for (int e = 0; e < trigger.Effects.Count; e++)
+            {
+                TriggerSpec spec = TriggerSchema.Effect(trigger.Effects[e].Kind);
+                AddLocaleParam(into, spec.A, trigger.Effects[e].P.A);
+                AddLocaleParam(into, spec.B, trigger.Effects[e].P.B);
+                AddLocaleParam(into, spec.C, trigger.Effects[e].P.C);
+                AddLocaleParam(into, spec.D, trigger.Effects[e].P.D);
+            }
+        }
+    }
+
+    private static void AddLocaleParam(HashSet<string> into, ParamSpec spec, int value)
+    {
+        if (spec.Type != ParamType.LocaleKey || value == 0) return;
+        into.Add(value.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private static HashSet<string> ReadLocaleKeys(string dataDir, string language)
+    {
+        HashSet<string> keys = new HashSet<string>();
+        string path = Path.Combine(dataDir, "locale", language + ".json");
+        if (!File.Exists(path)) return keys;
+
+        using (JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions
+        {
+            CommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true,
+        }))
+        {
+            JsonElement strings;
+            if (!doc.RootElement.TryGetProperty("strings", out strings)) return keys;
+            if (strings.ValueKind != JsonValueKind.Object) return keys;
+            foreach (JsonProperty entry in strings.EnumerateObject()) keys.Add(entry.Name);
+        }
+        return keys;
     }
 
     private static MatchConfig BuildAiConfig(GameData data, string p1, string p2, string mapId, ulong seed)

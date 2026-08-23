@@ -83,7 +83,8 @@ public partial class MainMenu : Control
         _difficulty.AddItem("Lieutenant");
         _difficulty.AddItem("Captain");
         _difficulty.AddItem("General");
-        _difficulty.AddItem("Marshal (receives supplies bonus)");
+        // The one difficulty that touches economy says so, in the player language (DESIGN 11).
+        _difficulty.AddItem(Locale.Text("ai.marshal.honestLabel"));
         _difficulty.Selected = 2;
 
         HBoxContainer seedRow = new HBoxContainer();
@@ -133,6 +134,12 @@ public partial class MainMenu : Control
             GetTree().ChangeSceneToFile("res://scenes/Editor.tscn");
         };
         root.AddChild(editor);
+
+        Button attract = new Button { Text = "Attract mode (AI vs AI)" };
+        attract.CustomMinimumSize = new Vector2(320, 32);
+        attract.TooltipText = "M11-T3: the presentation soak. Four AI players, camera on the fighting, any key exits.";
+        attract.Pressed += OnAttract;
+        root.AddChild(attract);
 
         Button options = new Button { Text = "Options" };
         options.CustomMinimumSize = new Vector2(220, 32);
@@ -208,6 +215,42 @@ public partial class MainMenu : Control
         };
 
         MatchScene.PendingSetup = setup;
+        MatchScene.PendingScenario = null;
+        MatchScene.ReturnToEditor = false;
+        CampaignFlow.Clear();
+        GetTree().ChangeSceneToFile("res://scenes/Match.tscn");
+    }
+
+    /// <summary>M11-T3. Four AI players and a touring camera: the presentation soak.</summary>
+    private void OnAttract()
+    {
+        if (_data == null) return;
+
+        string[] factions = new string[4];
+        bool[] ai = new bool[4];
+        AiDifficulty[] difficulty = new AiDifficulty[4];
+        for (int i = 0; i < 4; i++)
+        {
+            factions[i] = _data.Factions[i % _data.Factions.Length].Id;
+            ai[i] = true;
+            difficulty[i] = AiDifficulty.Captain;
+        }
+
+        MatchScene.PendingSetup = new MatchSetup
+        {
+            MapId = _mapOption.ItemCount > 0 ? _mapOption.GetItemText(_mapOption.Selected) : "picardy",
+            MapSize = 144,
+            Seed = (ulong)_seed.Value,
+            LocalPlayer = 0,
+            Factions = factions,
+            IsAi = ai,
+            Difficulty = difficulty,
+            VictoryConquest = true,
+            VictoryMonument = false,
+            VictorySupplyControl = false,
+            RevealMap = true,
+            AttractMode = true,
+        };
         MatchScene.PendingScenario = null;
         MatchScene.ReturnToEditor = false;
         CampaignFlow.Clear();

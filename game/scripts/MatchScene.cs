@@ -92,6 +92,13 @@ public partial class MatchScene : Node2D
             AddChild(_mission);
         }
 
+        if (scenario == null && PendingSetup.AttractMode)
+        {
+            AttractDirector attract = new AttractDirector { Name = "Attract", Runner = _runner, Camera = _camera };
+            AddChild(attract);
+            _hud.Flash("Attract mode: any key returns to the menu");
+        }
+
         _runner.Ticked += OnTicked;
 
         if (scenario == null && PendingSetup.StressUnitsPerPlayer > 0) SpawnStressArmies(data, config);
@@ -211,6 +218,14 @@ public partial class MatchScene : Node2D
         InputEventKey key = @event as InputEventKey;
         if (key == null || !key.Pressed || key.Echo) return;
 
+        // Attract mode is a demo, not a match: any key drops out of it.
+        if (PendingScenario == null && PendingSetup.AttractMode)
+        {
+            PendingSetup.AttractMode = false;
+            GetTree().ChangeSceneToFile("res://scenes/MainMenu.tscn");
+            return;
+        }
+
         GameAction action = Hotkeys.ActionFor(key.Keycode);
 
         if (action == GameAction.Pause)
@@ -257,6 +272,12 @@ public sealed class MatchSetup
     public bool VictoryMonument = true;
     public bool VictorySupplyControl = true;
     public bool RevealMap;
+
+    /// <summary>
+    /// M11-T3: every player is AI, the map is revealed and a director tours the camera. Used as
+    /// the presentation soak and as the menu-idle demo.
+    /// </summary>
+    public bool AttractMode;
 
     /// <summary>
     /// M6-T8: units per player to dump on the map at start, for the stress scene. Zero for a
