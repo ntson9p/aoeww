@@ -20,7 +20,9 @@ public static class StatSlot
     public const int Accuracy = MaxHp + 4;                // 28
     public const int CooldownTicks = MaxHp + 5;           // 29
     public const int PopCost = MaxHp + 6;                 // 30
-    public const int Count = MaxHp + 7;                   // 31
+    /// <summary>Shifts the phase a def unlocks at. Negative makes it available EARLIER.</summary>
+    public const int Phase = MaxHp + 7;                   // 31
+    public const int Count = MaxHp + 8;                   // 32
 
     public static int Attack(int armorClass) => AttackBase + armorClass;
     public static int Armor(int armorClass) => ArmorBase + armorClass;
@@ -65,6 +67,12 @@ public sealed class PlayerModifiers
     /// <summary>Defs this player may ever build/train (faction prunes remove entries).</summary>
     public bool[] DefAllowed;
 
+    /// <summary>
+    /// Per-tech phase shift, negative for earlier. Techs need their own table because they are
+    /// not defs and so have no StatSlot row (Germany's early Gas Shells is the reason this exists).
+    /// </summary>
+    public int[] TechPhaseDelta;
+
     public PlayerModifiers(int defCount, int techCount)
     {
         DefCount = defCount;
@@ -76,6 +84,7 @@ public sealed class PlayerModifiers
         TechLocked = new bool[techCount];
         DefAllowed = new bool[defCount];
         for (int i = 0; i < defCount; i++) DefAllowed[i] = true;
+        TechPhaseDelta = new int[techCount];
     }
 
     public int GetStat(int defId, int slot) => StatDelta[defId * StatSlot.Count + slot];

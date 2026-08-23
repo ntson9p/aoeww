@@ -171,6 +171,7 @@ public static class StateSerializer
         WriteBoolArray(w, p.Mods.TechDone);
         WriteBoolArray(w, p.Mods.TechLocked);
         WriteBoolArray(w, p.Mods.DefAllowed);
+        WriteIntArray(w, p.Mods.TechPhaseDelta);
 
         w.Write(p.IsAi);
         w.Write((byte)p.AiDifficulty);
@@ -726,6 +727,7 @@ public static class StateSerializer
         p.Mods.TechDone = ReadBoolArray(r);
         p.Mods.TechLocked = ReadBoolArray(r);
         p.Mods.DefAllowed = ReadBoolArray(r);
+        p.Mods.TechPhaseDelta = ReadIntArray(r);
 
         p.IsAi = r.ReadBoolean();
         p.AiDifficulty = (AiDifficulty)r.ReadByte();

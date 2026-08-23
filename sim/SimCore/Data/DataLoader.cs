@@ -487,6 +487,25 @@ public static class DataLoader
                 fx.Kind = TechEffectKind.PopBonus;
                 fx.Amount = JsonHelp.GetInt(e, "amount");
                 break;
+            case "phaseDelta":
+            {
+                fx.Kind = TechEffectKind.PhaseDelta;
+                fx.Delta = JsonHelp.GetInt(e, "delta", -1);
+
+                string selector = JsonHelp.GetString(e, "selector");
+                if (selector.Length > 0) fx.TargetDefIds = ResolveSelector(data, selector, ctx, errors);
+
+                List<string> techIds = JsonHelp.GetStringList(e, "techs");
+                List<int> resolved = new List<int>();
+                for (int i = 0; i < techIds.Count; i++)
+                {
+                    int id = data.TechIdOf(techIds[i]);
+                    if (id < 0) errors.Add(ctx + ": phaseDelta names unknown tech '" + techIds[i] + "'.");
+                    else resolved.Add(id);
+                }
+                fx.TargetTechIds = resolved.ToArray();
+                break;
+            }
             default:
                 errors.Add(ctx + ": unknown effect kind '" + kind + "'.");
                 return null;
@@ -971,6 +990,8 @@ public static class DataLoader
                     w.Write(fx.Resource); w.Write(fx.Amount);
                     w.Write(fx.TargetDefIds.Length);
                     for (int k = 0; k < fx.TargetDefIds.Length; k++) w.Write(fx.TargetDefIds[k]);
+                    w.Write(fx.TargetTechIds.Length);
+                    for (int k = 0; k < fx.TargetTechIds.Length; k++) w.Write(fx.TargetTechIds[k]);
                 }
             }
 

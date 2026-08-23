@@ -211,6 +211,35 @@ public class DataTests
     }
 
     [Fact]
+    public void GermanyGetsGasShellsOnePhaseEarly()
+    {
+        // DESIGN 9: a faction bonus may touch rates, costs and AVAILABILITY, never mechanics.
+        TestWorld w = TestWorld.Content(32, 32).WithFactions("germany", "france");
+
+        int germanyIndex = -1, franceIndex = -1;
+        for (int p = 0; p < 2; p++)
+        {
+            string id = w.Data.Factions[w.State.Players[p].FactionId].Id;
+            if (id == "germany") germanyIndex = p;
+            if (id == "france") franceIndex = p;
+        }
+        Assert.True(germanyIndex >= 0 && franceIndex >= 0);
+
+        int gasShells = w.Data.TechIdOf("gas_shells");
+        Assert.True(gasShells >= 0);
+        Assert.Equal(2, w.Data.Techs[gasShells].Phase);
+
+        // At Phase 1 only Germany can start it; at Phase 2 both can.
+        w.SetPhase(germanyIndex + 1, 1);
+        w.SetPhase(franceIndex + 1, 1);
+        Assert.True(TechEffects.IsTechAvailable(w.State, w.Data, germanyIndex, gasShells));
+        Assert.False(TechEffects.IsTechAvailable(w.State, w.Data, franceIndex, gasShells));
+
+        w.SetPhase(franceIndex + 1, 2);
+        Assert.True(TechEffects.IsTechAvailable(w.State, w.Data, franceIndex, gasShells));
+    }
+
+    [Fact]
     public void GermanyLosesTheHeavyTankUpgrade()
     {
         TestWorld w = TestWorld.Content(32, 32).WithFactions("germany", "france");

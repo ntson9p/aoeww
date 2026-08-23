@@ -34,6 +34,7 @@ public static class Program
                 case "pin": return Pin(args);
                 case "ai-battle": return AiBattle(args);
                 case "diff": return Diff(args);
+                case "scenario": return RunScenario(args);
                 case "version":
                     Console.WriteLine("SimCore " + SimInfo.Version + " (state v" + SimInfo.StateVersion +
                                       ", net v" + SimInfo.NetVersion + ")");
@@ -65,6 +66,7 @@ public static class Program
         Console.WriteLine("  pin [--write]                   print (or record) the pinned constants");
         Console.WriteLine("  ai-battle --p1 <faction:difficulty> --p2 <...> [--games N] [--map ID]");
         Console.WriteLine("  diff <a.state> <b.state>        first differing field between two saves");
+        Console.WriteLine("  scenario <file> [--ticks N]     load and run a scenario headlessly");
         Console.WriteLine("  version");
     }
 
@@ -624,6 +626,79 @@ public static class Program
         AiDifficulty parsed;
         p.AiDifficulty = Enum.TryParse<AiDifficulty>(difficulty, true, out parsed) ? parsed : AiDifficulty.Captain;
         return p;
+    }
+
+    // -------------------------------------------------------------- scenario ---
+
+    /// <summary>
+    /// Loads a scenario and runs it headlessly (M9/M10). This is the fastest way to know a
+    /// mission is not broken: it exercises the whole data path — content, scenario format,
+    /// placement, triggers, victory — without opening a window.
+    /// </summary>
+    private static int RunScenario(string[] args)
+    {
+        if (args.Length < 2) { Console.WriteLine("usage: simcli scenario <file> [--ticks N]"); return 1; }
+
+        string path = args[1];
+        if (!File.Exists(path))
+        {
+            string candidate = Path.Combine(DataDirectory(args), "scenarios", path);
+            if (File.Exists(candidate)) path = candidate;
+            else { Console.WriteLine("no such scenario: " + path); return 1; }
+        }
+
+        DataLoadResult content = DataLoader.Load(new FileDataProvider(DataDirectory(args)));
+        if (!content.Ok)
+        {
+            for (int i = 0; i < content.Errors.Count; i++) Console.WriteLine("ERROR " + content.Errors[i]);
+            return 1;
+        }
+        GameData data = content.Data!;
+
+        ScenarioDoc doc = ScenarioLoader.Load(File.ReadAllText(path), data);
+        if (!doc.Ok)
+        {
+            for (int i = 0; i < doc.Errors.Count; i++) Console.WriteLine("ERROR " + doc.Errors[i]);
+            Console.WriteLine("FAIL " + doc.Errors.Count + " scenario error(s)");
+            return 1;
+        }
+
+        Console.WriteLine("scenario '" + doc.Id + "'");
+        Console.WriteLine("  map        " + doc.Config.MapWidth + "x" + doc.Config.MapHeight +
+                          " seed " + doc.Config.Seed);
+        Console.WriteLine("  players    " + doc.Config.PlayerCount);
+        Console.WriteLine("  entities   " + doc.Entities.Count);
+        Console.WriteLine("  areas      " + doc.Scenario.Areas.Count);
+        Console.WriteLine("  triggers   " + doc.Scenario.Triggers.Count);
+        Console.WriteLine("  checksum   " + doc.Scenario.Checksum.ToString("X16"));
+
+        Sim sim = new Sim(data, doc.Config);
+        ScenarioLoader.ApplyTo(sim, data, doc);
+
+        int ticks = IntOption(args, "--ticks", 20 * SimConstants.TICKS_PER_MINUTE);
+        int fired = 0;
+
+        for (int t = 0; t < ticks && !sim.State.Victory.Decided; t++) sim.Tick();
+
+        for (int i = 0; i < sim.State.Triggers.Count; i++) if (sim.State.Triggers[i].Fired) fired++;
+
+        Console.WriteLine();
+        Console.WriteLine("ran " + sim.State.Tick + " ticks (" +
+                          (sim.State.Tick / SimConstants.TICKS_PER_MINUTE) + " min)");
+        Console.WriteLine("  triggers fired  " + fired + "/" + sim.State.Triggers.Count);
+        Console.WriteLine("  victory         " + (sim.State.Victory.Decided
+                            ? "team " + sim.State.Victory.WinningTeam + " by " + sim.State.Victory.Kind
+                            : "undecided"));
+        Console.WriteLine("  final hash      " + sim.StateHash().ToString("X16"));
+
+        // A mission where nothing ever fires is almost always broken rather than subtle.
+        if (sim.State.Triggers.Count > 0 && fired == 0)
+        {
+            Console.WriteLine("WARN no trigger fired in " + ticks + " ticks — check the conditions");
+        }
+
+        Console.WriteLine("PASS");
+        return 0;
     }
 
     // ------------------------------------------------------------------ diff ---

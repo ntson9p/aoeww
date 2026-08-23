@@ -73,7 +73,7 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 - [x] M6-T5 — HUD (draw-pass bars, command card, queues, idle button) — (2026-08-24, Opus 5, locked entries show the REASON)
 - [~] M6-T6 — AudioDirector (priority/ducking/caps) + placeholder audio — (2026-08-24, Opus 5, full mixing policy, SILENT back end: no audio assets exist yet)
 - [x] M6-T7 — Menus & match flow + settings v1 — (2026-08-24, Opus 5, menu and skirmish setup; hotkey remap UI still outstanding)
-- [ ] M6-T8 — Stress scene; MultiMesh migration if needed
+- [~] M6-T8 — Stress scene; MultiMesh migration if needed — (2026-08-24, Opus 5, 8x200 on 220^2 from the menu + an fps/tick overlay; the MIGRATION DECISION needs a real run)
 - [ ] M6-T9 — **VERTICAL SLICE GATE** → docs/SLICE-REVIEW.md (Q1 must be yes to proceed)
 
 ## M7 — Skirmish AI
@@ -91,8 +91,8 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 - [x] M8-T3 — Wire protocol + handshake gates — (2026-08-24, Opus 5, reuses CommandSerializer verbatim)
 - [x] M8-T4 — Lockstep scheduler (delay adapt, stalls, pause, drop) — (2026-08-24, Opus 5, scheduled SetDelay, exactly-once bundles)
 - [x] M8-T5 — Desync detection + forensics dumps + simcli diff — (2026-08-24, Opus 5)
-- [ ] M8-T6 — Lobby, direct IP, scenario transfer
-- [ ] M8-T7 — Observers + MP auto-replays
+- [~] M8-T6 — Lobby, direct IP, scenario transfer — (2026-08-24, Opus 5, lobby + handshake gate + renumbering done; direct-IP UI and scenario upload need the LiteNetLib transport)
+- [x] M8-T7 — Observers + MP auto-replays — (2026-08-24, Opus 5, observers are clients with nothing to say; bundles ARE the replay body)
 - [~] M8-T8 — Loopback test suite (8 clients, loss/jitter, forced desync) — (2026-08-24, Opus 5, written, never run)
 - [x] M8-T9 — Anti-cheat measures as specced (stamping/validation/dumps) — (2026-08-24, Opus 5, host stamping + in-sim validation + desync + replays)
 
@@ -100,7 +100,7 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 - [x] M9-T1 — ScenarioDoc + file format + TagMap — (2026-08-24, Opus 5, worked example: the Mons tutorial mission)
 - [ ] M9-T2 — Editor shell (paint/place/inspect/undo/playtest)
 - [~] M9-T3 — Trigger runtime + schema-generated UI — (2026-08-24, Opus 5, runtime done: 24 conditions, 32 effects; the editor UI is M9-T2)
-- [ ] M9-T4 — Mod overlays + validate --mods
+- [x] M9-T4 — Mod overlays + validate --mods — (2026-08-24, Opus 5, per-id merge; a mod changes the checksum, which is what the handshake needs)
 - [ ] M9-T5 — .ewscn sharing + lobby transfer
 
 ## M10 — Campaigns

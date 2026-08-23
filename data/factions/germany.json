@@ -12,6 +12,8 @@
 
   "bonuses": [
     { "kind": "statDelta", "selector": "role:MachineGun", "stat": "range", "delta": 1 },
+    { "_": "DESIGN 9: Gas Shells available one phase early. Availability, not mechanics.",
+      "kind": "phaseDelta", "techs": ["gas_shells"], "delta": -1 },
     { "kind": "rateMul", "selector": "role:Infantry", "rate": "trainSpeed", "factor": "1.1" },
     { "kind": "rateMul", "selector": "role:Grenadier", "rate": "trainSpeed", "factor": "1.1" },
     { "kind": "rateMul", "selector": "domain:Tracked", "rate": "cost", "factor": "1.1" }

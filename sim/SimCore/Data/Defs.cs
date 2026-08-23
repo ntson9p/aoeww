@@ -250,6 +250,8 @@ public enum TechEffectKind : byte
     Unlock = 4,
     GrantResource = 5,
     PopBonus = 6,
+    /// <summary>Shifts when something unlocks. Negative is earlier (DESIGN 9's "one phase early").</summary>
+    PhaseDelta = 7,
 }
 
 /// <summary>
@@ -275,6 +277,9 @@ public sealed class TechEffect
 
     public int Resource = -1;
     public int Amount;
+
+    /// <summary>PhaseDelta only: the techs to shift. Defs are shifted through TargetDefIds.</summary>
+    public int[] TargetTechIds = System.Array.Empty<int>();
 }
 
 public sealed class TechDef

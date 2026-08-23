@@ -62,6 +62,17 @@ public static class TechEffects
             case TechEffectKind.ReplaceDef:
                 ReplaceDef(s, d, playerIndex, fx.ReplaceFromDefId, fx.ReplaceToDefId);
                 break;
+
+            case TechEffectKind.PhaseDelta:
+                for (int i = 0; i < fx.TargetDefIds.Length; i++)
+                    p.Mods.AddStat(fx.TargetDefIds[i], StatSlot.Phase, fx.Delta);
+                for (int i = 0; i < fx.TargetTechIds.Length; i++)
+                {
+                    int techId = fx.TargetTechIds[i];
+                    if (techId >= 0 && techId < p.Mods.TechPhaseDelta.Length)
+                        p.Mods.TechPhaseDelta[techId] += fx.Delta;
+                }
+                break;
         }
     }
 
@@ -137,7 +148,11 @@ public static class TechEffects
         if (defId < 0 || defId >= d.DefCount) return false;
         Player p = s.Players[playerIndex];
         if (!p.Mods.DefAllowed[defId]) return false;
-        return p.Phase >= d.Def(defId).Phase;
+
+        // A faction bonus can move something earlier (or a penalty later) — DESIGN 9 allows
+        // bonuses to touch rates, costs and AVAILABILITY, but never mechanics.
+        int requiredPhase = d.Def(defId).Phase + p.Mods.GetStat(defId, StatSlot.Phase);
+        return p.Phase >= requiredPhase;
     }
 
     /// <summary>Is this tech researchable right now (phase, prune, prerequisites, not already done)?</summary>
@@ -153,7 +168,7 @@ public static class TechEffects
         {
             if (t.AdvancesToPhase != p.Phase + 1) return false;
         }
-        else if (p.Phase < t.Phase) return false;
+        else if (p.Phase < t.Phase + p.Mods.TechPhaseDelta[techId]) return false;
 
         for (int i = 0; i < t.RequiresTechIds.Count; i++)
             if (!p.Mods.TechDone[t.RequiresTechIds[i]]) return false;
