@@ -118,13 +118,13 @@ Format: `[x] Mx-Ty — name — (date, agent/model, one-line note)`. Split tasks
 - [x] M11-T6 — Localization kit (EN + community) — (2026-08-24, Opus 5, Locale.cs + docs/LOCALIZATION.md + `simcli locale` missing/unused check + a CI test)
 
 ## 12 — Asset pipeline (parallel)
-- [ ] 12-T1 — Art bible + anchors (+ Red Cross ban in review list)
+- [~] 12-T1 — Art bible + anchors (+ Red Cross ban in review list) — (2026-08-24, Opus 5, BIBLE.md + tools/contact_sheet.py generates the review page with the checklist on it; docs/art/anchors/ is EMPTY - the 24-40 reference images need a human)
 - [~] 12-T2 — Blender render rig + atlas packer (DIR_ORDER contract) — (2026-08-24, Opus 5, render.py + atlas_packer.py + manifest template + README; NO rig.blend and no model exists, so neither has ever run)
 - [ ] 12-T3 — 3D sourcing validated (greatcoat rig test FIRST)
 - [~] 12-T4 — Buildings/terrain/UI generation kits — (2026-08-24, Opus 5, tools/tile_kit.py: 47-tile blob collapse + Godot TileSet emit + decal-to-TileFlag check; no tiles exist to pack)
 - [~] 12-T5 — Voice batch pipeline (4 languages) — (2026-08-24, Opus 5, tools/voice_batch.py + data/voice/barks_en.json; the TTS call itself is a deliberate NotImplementedError - see the docstring)
 - [~] 12-T6 — SFX curation + music (Stable Audio + public domain) — (2026-08-24, Opus 5, tools/sfx_manifest.csv with the licence rules; nothing curated)
-- [ ] 12-T7 — provenance.csv live + release diff-check
+- [~] 12-T7 — provenance.csv live + release diff-check — (2026-08-24, Opus 5, the CSV and the release.ps1 diff-check exist and voice_batch.py appends rows; nothing has been logged because nothing has been generated)
 
 > The Red Cross ban is already enforced in code: the medic silhouette in
 > `game/scripts/WorldRenderer.cs` draws a GREEN cross, with the rule stated at the line.
