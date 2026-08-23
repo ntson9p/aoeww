@@ -40,6 +40,13 @@ public sealed class LockstepScheduler
     private readonly Dictionary<int, List<Command>> _pendingBundles = new();
 
     private readonly Dictionary<int, int> _lastAssignedTickByPlayer = new();
+
+    /// <summary>
+    /// peer id to player id, as the lobby assigned it. Without this the scheduler would have to
+    /// assume peer 3 is player 3, which stops being true the moment somebody leaves the lobby.
+    /// Lookup only, never iterated.
+    /// </summary>
+    private readonly Dictionary<int, int> _peerToPlayer = new();
     private readonly List<Command> _localOutbox = new();
 
     private readonly Dictionary<int, ulong> _hostHashes = new();
@@ -58,6 +65,18 @@ public sealed class LockstepScheduler
     /// <summary>Where forensics dumps go when a desync fires. Set by the host application.</summary>
     public string ForensicsDirectory = "desyncs";
 
+    /// <summary>
+    /// Multiplayer auto-replay (M8-T7). Lockstep makes this free: the bundles ARE the replay
+    /// body, so recording is a copy rather than a second capture path that could disagree.
+    /// </summary>
+    public ReplayWriter? Recorder;
+
+    /// <summary>
+    /// An observer runs the sim from the same bundles but never submits a command. Lockstep
+    /// makes spectating free — an observer is just a client with nothing to say.
+    /// </summary>
+    public bool IsObserver => LocalPlayerId < 0;
+
     public event Action<string>? OnLog;
     public event Action<int, ulong, ulong>? OnDesync;
 
@@ -69,6 +88,16 @@ public sealed class LockstepScheduler
         _transport.OnPeerLeave += HandlePeerLeave;
     }
 
+    /// <summary>Tells the scheduler which player a peer speaks for. Set from the lobby before start.</summary>
+    public void MapPeerToPlayer(int peerId, int playerId) => _peerToPlayer[peerId] = playerId;
+
+    private int PlayerForPeer(int peerId)
+    {
+        int playerId;
+        if (_peerToPlayer.TryGetValue(peerId, out playerId)) return playerId;
+        return peerId;   // identity is the sensible default, and what the loopback tests use
+    }
+
     public void AttachSim(Sim sim, GameData data, int localPlayerId)
     {
         _sim = sim;
@@ -77,10 +106,36 @@ public sealed class LockstepScheduler
         MatchStarted = true;
     }
 
+    /// <summary>Starts recording this match. Every multiplayer game auto-saves a replay (M8-T7).</summary>
+    public void RecordReplay(MatchConfig config, ulong dataChecksum)
+    {
+        Recorder = new ReplayWriter { Config = config.Clone(), DataChecksum = dataChecksum };
+    }
+
+    /// <summary>Writes the recorded replay. Called at match end, and after a desync.</summary>
+    public bool SaveReplay(string path)
+    {
+        if (Recorder == null || _sim == null) return false;
+        try
+        {
+            string? dir = Path.GetDirectoryName(path);
+            if (dir != null && dir.Length > 0) Directory.CreateDirectory(dir);
+            using (FileStream fs = File.Create(path))
+                Recorder.Write(fs, _sim.StateHash(), _sim.State.Tick);
+            Log("replay saved to " + path);
+            return true;
+        }
+        catch (IOException ex)
+        {
+            Log("could not save the replay: " + ex.Message);
+            return false;
+        }
+    }
+
     /// <summary>Local input. It is sent to the Host and executed only when a bundle brings it back.</summary>
     public void Submit(Command cmd)
     {
-        if (LocalPlayerId < 0) return;
+        if (IsObserver) return;
         cmd.PlayerId = LocalPlayerId;
         _localOutbox.Add(cmd);
     }
@@ -103,12 +158,19 @@ public sealed class LockstepScheduler
             List<Command>? bundle;
             if (!_bundles.TryGetValue(tick, out bundle)) break;
 
+            if (Recorder != null && bundle.Count > 0) Recorder.Record(tick, bundle);
+
             _sim.SubmitCommands(tick, bundle);
             _sim.Tick();
             _bundles.Remove(tick);
             advanced++;
 
-            if (_sim.State.Tick % HASH_CHECKPOINT_PERIOD == 0) ReportHash(_sim.State.Tick);
+            if (_sim.State.Tick % HASH_CHECKPOINT_PERIOD == 0)
+            {
+                ReportHash(_sim.State.Tick);
+                if (Recorder != null && _sim.State.Tick % ReplayFormat.CHECKPOINT_PERIOD == 0)
+                    Recorder.Checkpoint(_sim.State.Tick, _sim.StateHash());
+            }
         }
 
         if (advanced == 0 && !_bundles.ContainsKey(_sim.State.Tick))
@@ -191,6 +253,7 @@ public sealed class LockstepScheduler
 
     private void SendLocalCommands()
     {
+        if (IsObserver) { _localOutbox.Clear(); return; }
         if (_localOutbox.Count == 0) return;
 
         if (_isHost)
@@ -272,7 +335,9 @@ public sealed class LockstepScheduler
                         _transport.Disconnect(fromPeer);
                         return;
                     }
-                    HostAssign(fromPeer, commands);
+                    int speakingFor = PlayerForPeer(fromPeer);
+                    if (speakingFor < 0) return;    // observers have nothing to say
+                    HostAssign(speakingFor, commands);
                     break;
                 }
 
@@ -294,7 +359,7 @@ public sealed class LockstepScheduler
                     if (!_isHost) return;
                     int tick = r.ReadInt32();
                     ulong hash = r.ReadUInt64();
-                    CompareHashes(tick, fromPeer, hash);
+                    CompareHashes(tick, PlayerForPeer(fromPeer), hash);
                     break;
                 }
 
@@ -347,11 +412,14 @@ public sealed class LockstepScheduler
     {
         // Drop policy (locked in DECISIONS.md): a dropped peer is defeated and its units hold
         // position. There is no reconnect in v1, and no host migration.
-        Log("peer " + peer + " left; applying the drop policy (defeat + hold position)");
-        if (_isHost && _sim != null && peer >= 0 && peer < _sim.State.Config.PlayerCount)
+        int playerId = PlayerForPeer(peer);
+        Log("peer " + peer + " (player " + playerId + ") left; applying the drop policy " +
+            "(defeat, units hold position). No reconnect and no host migration in v1.");
+
+        if (_isHost && _sim != null && playerId >= 0 && playerId < _sim.State.Config.PlayerCount)
         {
-            ResignCommand resign = new ResignCommand { PlayerId = peer };
-            HostAssign(peer, new List<Command> { resign });
+            ResignCommand resign = new ResignCommand { PlayerId = playerId };
+            HostAssign(playerId, new List<Command> { resign });
         }
     }
 
@@ -389,6 +457,7 @@ public sealed class LockstepScheduler
             Directory.CreateDirectory(dir);
 
             using (FileStream fs = File.Create(Path.Combine(dir, "state.bin"))) _sim.Save(fs);
+            if (Recorder != null) SaveReplay(Path.Combine(dir, "match.replay"));
 
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("desync at tick " + tick);
