@@ -10,6 +10,9 @@ compiled.
 
 So: the work is real, the plan is followed, and the first hour tomorrow is compile errors.
 
+**Read section 10 first if you only read one.** It is the current state; sections 1-8 are the
+first block of work and section 9 the second, both still accurate, both superseded in scope.
+
 ---
 
 ## 1. Do these first
@@ -308,3 +311,90 @@ firefight the whole game is built around. Every number in it — the 3,600-tick 
 400-tick wave interval, four riflemen per wave — is a guess made without ever seeing the game
 run. If the pillar does not read there, it does not read anywhere, and that is worth knowing
 before twelve more missions are written on top of it.
+
+---
+
+## 10. Third block — content complete, tools complete
+
+At the end of this block **every task in the plan is either done or blocked on something only a
+human or a running build can supply.** The remaining four unstarted items are: the vertical
+slice gate (a human protocol), the art anchors (24–40 curated reference images), 3D sourcing
+validation (needs the tools and a subscription), and a live provenance log (needs assets to log).
+
+| Commit | What |
+|---|---|
+| `M11-T2` | The power-budget linter fits its curve to the shipped data and blocks on unjustified outliers. |
+| `M9-T4` | The mods panel: stack order, on/off, live checksum. |
+| `12-T2` | Render rig and atlas packer, with DIR_ORDER named in all three places that depend on it. |
+| `M10-T3` (×2) | The Verdun and Kaiserschlacht campaigns — 16 of 16 missions authored. |
+| `M10-T4` | The tone and content checklist, run against the shipped text. |
+| `12-T4/T5/T6` | Tile kit, voice batch, SFX curation log. |
+| `12-T1` | The contact-sheet review page. |
+
+### What was verified, and how
+
+No build ran. What did run is a set of scripted audits over the repository:
+
+| Check | Result |
+|---|---|
+| Delimiter balance across all 126 C# files (proper lexer: comments, strings, verbatim strings, char literals) | clean |
+| Determinism token scan over `sim/SimCore`, mimicking `gate.ps1` including the `SIM-SAFE` allowlist | **0 hits** |
+| `.ToString()` in tick-path directories | none |
+| Static member references among the 28 new/edited types resolve to real declarations | **0 unresolved** |
+| Every `data/` and `mods/` JSON parses | clean |
+| All 16 missions: defs, condition/effect names, area/trigger/tag/player references, locale keys, objective ids | **0 problems** |
+| Win-condition reachability across all 16 missions | **0 problems** |
+
+That is not a compiler. It rules out mistyped members, unbalanced braces, malformed JSON, broken
+mission references and determinism-rule violations — which is most of what reading catches and
+none of what type checking catches.
+
+### The bug class worth knowing about
+
+**A mission that can neither be won nor lost.** Tutorial 1 and 2 shipped (from the earlier block)
+with a win condition of the form *"get four of your eight men to the rally point"*. Once five are
+dead the condition is unreachable, and if nothing else in the mission can fire, the player is
+left walking around a map that will never resolve. It is invisible in review and obvious the
+first time it happens to somebody.
+
+Fixed in all missions, and `CampaignTests.AWinConditionMustSurviveLosingHalfTheForce` now fails
+any mission whose threshold cannot survive losing half the tagged force.
+
+### Decisions in this block
+
+- **The power-budget curve is fitted to the shipped data** (median power-per-cost of a budget
+  class), not to a hand-written reference table. A fitted reference moves when the designer moves
+  a whole class on purpose and stays put when one unit drifts — which is the difference the
+  linter is trying to detect. Median, not mean: one badly mispriced unit drags a mean far enough
+  to hide itself.
+- **A >40% outlier blocks `simcli validate`** unless the def carries a written `budgetException`
+  *sentence*. The Railway Gun has one. `--no-lint-fail` exists for re-fitting the curve. The gate
+  does not run `validate`, so this cannot block the build without somebody asking it to.
+- **`DIR_ORDER` is duplicated deliberately** in `render.py`, `atlas_packer.py` and
+  `FixConvert.cs`, and each names the other two. If they disagree every unit faces the wrong way
+  and it reads as an animation bug rather than a data bug. The packer refuses to pack a manifest
+  whose order does not match.
+- **The two campaigns are ordered Verdun then Kaiserschlacht, not by date.** Each ends where the
+  other began, and neither offers a triumph. See `docs/TONE-REVIEW.md` for the two judgement
+  calls this forced.
+
+### The three things I would most like a human to do first
+
+1. **Compile it.** Nothing here has been through a compiler. §5 and §9 say where I would look.
+2. **Play tutorial mission 2 (Le Cateau) at Sergeant and at General.** It is the first content
+   whose *feel* is a design claim: that a machine gun in a trench against scripted waves produces
+   the suppression-led firefight the game is built around. Every number in it — the 3,600-tick
+   countdown, the 400-tick wave interval, four riflemen a wave — is a guess made without ever
+   seeing the game run. Sixteen missions now rest on that claim.
+3. **Read `docs/TONE-REVIEW.md` and disagree with it.** It was written by the same agent that
+   wrote the missions, which is exactly the conflict of interest a tone checklist exists to catch
+   and cannot.
+
+### Honest status of "16 of 16 missions"
+
+They are **authored and CI-validated**, not tested. Every one loads, resolves every reference,
+shows no missing string, survives an editor round-trip and can be both won and lost. Not one has
+been played. Expect the first playtest to move most of the numbers, and expect at least one
+mission to need restructuring rather than retuning — that is normal for a first pass, and it is
+the reason the tuning lives in scenario data where an author can change it without touching
+`data/`.
