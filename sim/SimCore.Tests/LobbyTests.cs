@@ -116,7 +116,7 @@ public class LobbyTests
         Assert.Equal(-2, client.LocalPlayerId);
         Assert.NotEqual("", client.RejectionReason);
         Assert.Contains("data mismatch", client.RejectionReason);
-        Assert.Equal(1, host.Slots.Count);   // only the host itself
+        Assert.Single(host.Slots);   // only the host itself
     }
 
     [Fact]

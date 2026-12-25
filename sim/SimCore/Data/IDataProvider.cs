@@ -44,7 +44,7 @@ public sealed class StringDataProvider : IDataProvider
     public IReadOnlyList<string> ListJson(string relativeDirectory)
     {
         string dir = Normalize(relativeDirectory);
-        if (dir.Length > 0 && !dir.EndsWith("/", System.StringComparison.Ordinal)) dir += "/";
+        if (dir.Length > 0 && !dir.EndsWith('/')) dir += "/";
         List<string> result = new();
         for (int i = 0; i < _paths.Count; i++)
         {

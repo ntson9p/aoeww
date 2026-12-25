@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.IO;
 
 namespace Entrenched.Sim.Tests;
@@ -14,6 +15,9 @@ namespace Entrenched.Sim.Tests;
 public static class Pins
 {
     public const string Pending = "PENDING";
+
+    /// <summary>Token/comment delimiters in a pin file, cached per CA1870.</summary>
+    private static readonly SearchValues<char> TokenBreak = SearchValues.Create(" \t\r\n#");
 
     public static string Directory()
     {
@@ -47,7 +51,7 @@ public static class Pins
         if (text == null) return null;
 
         // Take the first whitespace-delimited token, tolerating trailing comments.
-        int cut = text.IndexOfAny(new[] { ' ', '\t', '\r', '\n', '#' });
+        int cut = text.AsSpan().IndexOfAny(TokenBreak);
         if (cut > 0) text = text.Substring(0, cut);
         if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) text = text.Substring(2);
 

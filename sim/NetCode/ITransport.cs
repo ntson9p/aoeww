@@ -47,7 +47,7 @@ public interface ITransport
 /// </summary>
 public sealed class LoopbackTransport : ITransport
 {
-    private struct Packet
+    internal struct Packet
     {
         public int From;
         public int To;

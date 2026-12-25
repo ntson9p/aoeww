@@ -69,25 +69,34 @@ public sealed class TestWorld
     private static GameData? _cachedRealData;
     private static bool _triedRealData;
 
+    // xunit runs test CLASSES in parallel, so this cache is reached from several threads at once.
+    // Without the lock, the first caller sets _triedRealData before the load finishes and a second
+    // caller returns the still-null _cachedRealData -- which surfaces as a whole test class failing
+    // "data/ could not be loaded", intermittently and only when another class happens to race it.
+    private static readonly object _realDataLock = new object();
+
     /// <summary>Locates <c>data/</c> next to the test binaries, or by walking up to the repo root.</summary>
     public static GameData? TryLoadRealData()
     {
-        if (_triedRealData) return _cachedRealData;
-        _triedRealData = true;
-
-        string? dir = FindDataDirectory();
-        if (dir == null) return null;
-
-        DataLoadResult result = DataLoader.Load(new FileDataProvider(dir));
-        if (!result.Ok)
+        lock (_realDataLock)
         {
-            Console.WriteLine("TestWorld: data/ failed to load with " + result.Errors.Count + " error(s):");
-            for (int i = 0; i < result.Errors.Count && i < 20; i++) Console.WriteLine("  " + result.Errors[i]);
-            _cachedRealData = null;
-            return null;
+            if (_triedRealData) return _cachedRealData;
+            _triedRealData = true;
+
+            string? dir = FindDataDirectory();
+            if (dir == null) return null;
+
+            DataLoadResult result = DataLoader.Load(new FileDataProvider(dir));
+            if (!result.Ok)
+            {
+                Console.WriteLine("TestWorld: data/ failed to load with " + result.Errors.Count + " error(s):");
+                for (int i = 0; i < result.Errors.Count && i < 20; i++) Console.WriteLine("  " + result.Errors[i]);
+                _cachedRealData = null;
+                return null;
+            }
+            _cachedRealData = result.Data;
+            return _cachedRealData;
         }
-        _cachedRealData = result.Data;
-        return _cachedRealData;
     }
 
     /// <summary>Walks up for the solution file, so tests can reach repo-relative content.</summary>

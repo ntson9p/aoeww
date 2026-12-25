@@ -11,6 +11,12 @@ namespace Entrenched.Sim.Tests;
 [Trait("kind", "unit")]
 public class MechanicsTests
 {
+    // Cost vectors are indexed FOOD, WOOD, STEEL, FUEL (SimConstants.RES_*).
+    private static readonly int[] CostExactlyAffordable = { 100, 0, 10, 0 };
+    private static readonly int[] CostOneFoodTooMany    = { 101, 0, 10, 0 };
+    private static readonly int[] CostOneSteelTooMany   = { 100, 0, 11, 0 };
+    private static readonly int[] CostOneUnheldWood     = { 0, 1, 0, 0 };
+
     // ------------------------------------------------------------- integers ---
 
     [Fact]
@@ -228,10 +234,10 @@ public class MechanicsTests
         p.Stock[SimConstants.RES_FOOD] = 100;
         p.Stock[SimConstants.RES_STEEL] = 10;
 
-        Assert.True(p.CanAfford(new[] { 100, 0, 10, 0 }));
-        Assert.False(p.CanAfford(new[] { 101, 0, 10, 0 }));
-        Assert.False(p.CanAfford(new[] { 100, 0, 11, 0 }));
-        Assert.False(p.CanAfford(new[] { 0, 1, 0, 0 }));
+        Assert.True(p.CanAfford(CostExactlyAffordable));
+        Assert.False(p.CanAfford(CostOneFoodTooMany));
+        Assert.False(p.CanAfford(CostOneSteelTooMany));
+        Assert.False(p.CanAfford(CostOneUnheldWood));
     }
 
     [Fact]

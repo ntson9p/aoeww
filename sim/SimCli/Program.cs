@@ -9,6 +9,11 @@ using Entrenched.Sim;
 
 namespace Entrenched.Cli;
 
+// From inside Entrenched.Cli the bare name `Sim` binds to the NAMESPACE Entrenched.Sim:
+// enclosing-namespace lookup beats the using-import above. The alias must live INSIDE the
+// namespace declaration -- one placed with the usings above still loses to the namespace.
+using Sim = Entrenched.Sim.Sim;
+
 /// <summary>
 /// The headless runner. Everything the sim can do without a window: the determinism gate,
 /// replay verification, save inspection, performance measurement, content validation and
@@ -18,6 +23,9 @@ namespace Entrenched.Cli;
 /// </summary>
 public static class Program
 {
+    /// <summary>Hoisted so the mod-list split does not allocate a fresh array per call.</summary>
+    private static readonly char[] ModListSeparators = { ';', ',' };
+
     public static int Main(string[] args)
     {
         if (args.Length == 0) { PrintUsage(); return 1; }
@@ -430,7 +438,7 @@ public static class Program
         string? modList = Option(args, "--mods");
         if (modList != null)
         {
-            string[] mods = modList.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] mods = modList.Split(ModListSeparators, StringSplitOptions.RemoveEmptyEntries);
             for (int i = 0; i < mods.Length; i++)
             {
                 string modDir = mods[i].Trim();
@@ -672,7 +680,7 @@ public static class Program
         for (int i = 0; i < lines.Length; i++)
         {
             string line = lines[i].Trim();
-            if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
+            if (line.Length == 0 || line.StartsWith('#')) continue;
             if (line.StartsWith("PENDING", StringComparison.Ordinal)) return null;
             return line;
         }

@@ -12,13 +12,13 @@ namespace Entrenched.Sim;
 public static class SimDebug
 {
     /// <summary>Set by the host. Null means "discard".</summary>
-    public static System.Action<string>? Sink;
+    public static System.Action<string>? Sink { get; set; }
 
     /// <summary>Off by default: enabling costs string formatting on the drop path only.</summary>
-    public static bool Enabled;
+    public static bool Enabled { get; set; }
 
     private static readonly List<string> _recent = new();
-    public static int MaxRecent = 256;
+    public static int MaxRecent { get; set; } = 256;
 
     public static void Log(string message)
     {

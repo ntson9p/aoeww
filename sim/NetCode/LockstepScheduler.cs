@@ -6,6 +6,11 @@ using Entrenched.Sim;
 
 namespace Entrenched.Net;
 
+// From inside Entrenched.Net the bare name `Sim` binds to the NAMESPACE Entrenched.Sim:
+// enclosing-namespace lookup beats the using-import above. The alias must live INSIDE the
+// namespace declaration -- one placed with the usings above still loses to the namespace.
+using Sim = Entrenched.Sim.Sim;
+
 /// <summary>
 /// Host-authoritative lockstep (M8-T1/T4), the Factorio model.
 ///

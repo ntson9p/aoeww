@@ -386,12 +386,12 @@ public sealed class NetLobby
         }
     }
 
-    private void Raise(Action? handler)
+    private static void Raise(Action? handler)
     {
         if (handler != null) handler();
     }
 
-    private void Raise(Action<MatchConfig>? handler, MatchConfig config)
+    private static void Raise(Action<MatchConfig>? handler, MatchConfig config)
     {
         if (handler != null) handler(config);
     }
