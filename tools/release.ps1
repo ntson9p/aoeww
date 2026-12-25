@@ -1,4 +1,4 @@
-<#
+﻿<#
   tools/release.ps1 — the release build pipeline (M11-T5).
 
   Steps

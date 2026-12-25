@@ -1,4 +1,4 @@
-<#
+﻿<#
   tools/balance_matrix.ps1 — the nightly balance matrix (M11-T1).
 
   Runs every faction pair over every map at one difficulty, writes one CSV per cell, and hands

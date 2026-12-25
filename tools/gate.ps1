@@ -1,4 +1,4 @@
-<#
+﻿<#
   tools/gate.ps1 — THE gate. Nothing is "done" until this exits 0.
 
   Steps
@@ -138,7 +138,7 @@ if (-not $SkipTests) {
 
     # -------------------------------------------------------- 4. sim gate ---
     Write-Step "4/5 simcli determinism"
-    $cliArgs = @('run', '--project', "$root\sim\SimCli\SimCli.csproj", '--nologo', '-c', 'Debug', '--', 'determinism')
+    $cliArgs = @('run', '--project', "$root\sim\SimCli\SimCli.csproj", '-c', 'Debug', '--', 'determinism')
     if ($UpdateGolden) { $cliArgs += '--update-golden' }
     & dotnet @cliArgs
     if ($LASTEXITCODE -ne 0) { Add-Failure "simcli determinism" }
